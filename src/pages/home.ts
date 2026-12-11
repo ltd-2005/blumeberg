@@ -82,16 +82,21 @@ export default {
     const measure = () => { hpl = place(heroEl); centres = letters.map((l) => { const r = l.getBoundingClientRect(); return r.left + r.width / 2; }); };
     measure(); addEventListener('resize', measure); cleanups.push(() => removeEventListener('resize', measure));
     if (!env.reduced) {
-      const st = letters.map(() => ({ v: 0, q: 0 }));
-      const fn = () => {
+      // Every frame gets the exact in-between width and weight (no stepping), eased at the same rate whatever the frame rate,
+      // and a letter is only rewritten while it is still moving. The word sits on its own layer, so these redraws never touch the dither behind it.
+      const st = letters.map(() => ({ v: 0 }));
+      const fn = (_t: number, dms: number) => {
         const r = spot(hpl); if (r.top + r.height < 0) return;
+        const k = 1 - Math.pow(1 - .16, Math.min(dms, 100) / 16.67);
         letters.forEach((l, i) => {
-          const d = Math.abs(pointer.x - centres[i]) / innerWidth; const t = pointer.moved ? clamp(1 - d * 5, 0, 1) : 0;
-          st[i].v += (t - st[i].v) * .12;
-          // 24 steps: each new width or weight re-lays and redraws the letter, so only visible changes are written
-          const q = Math.round(st[i].v * 24); if (q === st[i].q) return; st[i].q = q; const v = q / 24;
-          l.style.setProperty('--wd', (108 + v * 34).toFixed(1) + '%'); l.style.setProperty('--wg', String(Math.round(640 + v * 260)));
-          l.style.setProperty('--mix', (Math.min(1, v * 1.4) * 100).toFixed(0) + '%'); l.style.setProperty('--ly', (-v * 3).toFixed(2) + '%');
+          const d = Math.abs(pointer.x - centres[i]) / innerWidth; const lin = pointer.moved ? clamp(1 - d * 5, 0, 1) : 0;
+          const t = lin * lin * (3 - 2 * lin);   // smoothstep: no kink where a letter starts to react
+          const v = st[i].v + (t - st[i].v) * k;
+          if (Math.abs(v - st[i].v) < .0004 && Math.abs(t - v) < .0004) return;
+          st[i].v = v;
+          l.style.fontStretch = (108 + v * 34).toFixed(2) + '%'; l.style.fontWeight = (640 + v * 260).toFixed(1);
+          l.style.color = 'color-mix(in oklab, var(--accent) ' + (Math.min(1, v * 1.4) * 100).toFixed(1) + '%, var(--ink))';
+          l.style.translate = '0 ' + (-v * 3).toFixed(3) + '%';   // translate, not transform: the intro tween owns transform
         });
       };
       gsap.ticker.add(fn); cleanups.push(() => gsap.ticker.remove(fn));
