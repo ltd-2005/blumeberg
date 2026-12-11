@@ -18,7 +18,7 @@ function draw() {
 const maxR = () => Math.hypot(innerWidth, innerHeight) * .62;
 
 export function irisClose(label: string): Promise<void> {
-  const s = svg(); s.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`); s.classList.add('is-on');
+  const s = svg(); s.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`); s.classList.add('is-on'); document.documentElement.classList.add('iris-on');
   const lab = $('#iris-label'); lab.textContent = label;
   if (env.reduced) { state.r = 0; draw(); return new Promise((res) => gsap.fromTo(s, { opacity: 0 }, { opacity: 1, duration: .15, onComplete: () => res() })); }
   gsap.set(s, { opacity: 1 });
@@ -31,9 +31,9 @@ export function irisClose(label: string): Promise<void> {
 
 export function irisOpen(fast = false): Promise<void> {
   const s = svg(); const lab = $('#iris-label');
-  if (env.reduced) return new Promise((res) => gsap.to(s, { opacity: 0, duration: .15, onComplete: () => { s.classList.remove('is-on'); res(); } }));
+  if (env.reduced) return new Promise((res) => gsap.to(s, { opacity: 0, duration: .15, onComplete: () => { (s.classList.remove('is-on'), document.documentElement.classList.remove('iris-on')); res(); } }));
   return new Promise((res) => {
-    gsap.timeline({ onComplete: () => { s.classList.remove('is-on'); res(); } })
+    gsap.timeline({ onComplete: () => { (s.classList.remove('is-on'), document.documentElement.classList.remove('iris-on')); res(); } })
       .to(lab, { opacity: 0, yPercent: -40, duration: .35, ease: 'architect' }, fast ? 0 : .15)
       .fromTo(state, { r: 0, a: .9 }, { r: maxR(), a: 1.9, duration: fast ? .75 : .95, ease: 'expo.inOut', onUpdate: draw }, fast ? .05 : .3);
   });
@@ -44,7 +44,7 @@ export function introLoader(): Promise<void> {
   const loader = $('#loader'); const count = $('.loader__count', loader); const bar = $('.loader__bar i', loader);
   let seen = false; try { seen = sessionStorage.getItem('blumeberg-intro') === '1'; sessionStorage.setItem('blumeberg-intro', '1'); } catch {}
   if (env.reduced || seen) { loader.classList.add('is-done'); return Promise.resolve(); }
-  const s = svg(); s.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`); s.classList.add('is-on'); gsap.set(s, { opacity: 1 }); state.r = 0; state.a = 0; draw();
+  const s = svg(); s.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`); s.classList.add('is-on'); document.documentElement.classList.add('iris-on'); gsap.set(s, { opacity: 1 }); state.r = 0; state.a = 0; draw();
   const o = { v: 0 };
   return new Promise((res) => {
     const imgs = Promise.race([new Promise((r) => (document.readyState === 'complete' ? r(0) : addEventListener('load', r))), new Promise((r) => setTimeout(r, 2600))]);
@@ -54,7 +54,7 @@ export function introLoader(): Promise<void> {
         gsap.to(count, { yPercent: -60, opacity: 0, duration: .5, ease: 'architect' });
         gsap.to(bar.parentElement, { opacity: 0, duration: .4 });
         setTimeout(() => { loader.classList.add('is-done'); res(); }, 250);
-        gsap.fromTo(state, { r: 0, a: 0 }, { r: maxR(), a: 1.4, duration: 1.4, ease: 'expo.inOut', delay: .2, onUpdate: draw, onComplete: () => s.classList.remove('is-on') });
+        gsap.fromTo(state, { r: 0, a: 0 }, { r: maxR(), a: 1.4, duration: 1.4, ease: 'expo.inOut', delay: .2, onUpdate: draw, onComplete: () => (s.classList.remove('is-on'), document.documentElement.classList.remove('iris-on')) });
       }); });
   });
 }

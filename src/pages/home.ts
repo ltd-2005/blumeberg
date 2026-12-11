@@ -1,5 +1,5 @@
 import { gsap, env, $, $$, ph, arrow, gbp, pointer, clamp } from '../lib/core';
-import { products, kit, kinds, brandsServiced, heroBg, shop } from '../data';
+import { products, kit, kinds, heroBg, shop } from '../data';
 import type { HeroApi, HeroCard } from '../lib/hero3d';
 import { openProduct } from '../lib/panel';
 import { cursorLabel, tick, openState } from '../lib/fx';
@@ -25,7 +25,6 @@ export default {
   <canvas class="hero__canvas" aria-hidden="true"></canvas>
   <div class="hero__fallback" aria-hidden="true">${products.slice(0, 6).map((p, i) => `<div style="left:${[8, 70, 22, 78, 40, 58][i]}%;top:${[18, 14, 62, 58, 10, 70][i]}%;transform:rotate(${[-6, 5, 4, -3, 2, -5][i]}deg)">${ph(p.img)}</div>`).join('')}</div>
   <div class="hero__ui">
-    <div class="hero__brands glass" data-pan="8"><p>We service and stock</p><ul data-brands>${brandsServiced.slice(0, 3).map((b) => `<li>${b}</li>`).join('')}</ul></div>
     <ul class="hero__filter glass" data-pan="-8" aria-label="Show cameras by type">${kinds.map((k) => `<li><button type="button" data-kind="${k}" aria-pressed="${k === 'All'}">${k === 'All' ? 'Everything in stock' : k}</button></li>`).join('')}</ul>
     <div class="hero__copy glass" data-pan="6">
       <h1 data-split data-now data-delay=".2">Cameras bought, rented and repaired on Redchurch Street.</h1>
@@ -75,17 +74,6 @@ export default {
     const zg = $('[data-zerog]', root);
     zg.addEventListener('click', () => { const v = zg.getAttribute('aria-pressed') !== 'true'; zg.setAttribute('aria-pressed', String(v)); hero?.setZeroG(v); tick(); });
 
-    // brand ticker: names rise out and new ones rise in
-    const ul = $('[data-brands]', root); let bi = 3;
-    const bt = setInterval(() => {
-      if (env.reduced) return;
-      const lis = $$('li', ul);
-      gsap.to(lis, { yPercent: -120, opacity: 0, duration: .6, ease: 'architect', stagger: .06, onComplete: () => {
-        lis.forEach((li) => { li.textContent = brandsServiced[bi++ % brandsServiced.length]; });
-        gsap.fromTo(lis, { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .8, ease: 'settle', stagger: .06 });
-      } });
-    }, 2600);
-    cleanups.push(() => clearInterval(bt));
 
     // giant word: letters widen, thicken and warm toward the pointer
     const letters = $$('.hero__word span', root); let centres: number[] = [];

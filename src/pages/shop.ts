@@ -1,4 +1,4 @@
-import { gsap, Flip, env, $, $$, ph, arrow, gbp, pointer, lenis } from '../lib/core';
+import { gsap, Flip, ScrollTrigger, env, $, $$, ph, arrow, gbp, pointer, lenis } from '../lib/core';
 import { products, kinds } from '../data';
 import { openProduct } from '../lib/panel';
 import { tick } from '../lib/fx';
@@ -66,9 +66,9 @@ export default {
     const msg = $('[data-count-msg]', root);
     $$('[data-f]', root).forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.f!; $$('[data-f]', root).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); tick();
-      const st = Flip.getState(cards);
+      const st = Flip.getState(cards); const grid = cards[0].parentElement as HTMLElement; grid.style.minHeight = grid.offsetHeight + 'px';
       cards.forEach((c) => c.classList.toggle('is-hidden', k !== 'All' && c.dataset.kind !== k));
-      Flip.from(st, { duration: env.reduced ? 0 : .9, ease: 'settle', absolute: true, scale: true, onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .7, ease: 'settle' }), onLeave: (els) => gsap.to(els, { opacity: 0, scale: .8, duration: .4 }) });
+      Flip.from(st, { duration: env.reduced ? 0 : .9, ease: 'settle', absolute: true, scale: true, onComplete: () => { grid.style.minHeight = ''; ScrollTrigger.refresh(); }, onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .7, ease: 'settle' }), onLeave: (els) => gsap.to(els, { opacity: 0, scale: .8, duration: .4 }) });
       const n = cards.filter((c) => !c.classList.contains('is-hidden')).length; msg.textContent = `${n} items shown`;
     }));
 

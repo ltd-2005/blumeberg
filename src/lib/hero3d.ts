@@ -154,7 +154,10 @@ function ditherize(root: THREE.Object3D, U: Record<string, { value: any }>) {
 }
 
 /* ---------- how a supplied .glb sits in the scene: its longest side in scene units, an extra turn (x, y, z in radians) so its lens faces the visitor, and how strongly it reflects the room ---------- */
-const MODEL = { size: 3.5, turn: [0, 0, 0] as [number, number, number], shine: 1.15 };
+// Dither break-up on the camera when the cursor is over it. Switched off at Đạt's request (2026-12-11); set to true to bring it back.
+const HOVER_BREAKUP = false;
+
+const MODEL = { size: 4.375, turn: [0, 0, 0] as [number, number, number], shine: 1.15 };
 
 /* ---------- stand-in camera, replaced by a .glb when one is supplied ---------- */
 function buildCamera(accent: THREE.Color) {
@@ -346,7 +349,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const tmp = new THREE.Vector3(); const pw = new THREE.Vector3();
   const meshes = list.map((c) => c.mesh); const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   // an invisible box around the camera stands in for it when testing the cursor, so the test costs twelve triangles instead of thousands
-  const proxy = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.5, 2), new THREE.MeshBasicMaterial({ visible: false })); rig.add(proxy);
+  const proxy = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.1, 2.5), new THREE.MeshBasicMaterial({ visible: false })); rig.add(proxy);
   let frame = 0, slowFor = 0, fastFor = 0, ema = 1 / 60, overNow = false;
   let last = performance.now(), time = 0;
   const loop = () => {
@@ -428,9 +431,10 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     if (frame % 2 === 0) overNow = pointerIn && ray.intersectObject(proxy, false).length > 0;
     const over = !env.reduced && pointerIn && !nh && !drag && overNow;
     const pv = Math.hypot((ndc.x - lastNdc.x) * cam.aspect, ndc.y - lastNdc.y) / Math.max(dt, .004); lastNdc.copy(ndc);
-    if (over && !overModel) { gsap.killTweensOf(dis); gsap.timeline().to(dis, { burst: 1, duration: .09, ease: 'power2.out' }).to(dis, { burst: 0, duration: .7, ease: 'power2.inOut' }); opts.onModel?.(); }
+    if (over && !overModel && HOVER_BREAKUP) { gsap.killTweensOf(dis); gsap.timeline().to(dis, { burst: 1, duration: .09, ease: 'power2.out' }).to(dis, { burst: 0, duration: .7, ease: 'power2.inOut' }); }
+    if (over && !overModel) opts.onModel?.();
     overModel = over;
-    dis.move += ((over ? clamp(pv * .22, 0, .5) : 0) - dis.move) * k(over ? 9 : 5);
+    dis.move += ((over && HOVER_BREAKUP ? clamp(pv * .22, 0, .5) : 0) - dis.move) * k(over ? 9 : 5);
     DU.uDis.value = Math.max(dis.burst, dis.move); DU.uDT.value = time;
     const dprNow = renderer.getPixelRatio(); DU.uDMouse.value.set((ndc.x * .5 + .5) * W * dprNow, (ndc.y * .5 + .5) * H * dprNow);
     rot.vy += (tx - rot.y) * 26 * dt - rot.vy * 6.5 * dt; rot.vx += (ty - rot.x) * 26 * dt - rot.vx * 6.5 * dt;
