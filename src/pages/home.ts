@@ -1,4 +1,4 @@
-import { gsap, env, $, $$, ph, arrow, gbp, pointer, clamp, pageReady } from '../lib/core';
+import { gsap, env, $, $$, ph, arrow, gbp, pointer, clamp, pageReady, place, spot } from '../lib/core';
 import { products, kit, kinds, heroBg, shop } from '../data';
 import type { HeroApi, HeroCard } from '../lib/hero3d';
 import { openProduct } from '../lib/panel';
@@ -78,12 +78,13 @@ export default {
 
     // giant word: letters widen, thicken and warm toward the pointer
     const letters = $$('.hero__word span', root); let centres: number[] = [];
-    const measure = () => { centres = letters.map((l) => { const r = l.getBoundingClientRect(); return r.left + r.width / 2; }); };
+    let hpl = place(heroEl);
+    const measure = () => { hpl = place(heroEl); centres = letters.map((l) => { const r = l.getBoundingClientRect(); return r.left + r.width / 2; }); };
     measure(); addEventListener('resize', measure); cleanups.push(() => removeEventListener('resize', measure));
     if (!env.reduced) {
       const st = letters.map(() => ({ v: 0, q: 0 }));
       const fn = () => {
-        const r = heroEl.getBoundingClientRect(); if (r.bottom < 0) return;
+        const r = spot(hpl); if (r.top + r.height < 0) return;
         letters.forEach((l, i) => {
           const d = Math.abs(pointer.x - centres[i]) / innerWidth; const t = pointer.moved ? clamp(1 - d * 5, 0, 1) : 0;
           st[i].v += (t - st[i].v) * .12;

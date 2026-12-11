@@ -46,9 +46,15 @@ export function initScroll() {
   if (env.reduced) { addEventListener('scroll', () => ScrollTrigger.update(), { passive: true }); return; }
   lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
   lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis!.raf(t * 1000));
+  // first in every tick: scrolling and ScrollTrigger read positions before any tween writes styles, so the scroll read never forces a layout
+  gsap.ticker.add((t) => lenis!.raf(t * 1000), false, true);
   gsap.ticker.lagSmoothing(0);
 }
+// The scroll position without asking the page (reading window.scrollY after a style write forces a layout).
+export const scrollPos = () => (lenis ? lenis.scroll : scrollY);
+// Where an element sits on the page, measured once; spot() gives its live screen box from the scroll position alone.
+export function place(el: Element) { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top + scrollPos(), width: r.width, height: r.height }; }
+export const spot = (pl: { left: number; top: number; width: number; height: number }) => ({ left: pl.left, top: pl.top - scrollPos(), width: pl.width, height: pl.height });
 export const stopScroll = () => { lenis?.stop(); document.documentElement.style.overflow = 'hidden'; };
 export const startScroll = () => { lenis?.start(); document.documentElement.style.overflow = ''; };
 export const scrollTop = () => { lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0); };

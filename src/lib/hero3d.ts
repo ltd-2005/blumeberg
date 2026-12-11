@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { gsap, env, pointer, clamp, photoOf } from './core';
+import { gsap, env, pointer, clamp, photoOf, place, spot } from './core';
 import type { Img } from '../data';
 import { perf, onTier } from './perf';
 
@@ -398,8 +398,9 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   let overModel = false; const lastNdc = new THREE.Vector2(-9, -9); const sp = { x: 0, y: 0 };
   const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(-9, -9); let pointerIn = false;
 
+  let cpl = { left: 0, top: 0, width: 1, height: 1 };   // where the canvas sits, measured on resize, so pointer events never measure the page
   const resize = () => {
-    const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
+    const r = canvas.getBoundingClientRect(); cpl = place(canvas); W = Math.max(1, r.width); H = Math.max(1, r.height);
     const dpr = Math.max(.6, Math.min(devicePixelRatio || 1, Q.cap, Math.sqrt(Q.budget / (W * H)))); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     // on sharp screens the pixels are already small, so two samples smooth edges as well as four did; that halves the memory the scene is drawn into
     const msaa = Q.msaa === 4 && dpr >= 1.4 ? 2 : Q.msaa; if (rt.samples !== msaa) { rt.samples = msaa; rt.dispose(); modelRT.samples = msaa; modelRT.dispose(); }
@@ -418,9 +419,9 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const onVis = () => (running = !document.hidden); document.addEventListener('visibilitychange', onVis);
 
   // pointer
-  const local = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); };
+  const local = (e: PointerEvent) => { const r = spot(cpl); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); };
   // pointer angle around the vortex centre, in the squashed ellipse the cards travel on
-  const angleOf = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); const dx = (e.clientX - r.left - r.width / 2) / (r.width * .5); const dy = -(e.clientY - r.top - r.height / 2) / (r.height * .38); return { a: Math.atan2(dy, dx), d: Math.hypot(dx, dy) }; };
+  const angleOf = (e: PointerEvent) => { const r = spot(cpl); const dx = (e.clientX - r.left - r.width / 2) / (r.width * .5); const dy = -(e.clientY - r.top - r.height / 2) / (r.height * .38); return { a: Math.atan2(dy, dx), d: Math.hypot(dx, dy) }; };
   const onMove = (e: PointerEvent) => { local(e); pointerIn = true; };
   const onDragMove = (e: PointerEvent) => {
     if (!drag) return; const { a, d } = angleOf(e); let da = a - dragAng; if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2;
