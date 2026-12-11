@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { gsap, env, pointer, clamp, photoOf, place, spot, heroModelDone } from './core';
+import { gsap, env, pointer, clamp, photoOf, place, spot, heroModelDone, slowNet } from './core';
 import type { Img } from '../data';
 import { perf, onTier } from './perf';
 
@@ -268,11 +268,12 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   let model: THREE.Object3D = new THREE.Group(); rig.add(model); let dead = false;
   const useStandIn = () => { rig.remove(model); model = buildCamera(new THREE.Color(opts.accent)); cardLight(model, CU); rig.add(model); };
   if (!opts.model) useStandIn();
-  else import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
+  // the model is packed (meshopt geometry, WebP textures: 557 KB instead of 1.4 MB), so the loader gets the small meshopt decoder
+  else Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]).then(([{ GLTFLoader }, { MeshoptDecoder }]) => {
     // a slow or dropped download is retried twice (after 1.5 s and 4 s) before the stand-in is shown, so a busy network never swaps the real camera out
     let tries = 0;
     const failed = (e?: unknown) => { if (dead) return; if (++tries < 3) { console.warn('hero model retry', tries, e); setTimeout(load, tries === 1 ? 1500 : 4000); } else { console.error('hero model failed, using the stand-in', e); useStandIn(); heroModelDone(); } };
-    const load = () => new GLTFLoader().load(opts.model!, (gltf) => { try {
+    const load = () => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(opts.model!, (gltf) => { try {
       const m = gltf.scene; const box = new THREE.Box3().setFromObject(m); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
       m.position.sub(c); const s = MODEL.size / Math.max(size.x, size.y, size.z); const wrapG = new THREE.Group(); wrapG.add(m); wrapG.scale.setScalar(s);
       wrapG.rotation.set(MODEL.turn[0], MODEL.turn[1], MODEL.turn[2]);
@@ -311,7 +312,12 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const w = land ? 2.0 : 1.5, h = land ? 1.6 : 1.86;
     const tex = cardTexture(d, land ? 640 : 512, land ? 512 : 635);
     const col = new THREE.Color(); avgOf(tex.image as HTMLCanvasElement, col);
-    const photo = photoOf(d.img); if (photo) { const im = new Image(); im.decoding = 'async'; im.onload = () => { paintPhoto(tex, im, d); avgOf(tex.image as HTMLCanvasElement, col); }; im.src = photo.url(800); }
+    // card photos come as AVIF where the browser has it (a <picture> picks the format), 800 wide, or 480 on a slow connection: a third of the old WebP weight
+    const photo = photoOf(d.img); if (photo) {
+      const w = slowNet ? 480 : 800; const pic = document.createElement('picture'); const im = new Image(); im.decoding = 'async';
+      if (photo.hasAvif) { const so = document.createElement('source'); so.type = 'image/avif'; so.srcset = photo.url(w, 'avif'); pic.append(so); }
+      im.onload = () => { paintPhoto(tex, im, d); avgOf(tex.image as HTMLCanvasElement, col); }; pic.append(im); im.src = photo.url(w);
+    }
     const u = { map: { value: tex }, uDepth: { value: 0 }, uAlpha: { value: 1 }, uGlitch: { value: 0 }, uTime: { value: 0 }, uHover: { value: 0 }, uH: { value: h }, uFlutter: { value: 0 }, uAspect: { value: new THREE.Vector2(w / h, 1) }, ...SU };
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: cardVert, fragmentShader: cardFrag, transparent: true, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 20, 20), mat); mesh.userData.i = i;
