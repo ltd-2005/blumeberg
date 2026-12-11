@@ -1,5 +1,7 @@
 # Blumeberg Camera Works (fictional)
 
+**Live site: https://ltd-2005.github.io/blumeberg/**
+
 Website for a fictional camera shop, rental room and repair bench in Shoreditch, London.
 Vite + TypeScript, three.js (3D hero), GSAP (ScrollTrigger, SplitText, Flip), Lenis smooth scroll.
 Two fonts, self-hosted: Anybody (display) and Geist (text).
@@ -19,7 +21,7 @@ Put the file in public/models/ and set `heroModel: 'models/camera.glb'` in `shop
 It is centred and scaled automatically. Keep it under about 5 MB with baked textures.
 
 ## Deploy to GitHub Pages
-Live at https://ltd-2005.github.io/blumeberg/. Every push to `main` runs
+Every push to `main` runs
 .github/workflows/deploy.yml, which builds the site and publishes dist/ to the `gh-pages` branch.
 Pages is set in Settings > Pages to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
 Asset paths are relative and routes use the hash (#/shop), so it works under /blumeberg/ with no server config.
