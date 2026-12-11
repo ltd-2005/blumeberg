@@ -72,30 +72,68 @@ export function photoOf(img: Img) {
   const set = (ext: string) => p.w.map((w) => `${base}-${w}.${ext} ${w}w`).join(', ');
   return { blur: p.blur, avif: p.avif === false ? '' : set('avif'), webp: set('webp'), url: (min: number) => `${base}-${p.w.find((w) => w >= min) || p.w[p.w.length - 1]}.webp` };
 }
+// The width a photo is drawn at, so the browser picks the right file: the image box, which is 24% larger than its frame.
+// Screens sharper than 2x get the 2x file: the difference cannot be seen at arm's length and the file is half the size.
+export const DPR_CAP = () => Math.min(devicePixelRatio || 1, 2) / (devicePixelRatio || 1);
+const setSizes = (img: HTMLImageElement) => {
+  const w = Math.ceil((img.offsetWidth || ((img.closest('.ph') as HTMLElement)?.offsetWidth || 400) * 1.24) * DPR_CAP()) + 'px';
+  img.sizes = w; const src = img.parentElement?.querySelector('source'); if (src) src.sizes = w;
+};
 // Loading ahead: photos within two screens start at once, the rest follow nearest first after the page has loaded.
 let primer: IntersectionObserver | null = null;
 export function primeImages(root: ParentNode) {
   primer?.disconnect();
-  const lazy = $$<HTMLImageElement>('img[loading="lazy"]', root); if (!lazy.length) return;
+  // photos inside hidden blocks (the stand-in cards behind the 3D scene) are left alone
+  const lazy = $$<HTMLImageElement>('img[loading="lazy"]', root).filter((i) => !i.closest('[aria-hidden="true"]') && i.getClientRects().length > 0); if (!lazy.length) return;
   const settle = (img: HTMLImageElement) => new Promise<void>((res) => { const done = () => (img.naturalWidth && img.decode ? img.decode().then(() => res(), () => res()) : res()); if (img.complete) done(); else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', () => res(), { once: true }); } });
-  const fetchNow = (img: any) => img._ahead || (img.sizes = Math.ceil((img.closest('.ph') as HTMLElement)?.offsetWidth || 400) + 'px', img.loading = 'eager', img._ahead = settle(img));
+  const fetchNow = (img: any) => img._ahead || (setSizes(img), img.loading = 'eager', img._ahead = settle(img));
   primer = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { primer!.unobserve(e.target); fetchNow(e.target); } }), { rootMargin: '200% 200% 200% 200%' });
   lazy.forEach((i) => primer!.observe(i));
   const c: any = (navigator as any).connection || {}; if (c.saveData || /2g/.test(c.effectiveType || '')) return;
   const go = () => {
     const mid = innerHeight / 2; const q = lazy.map((img) => { const r = img.getBoundingClientRect(); return { img, d: Math.abs(r.top + r.height / 2 - mid) }; }).sort((a, b) => a.d - b.d);
-    const next = () => { const j = q.shift(); if (j && j.img.isConnected) fetchNow(j.img).then(next, next); };
+    let left = 3;
+    const next = () => { const j = q.shift(); if (j && j.img.isConnected) fetchNow(j.img).then(next, next); else if (--left === 0) warmOtherPages(); };
     for (let k = 0; k < 3; k++) next();
   };
   const idle = (f: () => void) => ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 50));
   document.readyState === 'complete' ? idle(go) : addEventListener('load', () => idle(go), { once: true });
 }
 
+// Photos of the other pages, fetched quietly once this page's photos are in, so a page change finds them already downloaded.
+// Each is warmed through a detached <picture> with the width the page will ask for, so the browser picks the same format and file.
+let warmed = false;
+function warmOtherPages() {
+  if (warmed) return; warmed = true;
+  const c: any = (navigator as any).connection || {}; if (c.saveData || /2g|3g/.test(c.effectiveType || '')) return;
+  const have = new Set($$<HTMLImageElement>('img').map((i) => i.currentSrc.split('/').pop()!.replace(/-\d+\.(avif|webp)$/, '')));
+  const phone = innerWidth < 768;
+  const list = Object.entries(PHOTOS as Record<string, Photo>).filter(([slot]) => !have.has(slot)).map(([slot, p]) => {
+    const wide = p.w[p.w.length - 1] >= 1920;   // full-screen and banded photos
+    const css = (wide ? innerWidth : innerWidth * (phone ? .92 : .46)) * 1.24;
+    return { slot, p, px: Math.ceil(css * DPR_CAP()) };
+  });
+  const one = (j: (typeof list)[number]) => new Promise<void>((res) => {
+    const pic = document.createElement('picture'); const base = 'images/' + j.slot;
+    const set = (ext: string) => j.p.w.map((w) => `${base}-${w}.${ext} ${w}w`).join(', ');
+    if (j.p.avif !== false) { const s = document.createElement('source'); s.type = 'image/avif'; s.srcset = set('avif'); s.sizes = j.px + 'px'; pic.append(s); }
+    const im = document.createElement('img'); im.decoding = 'async'; im.sizes = j.px + 'px'; im.srcset = set('webp'); pic.append(im);
+    im.onload = im.onerror = () => res();
+  });
+  const idle = (f: () => void) => ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200));
+  const next = () => { const j = list.shift(); if (j) idle(() => one(j).then(next, next)); };
+  setTimeout(() => { next(); next(); }, 800);   // two at a time, after a short pause so nothing on screen waits
+}
+
 // Placeholder image block. Caption doubles as the image-prompt heading.
-export function ph(img: Img, opts: { ratio?: string; cls?: string; eager?: boolean; zoom?: boolean } = {}) {
+export function ph(img: Img, opts: { ratio?: string; cls?: string; eager?: boolean; zoom?: boolean; sizes?: string } = {}) {
   const r = opts.ratio || img.ratio || '4/5';
   const p = photoOf(img); const attrs = `alt="" loading="${opts.eager ? 'eager' : 'lazy'}" ${opts.eager ? 'fetchpriority="high"' : ''} decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"`;
-  const pic = p ? `<picture>${p.avif ? `<source type="image/avif" srcset="${p.avif}" sizes="${opts.eager ? '' : 'auto, '}(max-width: 767px) 92vw, 46vw">` : ''}<img srcset="${p.webp}" sizes="${opts.eager ? '' : 'auto, '}(max-width: 767px) 92vw, 46vw" src="${p.url(800)}" ${attrs}></picture>`
+  // sizes: lazy photos let the browser use their real laid-out width ("auto"); the rest give a best guess. Photos sit 24% larger than their frame.
+  // an eager photo given in vw is turned into pixels here, with the 2x cap (the home page preload in index.html works out the same number)
+  const vw = opts.eager && opts.sizes && /^\d+vw$/.test(opts.sizes) ? Math.round((parseInt(opts.sizes) / 100) * innerWidth * DPR_CAP()) + 'px' : '';
+  const sz = vw || (opts.eager ? '' : 'auto, ') + (opts.sizes || '(max-width: 767px) 114vw, 57vw');
+  const pic = p ? `<picture>${p.avif ? `<source type="image/avif" srcset="${p.avif}" sizes="${sz}">` : ''}<img srcset="${p.webp}" sizes="${sz}" src="${p.url(800)}" ${attrs}></picture>`
     : img.src ? `<img src="${img.src}" ${attrs}>` : '';
   const has = !!(p || img.src);
   return `<div class="ph ${opts.cls || ''} ${has ? 'has-photo' : ''}" ${opts.zoom ? 'data-hoverzoom' : ''} style="--r:${r};--a:${img.tint[0]};--b:${img.tint[1]}${p ? `;--blur:url(${p.blur})` : ''}" role="img" aria-label="${has ? img.label : 'Photo to come: ' + img.label}"><div class="ph-in">${pic}</div><span class="ph-cap" aria-hidden="true">${img.label}</span></div>`;

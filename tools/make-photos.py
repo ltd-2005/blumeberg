@@ -8,12 +8,14 @@ For every photo this writes AVIF and WebP files in four widths to public/images/
 preview, and an entry in src/photos.json. The site shows a photo as soon as its slot is listed
 there; slots that are not listed keep their tinted block. Run `npm run build` afterwards.
 
-Quality is chosen per file: the lowest setting whose result still scores 0.96 or better against
+Quality is chosen per file: the lowest setting whose result still scores 0.975 or better against
 the resized original (SSIM), so smooth photos stay small and detailed ones keep their detail.
+Photos are encoded in parallel, one per processor core.
 
 Needs Pillow 11.3 or newer (for AVIF) and numpy:  pip install "pillow>=11.3" numpy
 """
 import base64, io, json, os, re, sys
+from multiprocessing import Pool
 
 try:
     import numpy as np
@@ -27,8 +29,8 @@ MANIFEST = os.path.join(ROOT, 'src', 'photos.json')
 SLOTS = json.load(open(os.path.join(ROOT, 'tools', 'slots.json')))
 WIDE = [800, 1280, 1920, 2560]      # full-screen photos
 NORMAL = [480, 800, 1200, 1600]     # everything else
-TARGET = 0.96
-QUALITY = {'avif': range(50, 91, 4), 'webp': range(72, 96, 3)}
+TARGET = 0.975                      # high enough that compression is not visible on close inspection
+QUALITY = {'avif': range(54, 95, 4), 'webp': range(76, 98, 3)}
 AVIF = features.check('avif')
 
 
@@ -63,22 +65,26 @@ def ssim(a, b):
     return float((((2 * mx * my + 6.5025) * (2 * cv + 58.5225)) / ((mx ** 2 + my ** 2 + 6.5025) * (vx + vy + 58.5225))).mean())
 
 
-def encode(im, ext, q):
+def encode(im, ext, q, fast=False):
     buf = io.BytesIO()
     if ext == 'avif':
-        im.save(buf, 'AVIF', quality=q, speed=4)
+        im.save(buf, 'AVIF', quality=q, speed=6 if fast else 4)
     else:
         im.save(buf, 'WEBP', quality=q, method=6)
     return buf.getvalue()
 
 
 def best(im, ext):
-    ref = lum(im); data = b''; q = 0
-    for q in QUALITY[ext]:
-        data = encode(im, ext, q)
-        if ssim(ref, lum(Image.open(io.BytesIO(data)))) >= TARGET:
-            break
-    return data, q
+    """Binary search for the lowest quality that reaches TARGET. AVIF is searched with the fast encoder,
+    then written once with the slower one, which only ever scores higher at the same setting."""
+    ref = lum(im); qs = list(QUALITY[ext]); lo, hi = 0, len(qs) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if ssim(ref, lum(Image.open(io.BytesIO(encode(im, ext, qs[mid], fast=True))))) >= TARGET:
+            hi = mid
+        else:
+            lo = mid + 1
+    return encode(im, ext, qs[lo]), qs[lo]
 
 
 def find_slot(name):
@@ -96,6 +102,38 @@ def find_slot(name):
     return None
 
 
+def widths_for(s, im):
+    ws = [w for w in (WIDE if s.get('wide') else NORMAL) if w <= im.width] or [im.width]
+    if im.width > ws[-1] * 1.15:        # keep the full size of the original as the sharpest step
+        ws.append(im.width)
+    return ws
+
+
+def one(job):
+    path, s, force, old = job
+    name = os.path.basename(path)
+    im = Image.open(path).convert('RGB')
+    rw, rh = s['ratio']
+    im = crop_to(im, rw / rh)
+    if s['slot'] == 'share-image':     # the link preview picture is one fixed JPEG
+        im.resize((1200, 630), Image.LANCZOS).save(os.path.join(ROOT, 'public', 'og.jpg'), quality=88, optimize=True, progressive=True)
+        return s['slot'], None, 'wrote     public/og.jpg'
+    widths = widths_for(s, im)
+    if not force and old and old.get('w') == widths and all(os.path.exists(os.path.join(OUT, f"{s['slot']}-{w}.webp")) for w in widths):
+        return s['slot'], old, 'up to date ' + name
+    log = []
+    for w in widths:
+        r = im if w == im.width else im.resize((w, round(w * im.height / im.width)), Image.LANCZOS)
+        for ext in (['avif'] if AVIF else []) + ['webp']:
+            data, q = best(r, ext)
+            p = os.path.join(OUT, f"{s['slot']}-{w}.{ext}")
+            open(p, 'wb').write(data)
+            log.append(f"wrote     {os.path.relpath(p, ROOT)}  q{q}  {len(data) // 1024} KB")
+    tiny = im.resize((24, max(1, round(24 * im.height / im.width))), Image.LANCZOS)
+    buf = io.BytesIO(); tiny.save(buf, 'WEBP', quality=50)
+    return s['slot'], {'w': widths, 'avif': AVIF, 'blur': 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()}, '\n'.join(log)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     force = '--force' in sys.argv
@@ -106,33 +144,23 @@ def main():
     manifest = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
     if not AVIF:
         print('This Pillow cannot write AVIF, so only WebP files are made. Upgrade with: pip install "pillow>=11.3"')
-    done = 0
+    jobs = []
     for name in sorted(os.listdir(src)):
         if not name.lower().endswith(('.png', '.jpg', '.jpeg', '.webp', '.tif', '.tiff')):
             continue
         s = find_slot(name)
         if not s:
             print('skipped  ', name, ' (no slot with that number or name)'); continue
-        im = Image.open(os.path.join(src, name)).convert('RGB')
-        rw, rh = s['ratio']
-        im = crop_to(im, rw / rh)
-        if s['slot'] == 'share-image':     # the link preview picture is one fixed JPEG
-            im.resize((1200, 630), Image.LANCZOS).save(os.path.join(ROOT, 'public', 'og.jpg'), quality=86, optimize=True, progressive=True)
-            print('wrote     public/og.jpg'); done += 1; continue
-        widths = [w for w in (WIDE if s.get('wide') else NORMAL) if w <= im.width] or [im.width]
-        if not force and s['slot'] in manifest and manifest[s['slot']].get('w') == widths and all(os.path.exists(os.path.join(OUT, f"{s['slot']}-{w}.webp")) for w in widths):
-            print('up to date', name); continue
-        for w in widths:
-            r = im.resize((w, round(w * im.height / im.width)), Image.LANCZOS)
-            for ext in (['avif'] if AVIF else []) + ['webp']:
-                data, q = best(r, ext)
-                p = os.path.join(OUT, f"{s['slot']}-{w}.{ext}")
-                open(p, 'wb').write(data)
-                print(f"wrote     {os.path.relpath(p, ROOT)}  q{q}  {len(data) // 1024} KB")
-        tiny = im.resize((24, max(1, round(24 * im.height / im.width))), Image.LANCZOS)
-        buf = io.BytesIO(); tiny.save(buf, 'WEBP', quality=50)
-        manifest[s['slot']] = {'w': widths, 'avif': AVIF, 'blur': 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()}
-        done += 1
+        jobs.append((os.path.join(src, name), s, force, manifest.get(s['slot'])))
+    with Pool() as pool:
+        results = pool.map(one, jobs)
+    done = 0
+    for slot, entry, log in results:
+        print(log)
+        if entry is not None:
+            manifest[slot] = entry
+        if entry is not None or slot == 'share-image':
+            done += 1
     json.dump(manifest, open(MANIFEST, 'w'), indent=1, sort_keys=True)
     missing = [s for s in SLOTS if s['slot'] != 'share-image' and s['slot'] not in manifest]
     print(f"\n{done} photo(s) processed. {len(SLOTS) - 1 - len(missing)} of {len(SLOTS) - 1} slots now have a photo.")

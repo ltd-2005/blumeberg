@@ -14,7 +14,7 @@ export default {
 <section class="grow" data-grow aria-label="Since 2014">
   <div class="grow__stage">
     <div class="grow__w" data-gw="l">Since</div>
-    <div class="grow__pic" data-gpic>${ph(growImg, { ratio: 'auto', eager: true })}</div>
+    <div class="grow__pic" data-gpic>${ph(growImg, { ratio: 'auto', eager: true, sizes: '124vw' })}</div>
     <div class="grow__w" data-gw="r">${shop.since}</div>
     <p class="grow__cap" data-gcap><strong>Twelve years</strong> of buying, fixing and lending cameras on <mark class="hl">one street in east London</mark>.</p>
   </div>
