@@ -14,7 +14,7 @@ export default {
   <span class="ghost" data-ghost data-pan="-26" aria-hidden="true">Visit</span>
   <div class="page-head__row">
     <h1 data-split="chars" data-now data-kinetic>Come to the <em>counter</em></h1>
-    <p class="lead" data-words>${shop.street}, ${shop.area}. Six minutes on foot from Shoreditch High Street Overground. Step-free entrance, repair bench downstairs.</p>
+    <p class="lead" data-words>${shop.street}, ${shop.area}. <strong>Six minutes on foot</strong> from Shoreditch High Street Overground. <mark class="hl">Step-free entrance</mark>, repair bench downstairs.</p>
   </div>
 </header>
 <section class="wrap" style="padding-bottom:16vh" aria-label="Map and contact form">

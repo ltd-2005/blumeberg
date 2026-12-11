@@ -21,9 +21,11 @@ The script writes AVIF and WebP files in four widths to `public/images/`, a tiny
 
 Quality is set per file: the smallest file that still scores 0.96 or better against the original, so nothing looks soft. Photos start loading two screens before they are scrolled to, and the rest load quietly in the background, nearest first.
 
-## Swap in your .glb camera
-Put the file in public/models/ and set `heroModel: 'models/camera.glb'` in `shop` in src/data.ts.
-It is centred and scaled automatically. Keep it under about 5 MB with baked textures.
+## The 3D camera
+
+The hero camera is `public/models/canon-at-1.glb`, set in `src/data.ts` as `shop.heroModel`. It is "Canon AT-1 Retro Camera" by AleixoAlonso from Sketchfab, licensed CC BY 4.0, which requires the credit that sits in the site footer. Keep that credit if you keep the model.
+
+To use another model, drop the `.glb` in `public/models/`, run `python3 tools/shrink-glb.py <in.glb> public/models/<name>.glb` to make it lighter (JPEG textures, no blending, tangents removed), and point `shop.heroModel` at it. Size, facing and shine are set by `MODEL` near the top of the camera section in `src/lib/hero3d.ts`. An empty `heroModel` shows the built-in stand-in camera.
 
 ## Deploy to GitHub Pages
 Every push to `main` runs

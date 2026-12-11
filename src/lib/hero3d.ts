@@ -153,6 +153,9 @@ function ditherize(root: THREE.Object3D, U: Record<string, { value: any }>) {
   });
 }
 
+/* ---------- how a supplied .glb sits in the scene: its longest side in scene units, an extra turn (x, y, z in radians) so its lens faces the visitor, and how strongly it reflects the room ---------- */
+const MODEL = { size: 3.5, turn: [0, 0, 0] as [number, number, number], shine: 1.15 };
+
 /* ---------- stand-in camera, replaced by a .glb when one is supplied ---------- */
 function buildCamera(accent: THREE.Color) {
   const g = new THREE.Group();
@@ -209,14 +212,29 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   // centrepiece
   const rig = new THREE.Group(); scene.add(rig);
   const DU = { uDis: { value: 0 }, uDMouse: { value: new THREE.Vector2(-9999, -9999) }, uDPx: { value: 5 }, uDT: { value: 0 }, uDRad: { value: 300 }, uDTint: { value: new THREE.Color(opts.accent) } };
-  let model: THREE.Object3D = buildCamera(new THREE.Color(opts.accent)); ditherize(model, DU); rig.add(model);
-  if (opts.model) import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
-    new GLTFLoader().load(opts.model, (gltf) => {
+  // The camera. With a .glb set, the scene waits for it (fading it in when it arrives) and only falls back to the built-in stand-in if the file fails to load.
+  let model: THREE.Object3D = new THREE.Group(); rig.add(model);
+  const useStandIn = () => { rig.remove(model); model = buildCamera(new THREE.Color(opts.accent)); ditherize(model, DU); rig.add(model); };
+  if (!opts.model) useStandIn();
+  else import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
+    new GLTFLoader().load(opts.model!, (gltf) => {
       const m = gltf.scene; const box = new THREE.Box3().setFromObject(m); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
-      m.position.sub(c); const s = 3.3 / Math.max(size.x, size.y, size.z); const wrapG = new THREE.Group(); wrapG.add(m); wrapG.scale.setScalar(s);
+      m.position.sub(c); const s = MODEL.size / Math.max(size.x, size.y, size.z); const wrapG = new THREE.Group(); wrapG.add(m); wrapG.scale.setScalar(s);
+      wrapG.rotation.set(MODEL.turn[0], MODEL.turn[1], MODEL.turn[2]);
+      const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      m.traverse((o: any) => {
+        if (!o.isMesh) return;
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach((mat: any) => {
+          // solid surfaces: no blending (it breaks depth sorting and the dither break-up), crisp textures at glancing angles
+          if (!mat.alphaTest && mat.opacity === 1) { mat.transparent = false; mat.depthWrite = true; }
+          mat.envMapIntensity = MODEL.shine;
+          ['map', 'normalMap', 'roughnessMap', 'metalnessMap'].forEach((k) => { if (mat[k]) mat[k].anisotropy = aniso; });
+        });
+      });
       ditherize(wrapG, DU); rig.remove(model); model = wrapG; rig.add(wrapG);
-    }, undefined, () => {});
-  });
+      if (!env.reduced) gsap.from(wrapG.scale, { x: s * .82, y: s * .82, z: s * .82, duration: 1.1, ease: 'expo.out' });
+    }, undefined, useStandIn);
+  }).catch(useStandIn);
 
   // cards
   type C = { d: HeroCard; mesh: THREE.Mesh; u: any; a: number; h: number; y: number; r: number; s: number; tilt: number; pos: THREE.Vector3; vel: THREE.Vector3; spin: THREE.Vector3; focus: number; match: number; hover: number; born: number; rad: number; fade: number };

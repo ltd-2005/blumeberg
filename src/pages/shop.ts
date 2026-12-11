@@ -16,7 +16,7 @@ export default {
   <span class="ghost" data-ghost data-pan="-26" aria-hidden="true">Shop</span>
   <div class="page-head__row">
     <h1 data-split="chars" data-now data-kinetic>In the <em>cabinet</em></h1>
-    <p class="lead" data-words>Every camera here has been opened, cleaned, timed and test-rolled on our bench. Prices include warranty. Reserve by phone and we hold it for three days.</p>
+    <p class="lead" data-words>Every camera here has been <strong>opened, cleaned, timed and test-rolled</strong> on our bench. Prices include warranty. Reserve by phone and <mark class="hl">we hold it for three days</mark>.</p>
   </div>
 </header>
 <section class="wrap" aria-label="Cameras for sale">
@@ -34,11 +34,11 @@ export default {
   <div class="preview" aria-hidden="true" data-preview></div>
 </section>
 
-<section class="sec wrap band" id="sell" style="margin-top:14vh" aria-labelledby="sell-h" data-band>
+<section class="sec wrap band" id="sell" style="margin-top:14vh" aria-labelledby="sell-h" data-band data-zone="dark">
   <div class="sell">
     <div class="sell__h">
       <h2 class="h2" data-kin id="sell-h" data-split>Sell us the camera in your <em>drawer</em></h2>
-      <p class="lead muted" style="margin-top:28px">We pay the same day, by bank transfer or cash. Store credit is worth 15% more. Use the slider for a rough figure, then bring it in for a firm offer.</p>
+      <p class="lead muted" style="margin-top:28px"><strong>We pay the same day</strong>, by bank transfer or cash. <mark class="hl">Store credit is worth 15% more.</mark> Use the slider for a rough figure, then bring it in for a firm offer.</p>
       <div class="est" style="margin-top:40px" aria-live="polite">
         <div class="label muted">Rough offer</div>
         <div class="est__n" data-est>£0</div>

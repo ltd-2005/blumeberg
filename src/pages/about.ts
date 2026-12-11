@@ -1,4 +1,4 @@
-import { gsap, env, $, $$, ph } from '../lib/core';
+import { gsap, env, $, $$, ph, rich } from '../lib/core';
 import { timeline, team, quotes, shop } from '../data';
 import { tick } from '../lib/fx';
 import { statementBlock, mountStatement, servicesBlock, mountServices } from '../lib/blocks';
@@ -16,7 +16,7 @@ export default {
     <div class="grow__w" data-gw="l">Since</div>
     <div class="grow__pic" data-gpic>${ph(growImg, { ratio: 'auto', eager: true })}</div>
     <div class="grow__w" data-gw="r">${shop.since}</div>
-    <p class="grow__cap" data-gcap>Twelve years of buying, fixing and lending cameras on one street in east London.</p>
+    <p class="grow__cap" data-gcap><strong>Twelve years</strong> of buying, fixing and lending cameras on <mark class="hl">one street in east London</mark>.</p>
   </div>
 </section>
 ${statementBlock()}
@@ -25,7 +25,7 @@ ${servicesBlock()}
   <h2 class="h2" data-kin id="tl-h" data-split style="margin-bottom:8vh;max-width:14ch">From a market table to <em>three benches</em></h2>
   <div class="tl">
     <div class="tl__year" aria-hidden="true" data-year><span>${yr}</span></div>
-    <div class="tl__items">${timeline.map((t) => `<article class="tl__item" data-y="${t.y}"><p class="label muted" style="margin-bottom:12px">${t.y}</p><h3>${t.t}</h3><p>${t.b}</p></article>`).join('')}</div>
+    <div class="tl__items">${timeline.map((t) => `<article class="tl__item" data-y="${t.y}"><p class="label muted" style="margin-bottom:12px">${t.y}</p><h3>${t.t}</h3><p>${rich(t.b)}</p></article>`).join('')}</div>
   </div>
 </section>
 
@@ -36,7 +36,7 @@ ${servicesBlock()}
 
 <section class="sec wrap" aria-roledescription="carousel" aria-label="What customers say">
   <div class="quotes" data-quotes>
-    ${quotes.map((q, i) => `<figure class="quote ${i === 0 ? 'is-on' : ''}" aria-roledescription="slide" aria-label="${i + 1} of ${quotes.length}"><blockquote>${q.q}</blockquote><figcaption><b style="font-weight:500">${q.n}</b> <span>${q.r}</span></figcaption></figure>`).join('')}
+    ${quotes.map((q, i) => `<figure class="quote ${i === 0 ? 'is-on' : ''}" aria-roledescription="slide" aria-label="${i + 1} of ${quotes.length}"><blockquote>${rich(q.q)}</blockquote><figcaption><b style="font-weight:500">${q.n}</b> <span>${q.r}</span></figcaption></figure>`).join('')}
   </div>
   <div class="qnav"><button class="arrow" type="button" data-q="-1" aria-label="Previous quote"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M13 7H2M6.5 2.5 2 7l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><button class="arrow" type="button" data-q="1" aria-label="Next quote"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><span class="label" data-qn>1 of ${quotes.length}</span></div>
 </section>`;

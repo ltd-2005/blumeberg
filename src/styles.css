@@ -1,6 +1,6 @@
 /* Blumeberg Camera Works
    Fonts: Anybody (display, width axis) + Geist (everything else). Two faces only.
-   Corner rule: pills for buttons and chips, 18px for panels, 6px for photos and cards. */
+   Corner rule: 9px for buttons and chips (never pills), 18px for panels, 6px for photos and cards. Pills only for the cursor label, the header capsule and photo pills. */
 
 :root {
   --paper: #ECEDEA;
@@ -47,7 +47,7 @@
     color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
+:root[data-theme="dark"], :root.zone-dark {
   --paper: #121416; --paper-2: #1A1D20; --paper-3: #24282B;
   --ink: #E8E9E5; --ink-2: #C3C6C2; --graphite: #969CA1;
   --line: rgba(232, 233, 229, .14); --accent: #E1573F; --fixer: #6FA4A7;
@@ -65,7 +65,6 @@ body {
   font-family: var(--f-body); font-size: var(--t-body); line-height: 1.6;
   font-feature-settings: "ss01", "tnum" 0;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-  transition: background-color .6s var(--quiet), color .6s var(--quiet);
   overflow-x: clip;
 }
 img, svg, canvas, video { display: block; max-width: 100%; }
@@ -96,23 +95,7 @@ section { position: relative; }
 .line-mask { display: block; overflow: clip; padding-bottom: .1em; margin-bottom: -.1em; }
 .js:not(.ready) [data-split] { visibility: hidden; }
 
-/* Buttons and chips */
-.btn {
-  --bg: var(--ink); --fg: var(--paper);
-  position: relative; display: inline-flex; align-items: center; gap: 10px; isolation: isolate; overflow: hidden;
-  padding: 16px 26px; border-radius: 99px; background: var(--bg); color: var(--fg);
-  font-weight: 500; font-size: 15px; letter-spacing: .01em; line-height: 1; white-space: nowrap;
-  transition: transform .35s var(--settle), background-color .35s var(--quiet);
-}
-.btn::before { content: ""; position: absolute; z-index: -1; left: var(--x, 50%); top: var(--y, 50%); width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform .6s var(--settle); }
-.btn:hover::before { transform: scale(var(--s, 40)); }
-.btn:active { transform: scale(.97); }
-.btn[hidden] { display: none; }
-.btn--sm { padding: 11px 18px; font-size: 13.5px; }
-.btn--ghost { --bg: transparent; --fg: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-.btn--ghost:hover { --fg: var(--paper); }
-.btn .arr { width: 14px; height: 14px; transition: transform .35s var(--settle); }
-.btn:hover .arr { transform: translateX(3px); }
+/* Buttons and chips: the button rules live in the "Buttons" block near the end of this file */
 .chip { padding: 9px 16px; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; transition: background-color .3s var(--quiet), color .3s var(--quiet), box-shadow .3s; }
 .chip:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
@@ -625,7 +608,7 @@ body.is-home .ftr { display: none; }
 /* Dither fields: white light drifting as ordered-dither pixels, with a faint shadow tone. Colours come from these properties. */
 .dots { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; color: var(--ink); opacity: .2; }
 .dots.is-dither { opacity: 1; image-rendering: pixelated; color: #fff; --hi-a: .78; --lo: rgb(23, 25, 27); --lo-a: .07; }
-:root[data-theme="dark"] .dots.is-dither, .ftr__dots.is-dither { --hi-a: .13; --lo: rgb(0, 0, 0); --lo-a: .3; }
+:root[data-theme="dark"] .dots.is-dither, :root.zone-dark .dots.is-dither, .ftr__dots.is-dither { --hi-a: .13; --lo: rgb(0, 0, 0); --lo-a: .3; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dots.is-dither { --hi-a: .13; --lo: rgb(0, 0, 0); --lo-a: .3; } }
 .ftr__dots { color: var(--paper); opacity: .13; z-index: 0; }
 .ftr__dots.is-dither { color: #fff; }
@@ -658,3 +641,110 @@ body.is-home .ftr { display: none; }
 
 /* Nothing may widen the page: off-screen form steps, the marquee and oversized photos are clipped at the page edge (clip keeps sticky sections working) */
 main, .ftr { overflow-x: clip; }
+
+
+/* ================= Colour tokens that can glide =================
+   Registered as colours, so a change of theme or a dark section fades every surface at once instead of snapping. */
+@property --paper { syntax: '<color>'; inherits: true; initial-value: #ECEDEA; }
+@property --paper-2 { syntax: '<color>'; inherits: true; initial-value: #E2E4E0; }
+@property --paper-3 { syntax: '<color>'; inherits: true; initial-value: #D6D9D4; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #17191B; }
+@property --ink-2 { syntax: '<color>'; inherits: true; initial-value: #3A3E42; }
+@property --graphite { syntax: '<color>'; inherits: true; initial-value: #62676C; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: rgba(23, 25, 27, .14); }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #C9412F; }
+@property --scrim { syntax: '<color>'; inherits: true; initial-value: rgba(18, 20, 22, .52); }
+@property --glass { syntax: '<color>'; inherits: true; initial-value: rgba(241, 242, 239, .4); }
+@property --glass-line { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, .62); }
+@property --glass-hi { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, .8); }
+@property --glass-shadow { syntax: '<color>'; inherits: true; initial-value: rgba(23, 25, 27, .34); }
+:root {
+  --shift: .7s cubic-bezier(.45, 0, .55, 1);   /* every element is re-coloured on each frame of this glide, so it is kept short */
+  transition: --paper var(--shift), --paper-2 var(--shift), --paper-3 var(--shift), --ink var(--shift), --ink-2 var(--shift), --graphite var(--shift), --line var(--shift),
+    --accent var(--shift), --scrim var(--shift), --glass var(--shift), --glass-line var(--shift), --glass-hi var(--shift), --glass-shadow var(--shift);
+  --r-btn: 9px; --drop: #0B0C0D;
+}
+
+/* ================= Page scrollbar =================
+   The browser's own bar is hidden everywhere and one custom bar is drawn on top of the page. It takes no room in the layout,
+   so opening a window, the menu or a page change can never move the page sideways, and it stays put through all of them. */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.sbar { position: fixed; top: 0; right: 0; bottom: 0; width: 18px; z-index: 240; mix-blend-mode: difference; touch-action: none; -webkit-user-select: none; user-select: none; }
+.sbar__track { position: absolute; top: 10px; bottom: 10px; right: 5px; width: 4px; border-radius: 4px; background: rgba(255, 255, 255, .2); transition: width .2s ease-out, right .2s ease-out, background-color .2s; }
+.sbar__thumb { position: absolute; left: 0; right: 0; top: 0; height: 60px; border-radius: inherit; background: rgba(255, 255, 255, .78); will-change: transform; }
+.sbar:hover .sbar__track, .sbar.is-drag .sbar__track { width: 8px; right: 4px; background: rgba(255, 255, 255, .28); }
+.sbar.is-drag .sbar__thumb, .sbar:hover .sbar__thumb { background: #fff; }
+.sbar.is-still .sbar__thumb { background: rgba(255, 255, 255, .42); }
+@media (hover: none), (pointer: coarse) { .sbar { width: 8px; pointer-events: none; } .sbar__track { right: 3px; width: 3px; top: 6px; bottom: 6px; } }
+/* scrolling areas inside windows keep a slim bar of their own */
+.panel__info, .panel__media, .menu { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--ink) 40%, transparent) transparent; }
+
+/* ================= Background texture: soft mottling, paper fibres and fine grain, baked once ================= */
+.bgtex { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-repeat: repeat; }
+.grain { opacity: .075; }
+
+/* ================= Emphasis inside quotes and paragraphs ================= */
+strong { font-weight: 640; color: var(--ink); }
+.hl { background: none; color: var(--accent); font-weight: 560; }
+.muted strong { color: var(--ink); }
+.quote blockquote strong, .statement strong { font-weight: 820; font-stretch: 116%; }
+.quote blockquote .hl, .statement .hl { font-weight: inherit; }
+.acc__more strong, .menu strong { color: inherit; }
+
+/* ================= Buttons =================
+   No following the pointer. On hover the colour dissolves quickly, the label rolls, and the face lifts a few pixels with a small bounce,
+   leaving a solid dark block where it stood. Subtle corners, never pills. */
+.btn {
+  --bg: var(--ink); --fg: var(--paper); --bg-h: var(--accent); --fg-h: #fff;
+  position: relative; display: inline-flex; align-items: center; gap: 10px; isolation: isolate; overflow: visible;
+  padding: 16px 24px; border-radius: var(--r-btn); background: none; color: var(--fg);
+  font-weight: 500; font-size: 15px; letter-spacing: .01em; line-height: 1; white-space: nowrap;
+  transition: transform .36s cubic-bezier(.34, 1.8, .64, 1), color .14s ease-out;
+}
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; left: 0; top: 0; width: auto; height: auto; margin: 0; border-radius: inherit; background: var(--bg); transform: none; transition: background-color .14s ease-out, box-shadow .14s ease-out; }
+.btn::after { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: var(--drop); opacity: 0; transition: transform .36s cubic-bezier(.34, 1.8, .64, 1), opacity .08s linear; }
+.btn:hover, .btn:focus-visible { color: var(--fg-h); transform: translate(-3px, -4px); }
+.btn:hover::before, .btn:focus-visible::before { background: var(--bg-h); transform: none; }
+.btn:hover::after, .btn:focus-visible::after { opacity: 1; transform: translate(3px, 4px); }
+.btn:active { transform: translate(0, 0); transition-duration: .08s; }
+.btn:active::after { transform: translate(0, 0); transition-duration: .08s; }
+.btn[hidden] { display: none; }
+.btn--sm { padding: 11px 16px; font-size: 13.5px; --r-btn: 8px; }
+.btn--ghost { --bg: transparent; --fg: var(--ink); box-shadow: none; }
+.btn--ghost::before { box-shadow: inset 0 0 0 1px var(--line); }
+.btn--ghost:hover { --fg: var(--ink); }
+.btn--ghost:hover::before, .btn--ghost:focus-visible::before { box-shadow: inset 0 0 0 1px transparent; }
+.btn .arr { width: 14px; height: 14px; transition: transform .35s var(--settle); }
+.btn:hover .arr { transform: translateX(3px); }
+/* rolling label */
+.btn .lbl { position: relative; display: inline-block; overflow: hidden; line-height: 1.3; margin-block: -.15em; }
+.btn .lbl > span { display: block; transition: transform .42s var(--settle); }
+.btn .lbl > span + span { position: absolute; left: 0; top: 0; transform: translateY(110%); }
+.btn:hover .lbl > span:first-child, .btn:focus-visible .lbl > span:first-child { transform: translateY(-110%); }
+.btn:hover .lbl > span + span, .btn:focus-visible .lbl > span + span { transform: translateY(0); }
+:root[data-theme="dark"], :root.zone-dark { --drop: #000; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --drop: #000; } }
+@media (prefers-reduced-motion: reduce) { .btn:hover, .btn:focus-visible { transform: none; } .btn:hover::after, .btn:focus-visible::after { opacity: 0; } }
+.chip { border-radius: 8px; }
+.view-toggle { border-radius: 10px; } .view-toggle button, .view-toggle .pill-bg { border-radius: 7px; }
+.skip { border-radius: 8px; }
+.arrow { border-radius: 9px !important; }
+
+/* ================= Marquee inside each product window: moving words and photo pills =================
+   The word or photo under the pointer grows heavier and wider and turns red, which pushes everything after it to the right. */
+.panel__sheet { grid-template-rows: minmax(0, 1fr) auto; }
+.pmq { grid-column: 1 / -1; overflow: hidden; border-top: 1px solid var(--line); padding: 13px 0 12px; }
+.pmq__in { display: flex; width: max-content; will-change: transform; }
+.pmq__set { display: flex; align-items: center; flex: none; }
+.pmq__w { font-family: var(--f-display); font-size: clamp(22px, 2.3vw, 34px); line-height: 1.1; letter-spacing: -.03em; font-weight: 480; font-stretch: 96%; white-space: nowrap; padding-right: .7em; color: var(--ink);
+  transition: font-weight .32s var(--settle), font-stretch .32s var(--settle), color .16s ease-out; }
+.pmq__w:hover { font-weight: 900; font-stretch: 150%; color: var(--accent); }
+.pmq__p { position: relative; flex: none; width: 2.3em; height: 1.08em; margin-right: .7em; font-size: clamp(22px, 2.3vw, 34px); border-radius: 99px; overflow: hidden; transition: width .4s var(--settle), box-shadow .16s ease-out; }
+.pmq__p:hover { width: 4.3em; box-shadow: 0 0 0 2px var(--accent); }
+.pmq__p .ph { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
+.pmq__p .ph-cap, .pmq__p .ph-in::after { display: none; }
+.panel .panel__next { position: absolute; right: 22px; bottom: calc(22px + clamp(22px, 2.3vw, 34px) * 1.1 + 26px); }
+@media (max-width: 860px) { .panel__sheet { grid-template-rows: none; } .pmq { order: 3; } .panel .panel__next { position: relative; right: auto; bottom: auto; margin: 0 24px 24px; justify-self: start; } }
+@property --fixer { syntax: '<color>'; inherits: true; initial-value: #2E5B5F; }
+:root.low { --shift: .35s cubic-bezier(.45, 0, .55, 1); }
