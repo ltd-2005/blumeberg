@@ -1,5 +1,5 @@
 import { setCovered, onCovered, perf, onTier } from './perf';
-import { gsap, ScrollTrigger, SplitText, env, $, $$, pointer, clamp, lenis, fontsReady } from './core';
+import { gsap, ScrollTrigger, SplitText, env, $, $$, pointer, clamp, lenis, fontsReady, scrollPos, place, spot } from './core';
 import { shop } from '../data';
 
 /* ---------- Sound (synthesised, off by default) ---------- */
@@ -69,14 +69,18 @@ export function initClock() {
 /* ---------- Header: hide on fast scroll down, frost, progress ---------- */
 export function initHeader() {
   const h = $('#hdr'); const bar = $('.hdr__progress');
-  let last = 0;
+  let last = 0, max = 0, lastP = '';
+  // the page height is measured when it changes, not on every scroll event (reading it after a style write forces a layout)
+  const measure = () => { max = document.documentElement.scrollHeight - innerHeight; };
+  new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure); measure();
   const upd = () => {
-    const y = scrollY; const max = document.documentElement.scrollHeight - innerHeight;
+    const y = scrollPos();
     h.classList.toggle('is-frost', y > 60);
     if (!document.body.classList.contains('menu-open') && !document.body.classList.contains('panel-open')) h.classList.toggle('is-hidden', y > last + 6 && y > 300);
     if (y < last - 4) h.classList.remove('is-hidden');
     last = y;
-    if (bar) bar.style.transform = `scaleX(${max > 4 ? y / max : 0})`;   // a page only a pixel or two taller than the screen shows no progress
+    const p = `scale3d(${max > 4 ? clamp(y / max, 0, 1).toFixed(4) : 0}, 1, 1)`;   // a page only a pixel or two taller than the screen shows no progress
+    if (bar && p !== lastP) { bar.style.transform = p; lastP = p; }
   };
   addEventListener('scroll', upd, { passive: true }); upd();
 }
@@ -273,14 +277,16 @@ export function magnets(root: ParentNode) {
 }
 export function glints(root: ParentNode) {
   $$('.glint', root).forEach((g) => {
-    const p = g.parentElement!; p.addEventListener('pointermove', (e) => { const r = p.getBoundingClientRect(); g.style.setProperty('--gx', e.clientX - r.left + 'px'); g.style.setProperty('--gy', e.clientY - r.top + 'px'); });
+    const p = g.parentElement!; let pl = place(p); p.addEventListener('pointerenter', () => (pl = place(p)));
+    p.addEventListener('pointermove', (e) => { const r = spot(pl); g.style.setProperty('--gx', e.clientX - r.left + 'px'); g.style.setProperty('--gy', e.clientY - r.top + 'px'); });
   });
 }
 export function tilts(root: ParentNode) {
   if (!env.finePointer || env.reduced) return;
   $$('[data-tilt]', root).forEach((card) => {
     const t = card.querySelector('.kcard__tilt, .ph') as HTMLElement || card;
-    card.addEventListener('pointermove', (e) => { const r = card.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5; const y = (e.clientY - r.top) / r.height - .5; t.style.setProperty('--ry', x * 12 + 'deg'); t.style.setProperty('--rx', -y * 10 + 'deg'); });
+    let pl = place(card); card.addEventListener('pointerenter', () => (pl = place(card)));
+    card.addEventListener('pointermove', (e) => { const r = spot(pl); const x = (e.clientX - r.left) / r.width - .5; const y = (e.clientY - r.top) / r.height - .5; t.style.setProperty('--ry', x * 12 + 'deg'); t.style.setProperty('--rx', -y * 10 + 'deg'); });
     card.addEventListener('pointerleave', () => { t.style.setProperty('--ry', '0deg'); t.style.setProperty('--rx', '0deg'); });
   });
 }
@@ -289,7 +295,8 @@ export function drift(root: ParentNode) {
   if (!env.finePointer || env.reduced) return;
   $$('[data-drift]', root).forEach((el) => {
     const inn = el.querySelector('.ph-in') as HTMLElement; if (!inn) return;
-    el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); gsap.to(inn, { '--px': ((e.clientX - r.left) / r.width - .5) * -24 + 'px', '--py': ((e.clientY - r.top) / r.height - .5) * -24 + 'px', duration: .9, ease: 'settle', overwrite: true }); });
+    let pl = place(el); el.addEventListener('pointerenter', () => (pl = place(el)));
+    el.addEventListener('pointermove', (e) => { const r = spot(pl); gsap.to(inn, { '--px': ((e.clientX - r.left) / r.width - .5) * -24 + 'px', '--py': ((e.clientY - r.top) / r.height - .5) * -24 + 'px', duration: .9, ease: 'settle', overwrite: true }); });
     el.addEventListener('pointerleave', () => gsap.to(inn, { '--px': '0px', '--py': '0px', duration: 1.2, ease: 'settle', overwrite: true }));
   });
 }
@@ -384,16 +391,17 @@ export function reveals(root: HTMLElement) {
 export function marquee(el: HTMLElement) {
   const inn = el.querySelector('.marquee__in') as HTMLElement; inn.innerHTML += inn.innerHTML;
   if (env.reduced) return () => {};
-  let x = 0, dir = -1, hover = 1, vis = false;
+  let x = 0, dir = -1, hover = 1, vis = false, w = inn.scrollWidth / 2, lastT = '';
   const io = new IntersectionObserver(([e]) => (vis = e.isIntersecting)); io.observe(el);
+  const ro = new ResizeObserver(() => (w = inn.scrollWidth / 2)); ro.observe(inn);
   el.addEventListener('pointerenter', () => gsap.to({ v: hover }, { v: .2, duration: .6, onUpdate() { hover = this.targets()[0].v; } }));
   el.addEventListener('pointerleave', () => gsap.to({ v: hover }, { v: 1, duration: .8, onUpdate() { hover = this.targets()[0].v; } }));
   const fn = (_t: number, dt: number) => {
     if (!vis) return; const v = lenis ? lenis.velocity : 0; if (Math.abs(v) > .5) dir = v > 0 ? -1 : 1;
-    x += (dir * (1.1 + Math.abs(v) * .35) * hover * dt) / 16; const w = inn.scrollWidth / 2; if (x < -w) x += w; if (x > 0) x -= w;
-    inn.style.transform = `translate3d(${x}px,0,0) skewX(${clamp(-v * .4, -8, 8)}deg)`;
+    x += (dir * (1.1 + Math.abs(v) * .35) * hover * dt) / 16; if (x < -w) x += w; if (x > 0) x -= w;
+    const tr = `translate3d(${x.toFixed(2)}px,0,0) skewX(${clamp(-v * .4, -8, 8).toFixed(2)}deg)`; if (tr !== lastT) { inn.style.transform = tr; lastT = tr; }
   };
-  gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); io.disconnect(); };
+  gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); io.disconnect(); ro.disconnect(); };
 }
 
 export function refreshSoon() { requestAnimationFrame(() => ScrollTrigger.refresh()); }
@@ -422,42 +430,47 @@ export function pans(root: ParentNode) {
 /* ---------- Kinetic type: letters of a page title widen and thicken under the cursor ---------- */
 export function kinetic(root: ParentNode) {
   if (!env.finePointer || env.reduced) return () => {};
-  const heads = $$('[data-kinetic]', root).map((h) => ({ h, chars: [] as { el: HTMLElement; cx: number; cy: number; v: number; q: number }[], on: true }));
+  const heads = $$('[data-kinetic]', root).map((h) => ({ h, chars: [] as { el: HTMLElement; cx: number; cy: number; v: number; q: number }[], on: true, pl: place(h), busy: true }));
   if (!heads.length) return () => {};
   // letter centres are stored relative to the title, measured at rest
   const measure = () => heads.forEach((o) => {
-    const hr = o.h.getBoundingClientRect();
+    const hr = o.h.getBoundingClientRect(); o.pl = place(o.h); o.busy = true;
     o.chars = $$('.char', o.h).map((el) => { const r = el.getBoundingClientRect(); return { el, cx: r.left + r.width / 2 - hr.left, cy: r.top + r.height / 2 - hr.top, v: 0, q: 0 }; });
   });
-  fontsReady.then(() => setTimeout(measure, 1400)); addEventListener('resize', measure);
+  fontsReady.then(() => setTimeout(measure, 1400)); addEventListener('resize', measure); ScrollTrigger.addEventListener('refresh', measure);
+  let px = -1, py = -1, ps = -1;
   const io = new IntersectionObserver((es) => es.forEach((e) => { const o = heads.find((x) => x.h === e.target); if (o) o.on = e.isIntersecting; }));
   heads.forEach((o) => io.observe(o.h));
   const fn = () => {
+    // nothing to do while the pointer and the page are still and every letter has settled
+    const s = scrollPos(); const still = pointer.x === px && pointer.y === py && s === ps; px = pointer.x; py = pointer.y; ps = s;
     heads.forEach((o) => {
-      if (!o.on || !o.chars.length) return;
-      const hr = o.h.getBoundingClientRect();      // the only layout read
+      if (!o.on || !o.chars.length || (still && !o.busy)) return;
+      const sp = spot(o.pl); const hr = { left: sp.left, top: sp.top, bottom: sp.top + sp.height };   // from the measured place, no layout read
+      let busy = false;
       const near = pointer.moved && pointer.y > hr.top - 160 && pointer.y < hr.bottom + 160;
       o.chars.forEach((c) => {
         const d = Math.hypot(pointer.x - (hr.left + c.cx), (pointer.y - (hr.top + c.cy)) * .6);
         const t = near ? clamp(1 - d / 260, 0, 1) : 0; const v = c.v + (t * t - c.v) * .14;
         if (Math.abs(v - c.v) < .0006) return;
-        c.v = v;
+        c.v = v; busy = true;
         // written in 24 steps: every new width and weight makes the browser lay out and redraw the letter, so in-between values are skipped
         const q = Math.round(v * 24); if (q === c.q) return; c.q = q; const vq = q / 24;
         c.el.style.fontStretch = (112 - vq * 36).toFixed(1) + '%'; c.el.style.fontWeight = String(Math.round(640 + vq * 260)); c.el.style.color = q > 0 ? 'color-mix(in oklab, var(--accent) ' + Math.round(vq * 100) + '%, currentColor)' : '';
       });
+      o.busy = busy;
     });
   };
-  gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); io.disconnect(); removeEventListener('resize', measure); };
+  gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); io.disconnect(); removeEventListener('resize', measure); ScrollTrigger.removeEventListener('refresh', measure); };
 }
 
 /* ---------- Halftone field: a grid of dots whose size follows a slow wave and swells around the cursor ---------- */
 export function halftoneField(cv: HTMLCanvasElement) {
   const g = cv.getContext('2d'); if (!g) return () => {};
-  let W = 0, H = 0, dpr = 1, vis = true, t = 0, mx = -999, my = -999, left = 0, top = 0, ink = '#000';
+  let W = 0, H = 0, dpr = 1, vis = true, t = 0, mx = -999, my = -999, left = 0, top = 0, ink = '#000', pl = place(cv);
   const GAP = env.mobile ? 15 : 19;
   const draw = (dt: number) => {
-    t += dt; const br = cv.getBoundingClientRect(); left = br.left; top = br.top;
+    t += dt; const br = spot(pl); left = br.left; top = br.top;
     const tx = pointer.moved ? pointer.x - left : -999, ty = pointer.moved ? pointer.y - top : -999;
     mx += (tx - mx) * .14; my += (ty - my) * .14;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = ink;
@@ -477,7 +490,7 @@ export function halftoneField(cv: HTMLCanvasElement) {
     }
     g.fill();
   };
-  const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 1.5); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ink = getComputedStyle(cv).color; draw(0); };
+  const size = () => { const r = cv.getBoundingClientRect(); pl = place(cv); dpr = Math.min(devicePixelRatio || 1, 1.5); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ink = getComputedStyle(cv).color; draw(0); };
   const ro = new ResizeObserver(size); ro.observe(cv);
   let lastZone = document.documentElement.classList.contains('zone-dark'), lastTheme = document.documentElement.dataset.theme;
   const mo = new MutationObserver(() => { const z = document.documentElement.classList.contains('zone-dark'), th = document.documentElement.dataset.theme; if (z === lastZone && th === lastTheme) return; lastZone = z; lastTheme = th; [0, 250, 500, 950].forEach((ms) => setTimeout(() => { ink = getComputedStyle(cv).color; draw(0); }, ms)); });
@@ -539,7 +552,7 @@ export function ditherField(cv: HTMLCanvasElement) {
   const uRes = U('uRes'), uT = U('uT'), uM = U('uM'), uMv = U('uMv'), uHi = U('uHi'), uLo = U('uLo'), uHiA = U('uHiA'), uLoA = U('uLoA');
   cv.classList.add('is-dither');
   const CELL = env.lowPower || env.mobile ? 4 : 3;   // one dither pixel is this many screen pixels
-  let W = 1, H = 1, vis = true, t = Math.random() * 40, mx = .5, my = .5, mv = 0, lx = 0, ly = 0, rect = cv.getBoundingClientRect();
+  let W = 1, H = 1, vis = true, t = Math.random() * 40, mx = .5, my = .5, mv = 0, lx = 0, ly = 0, rect: { left: number; top: number; width: number; height: number } = cv.getBoundingClientRect(), pl = place(cv); const stuck = !!cv.closest('.ftr');
   // any CSS colour to 0..1 rgb, by painting one pixel (build tools rewrite colours, so the text form cannot be trusted)
   const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!; probe.canvas.width = probe.canvas.height = 1;
   const rgb = (s: string) => { probe.clearRect(0, 0, 1, 1); probe.fillStyle = '#000'; probe.fillStyle = s.trim(); probe.fillRect(0, 0, 1, 1); const d = probe.getImageData(0, 0, 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255]; };
@@ -549,19 +562,19 @@ export function ditherField(cv: HTMLCanvasElement) {
     gl.uniform1f(uHiA, parseFloat(cs.getPropertyValue('--hi-a')) || .8); gl.uniform1f(uLoA, parseFloat(cs.getPropertyValue('--lo-a')) || .1);
   };
   const draw = (dt: number) => {
-    t += dt;
-    const tx = pointer.moved ? (pointer.x - rect.left) / rect.width : .5, ty = pointer.moved ? 1 - (pointer.y - rect.top) / rect.height : .5;
+    // the sticky footer moves against the page while it is revealed, so its field is measured; every other field follows the scroll position
+    t += dt; if (stuck) rect = cv.getBoundingClientRect(); const top = stuck ? rect.top : pl.top - scrollPos();
+    const tx = pointer.moved ? (pointer.x - rect.left) / rect.width : .5, ty = pointer.moved ? 1 - (pointer.y - top) / rect.height : .5;
     const sp = Math.hypot(pointer.x - lx, pointer.y - ly) / Math.max(dt, .016) / 1400; lx = pointer.x; ly = pointer.y;
     mx += (tx - mx) * .1; my += (ty - my) * .1; mv += (Math.min(1, sp) - mv) * .08;
     gl.uniform1f(uT, t); gl.uniform2f(uM, mx, my); gl.uniform1f(uMv, mv); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  const size = () => { rect = cv.getBoundingClientRect(); W = Math.max(2, Math.round(rect.width / CELL)); H = Math.max(2, Math.round(rect.height / CELL)); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); gl.uniform2f(uRes, W, H); colours(); draw(0); };
+  const size = () => { rect = cv.getBoundingClientRect(); pl = place(cv); W = Math.max(2, Math.round(rect.width / CELL)); H = Math.max(2, Math.round(rect.height / CELL)); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); gl.uniform2f(uRes, W, H); colours(); draw(0); };
   const ro = new ResizeObserver(size); ro.observe(cv);
   let lastZone = document.documentElement.classList.contains('zone-dark'), lastTheme = document.documentElement.dataset.theme;
   const mo = new MutationObserver(() => { const z = document.documentElement.classList.contains('zone-dark'), th = document.documentElement.dataset.theme; if (z === lastZone && th === lastTheme) return; lastZone = z; lastTheme = th; [0, 250, 500, 950].forEach((ms) => setTimeout(() => { colours(); draw(0); }, ms)); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-  const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) rect = cv.getBoundingClientRect(); }); io.observe(cv);
-  const onScroll = () => { if (vis) rect = cv.getBoundingClientRect(); }; addEventListener('scroll', onScroll, { passive: true });
-  const off = () => { ro.disconnect(); io.disconnect(); mo.disconnect(); removeEventListener('scroll', onScroll); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+  const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { rect = e.boundingClientRect; pl = { left: rect.left, top: rect.top + scrollPos(), width: rect.width, height: rect.height }; } }); io.observe(cv);
+  const off = () => { ro.disconnect(); io.disconnect(); mo.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
   if (env.reduced) return off;
   let acc = 0;
   // about 30 redraws a second; 20 on slower machines. Paused while a window covers the page.
