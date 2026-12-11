@@ -1,4 +1,4 @@
-import { gsap, ScrollTrigger, SplitText, env, $, $$, pointer, clamp, lenis } from './core';
+import { gsap, ScrollTrigger, SplitText, env, $, $$, pointer, clamp, lenis, fontsReady } from './core';
 import { shop } from '../data';
 
 /* ---------- Sound (synthesised, off by default) ---------- */
@@ -95,46 +95,74 @@ export function initMenu() {
 }
 
 /* ---------- Cursor: viewfinder brackets ---------- */
+/* ---------- Cursor: a circle that becomes a labelled pill over anything clickable. It is the only cursor on fine pointers. ---------- */
+let cursorForced: string | null = null; let cursorSync = () => {};
+const cursorWord = (t: Element | null): string | null => {
+  const el = t && (t.closest('[data-cursor], a[href], button, [role="button"], input, select, textarea, label, summary, .acc__item, .kcard, [data-ba]') as HTMLElement | null);
+  if (!el) return null;
+  const d = el.getAttribute('data-cursor'); if (d) return d;
+  if (el.matches('[disabled], [aria-disabled="true"]')) return null;
+  if (el.matches('input[type="range"]') || el.closest('[data-ba]')) return 'Drag';
+  if (el.matches('select')) return 'Choose';
+  if (el.matches('input[type="checkbox"], input[type="radio"]')) return 'Select';
+  if (el.matches('textarea, input')) return 'Type';
+  if (el.matches('label')) return el.querySelector('input[type="checkbox"], input[type="radio"]') ? 'Select' : 'Type';
+  if (el.matches('.acc__item')) return el.classList.contains('is-open') ? 'Open' : 'Expand';
+  if (el.matches('[data-top]')) return 'Top';
+  if (el.matches('[data-close]')) return 'Close';
+  if (el.matches('[data-burger]')) return el.getAttribute('aria-expanded') === 'true' ? 'Close' : 'Menu';
+  if (el.hasAttribute('aria-expanded')) return el.getAttribute('aria-expanded') === 'true' ? 'Close' : 'Expand';
+  if (el.matches('[data-theme-toggle], [data-sound], .switch')) return 'Switch';
+  if (el.matches('[data-add]')) return el.getAttribute('aria-pressed') === 'true' ? 'Remove' : 'Add';
+  if (el.matches('[data-q="-1"], [data-prev]')) return 'Back';
+  if (el.matches('[data-q="1"], [data-next]')) return 'Next';
+  if (el.hasAttribute('aria-pressed')) return 'Show';
+  if (el.matches('[type="submit"]')) return 'Send';
+  if (el.matches('a[href^="tel:"]')) return 'Call';
+  if (el.matches('a[href^="mailto:"]')) return 'Email';
+  if (el.matches('.hdr__logo')) return 'Home';
+  if (el.matches('.kcard')) return 'View';
+  if (el.matches('a')) return 'Open';
+  return 'Select';
+};
 export function initCursor() {
-  if (!env.finePointer || env.reduced) return;
+  if (!env.finePointer) return;
   document.documentElement.classList.add('has-cursor');
-  const c = $('.cursor'); const fr = $('.cursor__frame'); const dot = $('.cursor__dot'); const lab = $('.cursor__label');
-  let fx = pointer.x, fy = pointer.y, tw = 34, th = 34, w = 34, h = 34, target: HTMLElement | null = null;
-  const setDot = gsap.quickSetter(dot, 'css') as any;
+  const c = $('.cursor'); const pill = $('.cursor__pill'); const txt = $('.cursor__text');
+  let x = pointer.x, y = pointer.y, word: string | null = null, under: Element | null = null, held = false, shown = false;
+  const apply = () => {
+    const w = held ? 'Drag' : cursorForced || cursorWord(under);
+    word = w;
+    if (w) { txt.textContent = w; pill.style.setProperty('--w', Math.ceil(txt.scrollWidth) + 30 + 'px'); c.classList.add('is-label'); }
+    else c.classList.remove('is-label');
+    // over small targets (links, chips, fields) the pill hangs just below the pointer so it never covers what you are about to press
+    const host = !held && !cursorForced && under ? (under.closest('[data-cursor], a[href], button, input, select, textarea, label, .acc__item, .kcard, [data-ba]') as HTMLElement | null) : null;
+    c.classList.toggle('is-small', !!w && !!host && host.getBoundingClientRect().height < 120);
+  };
+  cursorSync = apply;
+  const ease = env.reduced ? 1 : .34;
   gsap.ticker.add(() => {
-    let tx = pointer.x, ty = pointer.y;
-    if (target && target.isConnected) {
-      const r = target.getBoundingClientRect(); tx = r.left + r.width / 2 + (pointer.x - r.left - r.width / 2) * .12; ty = r.top + r.height / 2 + (pointer.y - r.top - r.height / 2) * .12;
-      tw = r.width + 14; th = r.height + 12;
-    } else { tw = 34; th = 34; }
-    fx += (tx - fx) * .22; fy += (ty - fy) * .22; w += (tw - w) * .2; h += (th - h) * .2;
-    fr.style.transform = `translate(${fx}px, ${fy}px) translate(-50%, -50%)`; fr.style.width = w + 'px'; fr.style.height = h + 'px';
-    lab.style.left = fx + 'px'; lab.style.top = fy + 'px';
-    setDot({ x: pointer.x, y: pointer.y });
+    if (Math.abs(pointer.x - x) < .05 && Math.abs(pointer.y - y) < .05) return;
+    x += (pointer.x - x) * ease; y += (pointer.y - y) * ease;
+    c.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
   });
-  fr.style.transition = 'opacity .3s';
-  document.addEventListener('pointerover', (e) => {
-    const el = (e.target as HTMLElement).closest('[data-cursor], a, button, [role="button"], label, input[type="range"]') as HTMLElement | null;
-    if (!el) { target = null; c.classList.remove('is-label'); return; }
-    const l = el.getAttribute('data-cursor');
-    if (l) { target = null; lab.textContent = l; c.classList.add('is-label'); }
-    else { c.classList.remove('is-label'); target = el.matches('.btn, .chip, .hdr__nav a, [data-roll], .tool, .switch, .arrow, .panel__close, .hero__filter button, .hdr__logo') ? el : null; }
-  });
-  document.addEventListener('pointerdown', () => c.classList.add('is-down'));
-  document.addEventListener('pointerup', () => c.classList.remove('is-down'));
-  document.addEventListener('mouseleave', () => (c.style.opacity = '0'));
-  document.addEventListener('mouseenter', () => (c.style.opacity = '1'));
+  document.addEventListener('pointermove', () => { if (!shown) { shown = true; x = pointer.x; y = pointer.y; c.style.opacity = '1'; } }, { passive: true });
+  document.addEventListener('pointerover', (e) => { under = e.target as Element; apply(); }, { passive: true });
+  // words that depend on state (Expand or Close, Add or Remove) are re-read after a click
+  document.addEventListener('click', () => setTimeout(apply, 60));
+  document.addEventListener('pointerdown', (e) => { c.classList.add('is-down'); if ((e.target as Element).closest?.('.hero__canvas')) { held = true; setTimeout(() => { if (held) apply(); }, 160); } });
+  addEventListener('pointerup', () => { c.classList.remove('is-down'); if (held) { held = false; apply(); } });
+  document.addEventListener('mouseleave', () => { c.style.opacity = '0'; shown = false; });
 }
-export function cursorLabel(text: string | null) {
-  const c = $('.cursor'); if (!c) return; const lab = $('.cursor__label');
-  if (text) { lab.textContent = text; c.classList.add('is-label'); } else c.classList.remove('is-label');
-}
+export function cursorLabel(text: string | null) { cursorForced = text; cursorSync(); }
 
 /* ---------- Grain baked once ---------- */
+// Baked images go into a plain style rule. As a custom property on the page root, a 100 KB image string was re-read on every style update of every element.
+function bake(rule: string) { const st = document.createElement('style'); st.textContent = rule; document.head.append(st); }
 export function initGrain() {
   const cv = document.createElement('canvas'); cv.width = cv.height = 160; const g = cv.getContext('2d')!;
   const d = g.createImageData(160, 160); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
-  g.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', `url(${cv.toDataURL()})`);
+  g.putImageData(d, 0, 0); bake(`.grain { background-image: url(${cv.toDataURL()}); }`);
 }
 
 // Halftone tile laid over every photo: dots grow toward the bottom right like a printed shadow. Baked once.
@@ -145,7 +173,7 @@ export function initHalftone() {
     const v = clamp((x / W) * .5 + (y / H) * .8 - .62, 0, 1); const rad = Math.pow(v / .68, 1.15) * GAP * .56;
     if (rad < .5) continue; g.moveTo(x + rad, y); g.arc(x, y, rad, 0, 6.2832);
   }
-  g.fill(); document.documentElement.style.setProperty('--halftone', `url(${cv.toDataURL()})`);
+  g.fill(); bake(`.ph-in::after { background-image: url(${cv.toDataURL()}); }`);
 }
 
 /* ---------- Per-page interactive bits ---------- */
@@ -180,8 +208,8 @@ export function drift(root: ParentNode) {
   if (!env.finePointer || env.reduced) return;
   $$('[data-drift]', root).forEach((el) => {
     const inn = el.querySelector('.ph-in') as HTMLElement; if (!inn) return;
-    el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); gsap.to(inn, { '--px': ((e.clientX - r.left) / r.width - .5) * -24 + 'px', '--py': ((e.clientY - r.top) / r.height - .5) * -24 + 'px', duration: .9, ease: 'settle' }); });
-    el.addEventListener('pointerleave', () => gsap.to(inn, { '--px': '0px', '--py': '0px', duration: 1.2, ease: 'settle' }));
+    el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); gsap.to(inn, { '--px': ((e.clientX - r.left) / r.width - .5) * -24 + 'px', '--py': ((e.clientY - r.top) / r.height - .5) * -24 + 'px', duration: .9, ease: 'settle', overwrite: true }); });
+    el.addEventListener('pointerleave', () => gsap.to(inn, { '--px': '0px', '--py': '0px', duration: 1.2, ease: 'settle', overwrite: true }));
   });
 }
 
@@ -231,10 +259,13 @@ export function reveals(root: HTMLElement) {
         gsap.set(el, { opacity: 1 });
         const inner = el.querySelector('.ph-in');
         gsap.fromTo(el, { clipPath: clips[k] }, { clipPath: k === 'circle' ? 'circle(75% at 50% 50%)' : 'inset(0 0% 0 0%)', duration: 1.25, ease: 'architect', delay, scrollTrigger: trig, clearProps: 'clipPath' });
-        if (inner) gsap.fromTo(inner, { '--zoom': 1.3 }, { '--zoom': 1, duration: 1.7, ease: 'settle', delay, scrollTrigger: trig, clearProps: '--zoom' });
+        // the settle is a plain transform; the photo's own hover transition is switched off while it runs so the two do not fight
+        if (inner) gsap.fromTo(inner, { scale: 1.3 }, { scale: 1, duration: 1.7, ease: 'settle', delay, scrollTrigger: trig, onStart: () => inner.classList.add('is-settling'), onComplete: () => { gsap.set(inner, { clearProps: 'transform' }); inner.classList.remove('is-settling'); } });
       } else {
         const ease = k === 'dropTilt' ? 'back.out(1.4)' : 'settle';
-        gsap.fromTo(el, { opacity: 0, ...kinds[k] }, { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0, rotateX: 0, filter: 'blur(0px)', duration: 1.1, ease, delay, scrollTrigger: trig, clearProps: 'filter' });
+        const to: gsap.TweenVars = { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0, rotateX: 0, duration: 1.1, ease, delay, scrollTrigger: trig, clearProps: 'transform,willChange' };
+        if (k === 'blur') { to.filter = 'blur(0px)'; to.clearProps = 'filter,transform,willChange'; }
+        gsap.fromTo(el, { opacity: 0, ...kinds[k] }, to);
       }
     });
   });
@@ -290,40 +321,51 @@ export function refreshSoon() { requestAnimationFrame(() => ScrollTrigger.refres
 /* ---------- Cursor parallax: anything with data-pan shifts by that many pixels with (or against) the cursor ---------- */
 export function pans(root: ParentNode) {
   if (!env.finePointer || env.reduced) return () => {};
-  const els = $$('[data-pan]', root).map((el) => ({ el, d: +el.dataset.pan!, x: 0, y: 0 }));
+  const els = $$('[data-pan]', root).map((el) => ({ el, d: +el.dataset.pan!, x: 0, y: 0, on: true }));
   if (!els.length) return () => {};
+  // elements that are off screen are left alone
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const o = els.find((x) => x.el === e.target); if (o) o.on = e.isIntersecting; }), { rootMargin: '10%' });
+  els.forEach((o) => io.observe(o.el));
   const fn = () => {
     els.forEach((o) => {
+      if (!o.on) return;
       const tx = pointer.moved ? pointer.nx * o.d : 0, ty = pointer.moved ? pointer.ny * o.d * .7 : 0;
       if (Math.abs(tx - o.x) < .01 && Math.abs(ty - o.y) < .01) return;
       o.x += (tx - o.x) * .07; o.y += (ty - o.y) * .07;
       o.el.style.translate = o.x.toFixed(2) + 'px ' + o.y.toFixed(2) + 'px';
     });
   };
-  gsap.ticker.add(fn); return () => gsap.ticker.remove(fn);
+  gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); io.disconnect(); };
 }
 
 /* ---------- Kinetic type: letters of a page title widen and thicken under the cursor ---------- */
 export function kinetic(root: ParentNode) {
   if (!env.finePointer || env.reduced) return () => {};
-  const heads = $$('[data-kinetic]', root); if (!heads.length) return () => {};
-  const state = new Map<HTMLElement, number>();
+  const heads = $$('[data-kinetic]', root).map((h) => ({ h, chars: [] as { el: HTMLElement; cx: number; cy: number; v: number }[], on: true }));
+  if (!heads.length) return () => {};
+  // letter centres are stored relative to the title, measured at rest
+  const measure = () => heads.forEach((o) => {
+    const hr = o.h.getBoundingClientRect();
+    o.chars = $$('.char', o.h).map((el) => { const r = el.getBoundingClientRect(); return { el, cx: r.left + r.width / 2 - hr.left, cy: r.top + r.height / 2 - hr.top, v: 0 }; });
+  });
+  fontsReady.then(() => setTimeout(measure, 1400)); addEventListener('resize', measure);
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const o = heads.find((x) => x.h === e.target); if (o) o.on = e.isIntersecting; }));
+  heads.forEach((o) => io.observe(o.h));
   const fn = () => {
-    heads.forEach((h) => {
-      const hr = h.getBoundingClientRect(); if (hr.bottom < -100 || hr.top > innerHeight + 100) return;
+    heads.forEach((o) => {
+      if (!o.on || !o.chars.length) return;
+      const hr = o.h.getBoundingClientRect();      // the only layout read
       const near = pointer.moved && pointer.y > hr.top - 160 && pointer.y < hr.bottom + 160;
-      const chars = $$('.char', h); if (!chars.length) return;
-      const rects = chars.map((c) => c.getBoundingClientRect());
-      chars.forEach((c, i) => {
-        const r = rects[i]; const d = Math.hypot(pointer.x - (r.left + r.width / 2), (pointer.y - (r.top + r.height / 2)) * .6);
-        const t = near ? clamp(1 - d / 260, 0, 1) : 0; const prev = state.get(c) || 0; const v = prev + (t * t - prev) * .14;
-        if (v < .002 && prev < .002) return;
-        state.set(c, v);
-        c.style.fontStretch = (112 - v * 36).toFixed(1) + '%'; c.style.fontWeight = String(Math.round(640 + v * 260)); c.style.color = v > .02 ? 'color-mix(in oklab, var(--accent) ' + Math.round(v * 100) + '%, currentColor)' : '';
+      o.chars.forEach((c) => {
+        const d = Math.hypot(pointer.x - (hr.left + c.cx), (pointer.y - (hr.top + c.cy)) * .6);
+        const t = near ? clamp(1 - d / 260, 0, 1) : 0; const v = c.v + (t * t - c.v) * .14;
+        if (Math.abs(v - c.v) < .0006) return;
+        c.v = v;
+        c.el.style.fontStretch = (112 - v * 36).toFixed(1) + '%'; c.el.style.fontWeight = String(Math.round(640 + v * 260)); c.el.style.color = v > .02 ? 'color-mix(in oklab, var(--accent) ' + Math.round(v * 100) + '%, currentColor)' : '';
       });
     });
   };
-  gsap.ticker.add(fn); return () => gsap.ticker.remove(fn);
+  gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); io.disconnect(); removeEventListener('resize', measure); };
 }
 
 /* ---------- Halftone field: a grid of dots whose size follows a slow wave and swells around the cursor ---------- */
@@ -361,5 +403,82 @@ export function halftoneField(cv: HTMLCanvasElement) {
   if (env.reduced || env.lowPower) return off;
   let acc = 0;
   const fn = (_t: number, dms: number) => { if (!vis || document.hidden) return; acc += dms; if (acc < 32) return; draw(acc / 1000); acc = 0; };
+  gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); off(); };
+}
+
+
+/* ---------- Dither field: a soft, drifting light pattern drawn as ordered-dither pixels. It never sits still and it bends toward the cursor. ---------- */
+const DITHER_FRAG = `
+uniform vec2 uRes; uniform float uT; uniform vec2 uM; uniform float uMv; uniform vec3 uHi; uniform vec3 uLo; uniform float uHiA; uniform float uLoA;
+HASH
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
+float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= .5; } return v; }
+float bayer2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
+float bayer4(vec2 a){ return bayer2(.5 * a) * .25 + bayer2(a); }
+float bayer8(vec2 a){ return bayer4(.5 * a) * .25 + bayer2(a); }
+void main(){
+  vec2 px = gl_FragCoord.xy; float asp = uRes.x / uRes.y;
+  vec2 p = px / uRes.y;                          // square units, so the pattern is not stretched
+  vec2 m = vec2(uM.x * asp, uM.y); vec2 dm = p - m; float d = length(dm);
+  float g = exp(-d * d * 9.);                    // soft bump around the cursor
+  p -= dm * g * (.32 + uMv * .5);                // the pattern is pulled in toward the cursor, harder when it moves fast
+  float t = uT;
+  vec2 q = vec2(fbm(p * 1.15 + vec2(0., t * .055)), fbm(p * 1.15 + vec2(5.2, 1.3 - t * .045)));
+  float v = fbm(p * 1.5 + q * 1.9 + vec2(t * .03, -t * .02));
+  v += .16 * sin((p.x + p.y) * 2.2 + t * .25 + q.x * 4.);   // long slow folds
+  v += g * (.2 + uMv * .55);
+  v = smoothstep(.2, .8, v);
+  float lv = 5.; float qv = clamp(floor(v * lv + bayer8(px)) / lv, 0., 1.);   // five tones, ordered dither between them
+  float hi = pow(qv, 1.35) * uHiA, lo = (1. - qv) * (1. - qv) * uLoA;      // white light across every tone, a faint shadow in the darkest
+  gl_FragColor = vec4(uHi * hi + uLo * lo, hi + lo);                        // premultiplied
+}`;
+// The noise needs a hash that gives the same answer for a shared corner on every graphics chip. WebGL2 has whole-number maths for that;
+// older WebGL falls back to a float version at the highest precision the chip offers.
+const HASH_INT = 'float hash(vec2 p){ uvec2 v = uvec2(ivec2(p) + 4096) * 1664525u + 1013904223u; v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u; v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u; return float((v.x ^ v.y) >> 8u) * (1. / 16777216.); }';
+const HASH_FLOAT = 'float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }';
+export function ditherField(cv: HTMLCanvasElement) {
+  const opts = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' as const };
+  const gl2 = cv.getContext('webgl2', opts) as WebGL2RenderingContext | null;
+  const gl = (gl2 || cv.getContext('webgl', opts)) as WebGLRenderingContext | null;
+  if (!gl) return halftoneField(cv);
+  const VERT = gl2 ? '#version 300 es\nin vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }' : 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }';
+  const FRAG = gl2
+    ? '#version 300 es\nprecision highp float;\nout vec4 outC;\n' + DITHER_FRAG.replace('HASH', HASH_INT).replace('gl_FragColor', 'outC')
+    : '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' + DITHER_FRAG.replace('HASH', HASH_FLOAT);
+  const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram()!; gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn('dither', gl.getProgramInfoLog(prog)); return () => {}; }
+  gl.useProgram(prog); const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = (n: string) => gl.getUniformLocation(prog, n);
+  const uRes = U('uRes'), uT = U('uT'), uM = U('uM'), uMv = U('uMv'), uHi = U('uHi'), uLo = U('uLo'), uHiA = U('uHiA'), uLoA = U('uLoA');
+  cv.classList.add('is-dither');
+  const CELL = env.lowPower || env.mobile ? 4 : 3;   // one dither pixel is this many screen pixels
+  let W = 1, H = 1, vis = true, t = Math.random() * 40, mx = .5, my = .5, mv = 0, lx = 0, ly = 0, rect = cv.getBoundingClientRect();
+  // any CSS colour to 0..1 rgb, by painting one pixel (build tools rewrite colours, so the text form cannot be trusted)
+  const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!; probe.canvas.width = probe.canvas.height = 1;
+  const rgb = (s: string) => { probe.clearRect(0, 0, 1, 1); probe.fillStyle = '#000'; probe.fillStyle = s.trim(); probe.fillRect(0, 0, 1, 1); const d = probe.getImageData(0, 0, 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255]; };
+  const colours = () => {
+    const cs = getComputedStyle(cv); const hi = rgb(cs.color), lo = rgb(cs.getPropertyValue('--lo') || 'rgb(0,0,0)');
+    gl.uniform3f(uHi, hi[0], hi[1], hi[2]); gl.uniform3f(uLo, lo[0], lo[1], lo[2]);
+    gl.uniform1f(uHiA, parseFloat(cs.getPropertyValue('--hi-a')) || .8); gl.uniform1f(uLoA, parseFloat(cs.getPropertyValue('--lo-a')) || .1);
+  };
+  const draw = (dt: number) => {
+    t += dt;
+    const tx = pointer.moved ? (pointer.x - rect.left) / rect.width : .5, ty = pointer.moved ? 1 - (pointer.y - rect.top) / rect.height : .5;
+    const sp = Math.hypot(pointer.x - lx, pointer.y - ly) / Math.max(dt, .016) / 1400; lx = pointer.x; ly = pointer.y;
+    mx += (tx - mx) * .1; my += (ty - my) * .1; mv += (Math.min(1, sp) - mv) * .08;
+    gl.uniform1f(uT, t); gl.uniform2f(uM, mx, my); gl.uniform1f(uMv, mv); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const size = () => { rect = cv.getBoundingClientRect(); W = Math.max(2, Math.round(rect.width / CELL)); H = Math.max(2, Math.round(rect.height / CELL)); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); gl.uniform2f(uRes, W, H); colours(); draw(0); };
+  const ro = new ResizeObserver(size); ro.observe(cv);
+  const mo = new MutationObserver(() => requestAnimationFrame(() => { colours(); draw(0); })); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) rect = cv.getBoundingClientRect(); }); io.observe(cv);
+  const onScroll = () => { if (vis) rect = cv.getBoundingClientRect(); }; addEventListener('scroll', onScroll, { passive: true });
+  const off = () => { ro.disconnect(); io.disconnect(); mo.disconnect(); removeEventListener('scroll', onScroll); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+  if (env.reduced) return off;
+  const STEP = env.lowPower ? 50 : 33; let acc = 0;
+  const fn = (_t: number, dms: number) => { if (!vis || document.hidden) return; acc += dms; if (acc < STEP) return; draw(Math.min(acc, 100) / 1000); acc = 0; };
   gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); off(); };
 }

@@ -5,6 +5,7 @@ import { Flip } from 'gsap/Flip';
 import { CustomEase } from 'gsap/CustomEase';
 import Lenis from 'lenis';
 import type { Img } from '../data';
+import PHOTOS from '../photos.json';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip, CustomEase);
 CustomEase.create('architect', '.76,0,.24,1');
@@ -52,11 +53,43 @@ export const stopScroll = () => { lenis?.stop(); document.documentElement.style.
 export const startScroll = () => { lenis?.start(); document.documentElement.style.overflow = ''; };
 export const scrollTop = () => { lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0); };
 
+// Real photos. tools/make-photos.py writes public/images/<slot>-<width>.avif|webp and lists them in src/photos.json.
+// A slot is the image label turned into a file name, for example "Leica M6, chrome, three quarter view" -> leica-m6-chrome-three-quarter-view.
+export const slotOf = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+type Photo = { w: number[]; blur: string; avif?: boolean };
+export function photoOf(img: Img) {
+  const p = (PHOTOS as Record<string, Photo>)[slotOf(img.label)]; if (!p) return null;
+  const base = 'images/' + slotOf(img.label);
+  const set = (ext: string) => p.w.map((w) => `${base}-${w}.${ext} ${w}w`).join(', ');
+  return { blur: p.blur, avif: p.avif === false ? '' : set('avif'), webp: set('webp'), url: (min: number) => `${base}-${p.w.find((w) => w >= min) || p.w[p.w.length - 1]}.webp` };
+}
+// Loading ahead: photos within two screens start at once, the rest follow nearest first after the page has loaded.
+let primer: IntersectionObserver | null = null;
+export function primeImages(root: ParentNode) {
+  primer?.disconnect();
+  const lazy = $$<HTMLImageElement>('img[loading="lazy"]', root); if (!lazy.length) return;
+  const settle = (img: HTMLImageElement) => new Promise<void>((res) => { const done = () => (img.naturalWidth && img.decode ? img.decode().then(() => res(), () => res()) : res()); if (img.complete) done(); else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', () => res(), { once: true }); } });
+  const fetchNow = (img: any) => img._ahead || (img.sizes = Math.ceil((img.closest('.ph') as HTMLElement)?.offsetWidth || 400) + 'px', img.loading = 'eager', img._ahead = settle(img));
+  primer = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { primer!.unobserve(e.target); fetchNow(e.target); } }), { rootMargin: '200% 200% 200% 200%' });
+  lazy.forEach((i) => primer!.observe(i));
+  const c: any = (navigator as any).connection || {}; if (c.saveData || /2g/.test(c.effectiveType || '')) return;
+  const go = () => {
+    const mid = innerHeight / 2; const q = lazy.map((img) => { const r = img.getBoundingClientRect(); return { img, d: Math.abs(r.top + r.height / 2 - mid) }; }).sort((a, b) => a.d - b.d);
+    const next = () => { const j = q.shift(); if (j && j.img.isConnected) fetchNow(j.img).then(next, next); };
+    for (let k = 0; k < 3; k++) next();
+  };
+  const idle = (f: () => void) => ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 50));
+  document.readyState === 'complete' ? idle(go) : addEventListener('load', () => idle(go), { once: true });
+}
+
 // Placeholder image block. Caption doubles as the image-prompt heading.
 export function ph(img: Img, opts: { ratio?: string; cls?: string; eager?: boolean; zoom?: boolean } = {}) {
   const r = opts.ratio || img.ratio || '4/5';
-  const pic = img.src ? `<img src="${img.src}" alt="${img.label}" loading="${opts.eager ? 'eager' : 'lazy'}" decoding="async" onload="this.classList.add('is-in')">` : '';
-  return `<div class="ph ${opts.cls || ''}" ${opts.zoom ? 'data-hoverzoom' : ''} style="--r:${r};--a:${img.tint[0]};--b:${img.tint[1]}" role="img" aria-label="${img.src ? img.label : 'Photo to come: ' + img.label}"><div class="ph-in">${pic}</div><span class="ph-cap" aria-hidden="true">${img.label}</span></div>`;
+  const p = photoOf(img); const attrs = `alt="" loading="${opts.eager ? 'eager' : 'lazy'}" ${opts.eager ? 'fetchpriority="high"' : ''} decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"`;
+  const pic = p ? `<picture>${p.avif ? `<source type="image/avif" srcset="${p.avif}" sizes="${opts.eager ? '' : 'auto, '}(max-width: 767px) 92vw, 46vw">` : ''}<img srcset="${p.webp}" sizes="${opts.eager ? '' : 'auto, '}(max-width: 767px) 92vw, 46vw" src="${p.url(800)}" ${attrs}></picture>`
+    : img.src ? `<img src="${img.src}" ${attrs}>` : '';
+  const has = !!(p || img.src);
+  return `<div class="ph ${opts.cls || ''} ${has ? 'has-photo' : ''}" ${opts.zoom ? 'data-hoverzoom' : ''} style="--r:${r};--a:${img.tint[0]};--b:${img.tint[1]}${p ? `;--blur:url(${p.blur})` : ''}" role="img" aria-label="${has ? img.label : 'Photo to come: ' + img.label}"><div class="ph-in">${pic}</div><span class="ph-cap" aria-hidden="true">${img.label}</span></div>`;
 }
 
 export const arrow = `<svg class="arr" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;

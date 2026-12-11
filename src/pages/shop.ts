@@ -22,7 +22,7 @@ export default {
 <section class="wrap" aria-label="Cameras for sale">
   <div class="shop-bar">
     <div class="chips" role="group" aria-label="Filter by type">${kinds.map((k) => `<button class="chip" type="button" data-f="${k}" aria-pressed="${k === 'All'}">${k}</button>`).join('')}</div>
-    <div class="view-toggle" role="group" aria-label="Layout"><span class="pill-bg"></span><button type="button" data-v="grid" aria-pressed="true">Grid</button><button type="button" data-v="list" aria-pressed="false">List</button></div>
+    <div class="view-toggle" role="group" aria-label="Layout"><span class="pill-bg"></span><button type="button" data-v="grid" data-cursor="Grid" aria-pressed="true">Grid</button><button type="button" data-v="list" data-cursor="List" aria-pressed="false">List</button></div>
   </div>
   <p class="sr" aria-live="polite" data-count-msg></p>
   <div class="pgrid" data-grid>
