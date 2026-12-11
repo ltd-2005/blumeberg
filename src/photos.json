@@ -1,1 +1,486 @@
-{}
+{
+ "aputure-600d-with-softbox-open": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAAAwBQCdASoYABgAPtFgqU+oJSOiKAgBABoJZQDCgd0YWTh0WLRH1sBdVM7NB/rjShFj4AD2u8LQziqD7fgI+mv78+vSUzvb9UUfBACMEjJQJp0pV/yCZTdy7cPjKjKStnmYWgPlf1PaZyiFWfPrYGzmY3iQ9SUdjaLKBOfbBY22KPTW12zhF0WgG4Ngld/D8YK+yunX+pGR6mmMkiLuryogfc9smpigPLOijNy+EZu668I+Wu05mVTzELQheaTui9210mKSAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "booking-calendar-on-the-counter-screen": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRuQAAABXRUJQVlA4INgAAADwBQCdASoYABIAPtFgqU+oJSOiKAgBABoJQBOmWqhX+LVz4Uq/k8KbUF1WrKLPClKKX1CEX69MAAD+kMl0WQ95TCaE4CpP5HmOCHQ0CQ81bJ9x7SE3LOT0/ycM3MgCpY80qrb6cfhxXznz4/pOK8UwHMBTFQs2+kWsV0z8zCSx/LJApKwbTtzoWkkuhO7HCMDTUG7We+IHGgyYAQwJ99RB0q58kmVYiuNjX2qr9Z5RoAkU+oJikZwpB98MBzxJFvgYEkiT+Xs2caD+CAakQcA+J2ROA6HkgAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "callum-under-red-safelight-from-behind": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRuYAAABXRUJQVlA4INoAAABwBQCdASoYACAAPtFWokuoJKMhsAgBABoJbACdMswDS2TgtwXLGe1tnsHYaj3aiT6i1PxAAP70Je4LsCXQ8pkjeD3qDsh13ertBQZD0K6XUVo4J4M0LlbNAWItel85kCpa3P0wZge2lfH/5A/0sEAG++7qmIcs5rL+7QlWO0NbfwwUbG8ja5DAQ+v1M1VRy/USidiv+3++926F352AAXmcLZUDnr/XpgY9WzDswHt9IU9jX2HXNYA0ZEaWaattlnUX/JKbj9Vs+uqGth1aQFYUaVkYVzzyxmCAAA==",
+  "w": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "canon-ae-1-program-on-a-shelf-of-film": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRgIBAABXRUJQVlA4IPYAAAAQBgCdASoYABgAPtFcpk6oJSMiKAqpABoJQBibtnrYE0EGAahVCzLHjwUZ1ZcwmURAWp8QgOFEjgAA9pzt17t1zjW6HsgiBxtHG8H1KiFqsOzrQ+qhwsZfX8Hf93AOMaJDWhJO/ohO4ExKBNNrJiF4vqV04l51QZyrDod9IH2hdj8DABoYT2uFQvUSAh54Xx0/ydWsthxyaOkmG5Tg4Jp8+UIapPGqwIFXmhWZeZitl4Bx3O6hURde9x+m6zWU1F7SqrZPbtmkURb3IzqLjkCdsqIS3QqKEqBtLg4L9dPX7pBD+ltBbrmpV26ROi6iyueeuJUAAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "canon-c70-on-a-shoulder-rig": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRkQBAABXRUJQVlA4IDgBAAAwBgCdASoYABgAPtFiqk+oJaOiKAgBABoJYgC26KtJ/i1yClt2GzIvTWktDxJq/iJWdhSqfFHMU9QAAP6bo6iPZ5fCaU76rwoRHB4EetBMVOBokO6g3Kvk6aJxVJ8ZpTb6/Fw3rChHQy2o9OKW8E/Xz8oCrLF6o6PucO6KnhnEmjQwL5DxL6HUX7HLbwh35Sc3ygvuE7K8Jxv/WAIP3RA1UngJU41pygRhDbvpLGN3FqsWWfpIe7xPA5lDk4rgGn48ezP1Q+e87MTITnzTb21OQpXrYB3ZHaKHw0lMpk0WwnyuUUJq/9zM9mRqC60Lwi8S+VAQ/16SxQIrwazcjg+vn8lQ9qiseZDRnI9Zxwli3BzNIBHx3kGQqzLZY7VDEl5K32hbvAL+Ntvfre5CFXiEovt4UzVAAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "cinema-kit-laid-out-on-a-grey-blanket": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAACwBACdASoYABIAPtFepE6oJSMiKAqpABoJZQCzgYwSOPJU22WYUVPeIS4A7nygAPa/Dw+JrJd4bMP0HvpvPj3u5CRnKguYKuEFEuDibwl7OMDpWzcAHRPgqjda44PY+jXEkR4iAwZrwDJXOP5jvO9qURmgzpx1lW+JNr3tftDWL9jbaV4eEMsGhlmJGquaLyCGMEjj503lxbx5P2HCX2+eqkb5E0mSukRM1m8gQOO/uGG3Uigt+fL2FcBi7RAA",
+  "w": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "contax-t2-titanium-front": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRsAAAABXRUJQVlA4ILQAAABQBQCdASoYABgAPtFgqk+oJSOiKAgBABoJZQC7My/luQgigGHOwLRYoVPwgLEjGsQRugAA+T7f+OEJvlTMfz2JjZidjTuBrp+ebKVIBl2SqbXWDlnVdBI7ur4i4HX/97yAhNLNmOWIGKtHBA4vSFv6hJ+XYEw757ymuPq32MjP9d/OVn6vGjdNq3ozOUANDUo2ReZf5xOeAML9+9K961DO2H9oyNFAWZBkJJpO6wdlapP3AAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "drawer-of-old-cameras-on-the-counter": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAAAQBQCdASoYABIAPtFgqU+oJSOiKAgBABoJQBdl9eKwEHtCtvl7npV7pbQSum/eoOuAAP5s7vBtucZWEnCYYqbEMqEs8RQBB6CV0b7Zhpxk9a7+3wgH8IDTZ7mJRE81L3LPXIGCt8HVXW5AT959bsnYCT/a4VZNXMuP/rFgbUG9cXYOXprP0lEr1FekfFGZcHzkOBzNFXfmw3W/I7i8zt+J2GcktDch3h7Gfqx/khfcycBVEz4K5f2kDDRpF5IE7rzDOVoAAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "eos-r5-with-grip": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRgoBAABXRUJQVlA4IP4AAADwBgCdASoYABgAPtFcok4oJSKiKA1RABoJYgCdL6HIAQqtv8uwRiARgBbF8V/sq30XPJq1Xh/4/5TAE4q0p34AAPlyixL4KVsVWMXmoi4DW5RV6dzSeLPTsrjhMQCAwRB2dpdN8/nzQwRkvEicCgnWAa7Nb5S6yebxznr/LnV0S6PoTP5+qv13bj5ZLYOuaV5p/q7vwF1LabW08X1qDXjfil3RkAPgbg91VKqTfk9tTmM6bg3OthHE8Ow8RUMRqjwiv0/qpwEQLm7wcaWRGLbI1ccI/8taGzeEJYRHx26n9DphZpJCjL+o2UH0DtVwderiDUFz3NQruczaFwIAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "four-cinema-primes-in-a-foam-case": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRhwBAABXRUJQVlA4IBABAADQBQCdASoYABgAPtFao02oJSMiKA1RABoJYgC1GoBOPTSsbJ4eKvAVIrjfto8HaCyFIDfuh2VoAP63sNWxBUcHyEOtKMCGHy8pGek8if82HKjEqQOMVbFb0762UUWa6wSAW30tbYvuvhnhnkyEwCNjhz5mDXqGtn7FYhlSX+Gnf5ZahN3Rji7aXS90prOqQke9bPJtAFstNDovd9gUa4z18ngFjkUaq1LMW01B1vv6cWx1t+Xv9E2IEfKI6n4HCdfQsAh0HVJf/JXJBmLr0ytoPhPYC0wGTGyi5lOrVIypBWz6+DQ1sOye3fYkgIVH6gFSq7ByvgVJGMbHxuCff7ojSiMbhuq6agXVM+iQqgAAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "four-colour-tubes-leaning-on-a-wall": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABQBQCdASoYABgAPslSoUunpKMht/VYAPAZCUAWHYIU3BRE8hqXEtgSjRC+qHCvqWeQAAAA/cI0pFVIlFZHO775AiQo9syUmEmHU3Jfk7d4msrVpQg4IXHueKQmYNNZCpi0fRx6AvQx6m9mYLiXbEIqE9xLppsPV/GbpMMHPBQgMWGgy2sQWaQlBK5xpkeYDoAAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "fujifilm-x100v-silver-on-grey-card": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAAAwBQCdASoYABgAPtFgqU+oJSOiKAgBABoJaQDPZYyAUx1PWVAPl8/zz4q5kngI6V0UAAD+mv4CwzgAJT97fm1QumYLFd6nh/ecOF4dR59g22ma5kdSt/yu1XyjqdAZPnEMUcCjO8pCb2j40FYXaqmC2t7HbjdzCe9IMhxil7Cm9nqNeFE26evRnc73UVLil2QV3JqeQKhFaoucJk9+0ERbo5uYaTR2w7C9yVuAAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "gfx100s-on-a-tripod-head": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRvwAAABXRUJQVlA4IPAAAACwBQCdASoYABgAPtFapE0oJSMiKA1RABoJZQCdMwnBN0BlNs3YMFPv/Eyxtv3GVNKoXQU0lAAA/mymANERD+zfvkgJtNAIifze6NFPtGkLYeuErIRbESO52sOpr2HL/zSfsXfVbCHDDhQMvzAw6FLE3w7Y1Dc+e++7+onrv2gXdpWB0563hc3WAKaqgB0Im+IH3gALRuiTzRncprgLW1JJ2LpcAf4C6UK3sKfamMiaxYRIxfvyyJCyeQ+GnlKpl1k6C7BePmvnMoAR22x0MN3UhuoSRdKmVCCVb307NgKz54zxH0tojZqqwqOKsJqAAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "glass-cabinet-of-film-bodies": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRs4AAABXRUJQVlA4IMIAAABQBQCdASoYABIAPtFepU6oJSMiKAqpABoJYwCw7ywTngVV/rfmulf+CmNLBGL9Gc+yOJQA/sCfrn5ttDDnI7YdLMR1mJ2Lp1z38dnvvb/VLtJFYesTEFHSjDyltMKpQ0M4cQKzmIZd4d8aV3Xb17ACTB8ETqCTrNaO28Y+nHvv1FSuEpLNMQAOSxYO3ZAuSPQBexRzgkfvE7A0fDkLgxoR2sXc9Zfmza2N/kOYpK1FzZdmUfB5xvhnuHJ4Hl7kBqyAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "hands-passing-a-camera-over-the-counter": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRtwAAABXRUJQVlA4INAAAABQBQCdASoYABIAPtFcp04oJSOiKAqpABoJQBYj5nFdPmkK1qHn55XjWYVzeyZ51mqT+qAA/reG3I91w788U+4lX5ex/qqNvFHMsAhpWBXIoBd0o8p2jnBBNBwd2RMCvuO9V15Wc0s+gnF4SizlnBHLpkUEGAaCdZu2IlnP4mm69k3Dci7BXRbjNtE4oOWEN33socbiG/Sj6LIMYYVwrRIWMW1deL8xq3FaVQ9t6OIADB9dFFb04r6oifVt2yWRvs9BPQxliRVQ7exabna96ywA",
+  "w": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "hasselblad-500c-m-with-waist-level-finder": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRv4AAABXRUJQVlA4IPIAAADwBQCdASoYABgAPtFYpEwoJSOiMAgBABoJaACdMsp200l52yeD0D9ySrXRePoKAS9LbBmjy0/wgAD+xtxgwQuURPzEqYNYr1V07H0sCa3tR442Nop8gBet5l82VXw6VDEwXXuIDyQ5R3Y/OF+/QbQQY7XIpEfSJJZmmyEwetkf0YoJ4KYqmwykTk3WrvV962UKQhZ1v/bD6FOs1Ik8xLXcObiH7xEQxznCRXY0Ra7wngP2m+mo2LXs4Y8lfZvbIetUvFtqgqNa6hRF7dc76t/L61gRbWkRVaAdIz+K6sm6tYCHy5MGxJR8zKvH3ZETE+gAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "hasselblad-finder-open-from-above": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRhIBAABXRUJQVlA4IAYBAABQBgCdASoYABgAPtFaqE4oJSQiKAqpABoJagCdMoSAH2HhRi2MSNpf1lEmWMoYLFmKonIp2zAT34dLaADKcFJptR6Gi+URIgFwunizH+LNTxm+WR7jR3iYw6+EHbnZJI1IjYDmDYWLyxI8ax2UnawOZtPfvlULq1kPGNj1a311zF0Qyv/Xmbhv9ho8m2AEGGIHWP2g0rHCo1TcgI0yU0X8NrhF6LiEGSm6ZPehwmw0dxoWEy8F20cNt0f6MAEgiEFckO9EFVhgz0KJbU71GHkC1Fyx5UlgFHdt9N+IOgTBoUUE+MNpdKKyCs9L19P3+NQZ1MNGtlU/FeYP71KXKt4L7wVrgAAA",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "helios-44-2-aperture-blades-visible": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAACQBQCdASoYABgAPtFSpU2oJCMiMBgIAQAaCWIAnTLLvwepgSdmGD/Uf3b74ARKeYXOckS4wAD+FKk3MIL2uBmGTS1SVRHlXF0N5OwlyNWunjCzDZBNI49eioWXiFp00p+LL63uniIYY9m84UsJe3NikWFOg18sI1oVyWnhGlatXqaUnJcUvrodqx/LpRcS14tVtO3Kk5vTi2DJPlO3F6EwMA+4t5fhUa4G3ff1/7JXZpkAVkwM5Ex9D3c2xj6j+uce1KnQynAAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "id-check-at-the-counter-hands-only": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAADQBACdASoYABIAPtFSo0woJCMiMBgMAQAaCWMAts2oEf6CdQZ262+Jquzp1CEsAADOP3M+/og4m/TawW4/tqGHdsvUhVsf7LVuQ8h9lzE/sfxvTVdvPNc7uln8fuGYnLHGffv9xCrbS+2aj2BTBLtqTxaYGAzUZf3P0/1jExVjKe4ZD2uotH0T7L3Qk+kY+V0v752IF1ER2soTj8GrPMcfIiFLLIIl0tLVljvIAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "kit-case-leaving-through-the-door-from-behind": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAwBACdASoYAAoAPtFWo0uoJKMhsAgBABoJZwC+SCLUfb/cYheOPrN/oAAA/bbzHdgZeqHye3Hx98O9f7neFuLZ7cKEyxUBCJqUweIJ6/L4nV5LkKjP66X/UKkNbvdMugD1pWgBeAlUAS19UU3LJ4KWhosYAAAA",
+  "w": [
+   800,
+   1280,
+   1920,
+   2296
+  ]
+ },
+ "kit-check-case-open-on-the-bench": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRvwAAABXRUJQVlA4IPAAAADQBQCdASoYABIAPtFgqU+oJSOiKAgBABoJQBOkJEexDyvDfb+rwcnX5VGCNRv5bm7u5Sy/7oKgAP7xgJalfZYxOfcchanJ/NrUzSGRXnktEOJmFdbTQFJiUVy/McTQh+kWAoAm3mYU4vDRXu0lBWouDib6LbmlU+ULXac9ElDOuTYskfc4b92JSqTR5NO2A6a/4iezteJliOBh7nKs3xTEPGZupfY4ItecTpf6yDPrXJXHELOGFhbwFBKHWki8KLLE6GzRxqpiO2bHgQZ18ttlEbSDcDIrlsYXvJ7YUpc/5wxy24OmWSOapQ3iqpQ1AAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "leica-m6-chrome-three-quarter-view": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRvgAAABXRUJQVlA4IOwAAAAwBgCdASoYABgAPtFep0+oJKMiKAgBABoJYwCdEf/kYBKge6UiRszAsoyNC69tMIFZ+jIQfBVn2/QAAP7qqd8z/7gmFatBm8B1YVSgzgSULyhkdUpaQLSUAo5WUan3iXBMhNK5ebaqwpMEnKq1eWfftv4CpQ38COqiUvB3dTQ99Gw4Hsruv6xIUHm4hGzJ9N4g6apD4uDYsiswoLPHqbZxPyM13WGdMCAxipxQ2VEourkvwzHR/b6KXZDMkPgwLSUK+gq+lvzoolwMZITLN1PMnTZXB7DAA5GVjLMUA9bsdXBB5Ds1JLaaeLAAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "lens-with-fungus-before-cleaning": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAABwBACdASoYAA4APtFWpUwoJKOiMAgBABoJYgCpFE02RAI6siWTLEQVNQKCIAD+6VFXEq9mKA1yudxXQrmRR+zG9TPr1lJ6zQRci70m09rKy/AwyM0w9Kt9noeEuKJ4c02Q5IFVmioHBXk94GEOIBRfJrhBo4PMr+gRCqpOWwrObUp2KMADzWab311L+xeYPfumogAA",
+  "w": [
+   800,
+   1280,
+   1920
+  ]
+ },
+ "m6-in-hand-on-redchurch-street": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRuYAAABXRUJQVlA4INoAAADQBQCdASoYAB4APtFcqU2oJSQiKAqpABoJYwDG9Yv0a/SvxYDS4WMUr2JbTVfvWF2QvItzEHtwAPV3pG5ChsCKj5G0YG+TQQm8iVmfUM48JR7oDVinvtWHMmZGrxcabKEj7cHUtiT1yZgDRrnHxNjeZIcG3+x1iDEscBX0MbNAbA3+nyoXnP65+hPVdYUNxKXLH1hlKAVhX6vfrkwu5WZeHPTn7oqREjkA0hJjSBF7PEjV4yAjSA5qGST05w5/edkc7+BhVz9RW21pIZ22/1N43w1NLKOG2CRYAA==",
+  "w": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "m6-top-plate-shutter-dial": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAAAQBQCdASoYABIAPtFap04oJKOiKAqpABoJZQDImYw6WrR4A8fS1UWMWE92OQwbWfiAAP7EzginkV2ccF3auJRo09vhd4WKvlATtKh0uop7gcEllZQvU2t5JIpxkAKdOcVgFxLHwZAVKBQk+zTyS6Ht+nQhLajuuZ8DcftESZIdrL/cVSRJ4QmkWlD4oVFOgXBbWhHkU8nLd5LJyGaNQYmqIwyjrqBjXmQAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "nadia-at-the-counter-back-to-camera": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRiQBAABXRUJQVlA4IBgBAACwBQCdASoYACAAPtFepU6oJSMiKAqpABoJYwCdMsxnLtSKS42BqWxA7pvFTKJcdIT8VTlEjnQAy093rlgM0wytn4h1V0m9SA7bocNYK8tKctNqxTToFOjX6++Vp4qb3KZStsu/9V1jPQZWPVwEdpyUrjGXSZSplizoi0CUE25w9yATFJ56dMxhHkFe1J7A90e652BuYH7l/4PGgPwwR8e2fOt7KE97nLbrYe0K998hbpUPjLQKtacqZDQiTrIrUDF0o3otXRhvbtjnExDf/cVjIMmGFns1SGgqUvsClXaNABepo/AZfW0Bf3PfJallhui898N1VxiD5E4fqrIkr2WlLNfJU4ZROC2kPYYkJ/f9QDX9iaAwAAAA",
+  "w": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "nikon-fm2n-black-with-50mm": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRtgAAABXRUJQVlA4IMwAAACwBQCdASoYABgAPtFiqk+oJaOiKAgBABoJYwC4NagR+wSf7hiEqJ9/z13eylDrYACZKTqXxgAA/uu6MOQeW76Nr0qH1t5eZhc3TZXn8aN8GEpIz4yFF5aNqU1ijXKe/Ua64yD5RRIApDlIGx5nvaow6G3xK135yvHwtqmqRoifI++yPZpGQEjAidXrOjys7xRISCaTiWbDs6xi+Ay5R+FgchEsEahKfkvPARaJTdKCJ8g1bsp9omA76e2VvNlZWzPL8RA4e5e3ppFAAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "open-shutter-assembly-under-a-lamp": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRs4AAABXRUJQVlA4IMIAAAAQBQCdASoYABIAPtFcpk6oJSOiKAqpABoJQBWDNAf/8Aq7WnQzx2tC7LR7odgJp+9YAP72k+ZUtkYLyH6FQdLI3JLfR5wY1+m8HTBFq65NZVNpvf+YVaZLLkeuFsKTkNDu7vDimMIrznM+uurcma5APeAJ6VhdmiMg8wKVyLKhTKtypcEGczl3bFE28q1bLqvKo0CfkVeEBbvJynTuLvPTYbt04q3Oaw44f9qTa2Gpcql/ln+BfjPukWXw2mqNOM2QAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "pentax-67-ii-on-a-wooden-bench": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRuYAAABXRUJQVlA4INoAAABwBQCdASoYABgAPtFcpE6oJSMiKAqpABoJQBOmUJDfAp/poq6Fo7jz6xRLTxC3Fkq000MAAP7w2IF4Up6jQIPTcEj6HT5mzvSQVs0w0uq6IIHzynxi+Drj4uHROC0jetpDDKcjGaThkpHDOykNT0VsAyE/zUEswvJ6pYY7O6074aN+DE1ySXdEnY9UVotRaS88TLuMR/rZ4k2lCft0DlOIumKns8v/bqzwD1DqLRcVewZAw6ieiTyrsIef2i1CzA6nTIY+hqkAjPQGYWiRNsBeC6RF06pkZMAAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "pocket-6k-with-ssd-attached": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRu4AAABXRUJQVlA4IOIAAACQBQCdASoYABgAPtFapE0oJSOiKA1RABoJQBOmcBAmrAC+8U/Mf7lO1YXO9ZVf625zFusxAAD+at7NFPwmOXJsmTdMw62VVpcXWEtzFSextBQHAK9cochtPd1+4oWKmAWl6HPUVlEpEqXVNUwYWYk4W/vRaCMzbyFHOD283dP1o15JGsAc70ilqez2LGvvSUoQzptWjzLZ2tn2IpV0Ba3AvxYBMnVcPLFwWDzoB9z8oRJF9nFORZc273ps7heA9In9eep7ROk2PA+zmvqVO/OiiZjx/a6Excr+emujvQ52HMgA",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "polaroid-sx-70-folded-open-side": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAABwBQCdASoYABgAPtFgqk+oJaOiKAgBABoJZwDIXBBUWRBClREMf04Grkl5j/ef+Fl1d0EAAP55NibeAtc1OHGE/tTkDRHdN9FrLOsfPWE8lXTgRVq9YbEN2G5nluTxk3ExW0S77sUfRFXlGpVP5kB5JpKi4BOGNlan9O0vThQxVSohPM/f6mWLuLxUqF94/SGX2IOwICR8IEPZxdss9xc1B1fbLAZ6mvY/PBk85uguGZAfxjMRHCl5FcE3gI/r074rkAAA",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "priya-packing-a-case-hands-and-shoulders": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRgoBAABXRUJQVlA4IP4AAADQBQCdASoYACAAPtFYo0uoJSMhsAgBABoJZQATiU2T5rN8OA/seL2t2oZOnpqdG3kzUXElWh0YAP5tCJHQlVKNYPwdbwA8T8Dlo0cDL5tC42DuKWz0Cn7Oy332cGSwN4YLw3HUn0+dGw4yS5UHJpxPccc6xBbGHzaF47pRx8sP2+UOmYvcJsYQeZxU32FKtaVvNPcFuAtzlHCmErti1CEroOk3MF4ggvP9AziL2TLcEihNmnzRmc1K+wDWGV/Sq9azK+zZsm+dOi1tbu7EMsaT8AAYaDsq+AIO2/ID3EaokTRC3JEKliv2EjKiN7dMlMZY/reI3wGGG0D+chAAAA==",
+  "w": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "rental-leica-with-film-rolls": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRuwAAABXRUJQVlA4IOAAAAAQBgCdASoYABgAPtFcpk4oJSOiKAqpABoJYwCo+a0Wz5nEIv/5b823yusZXMNzQoVnEv67Mk1mlgAA/PRzfbrX0m/xWOTmL75Q0uQM1YcFV6XiBIdXCxo9GmhXnSSCbF08or6aejPVhRPGapIkNsgaVfnsHQw/f+seUz7VfyTtTRm0FVNLFEMPNp4v3XDTBBq69QvIojGjOz84avI+qZdc/sF9+NtB6CcOIDEg3zTAuYf9Y1a/TYvQ+lOjhyoJDiDXpM9/PdihdhvvInnR54SV8v/JWdWgU/Od1NtPHOgAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "rental-shelves-labelled-cases": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAABwBACdASoYABAAPtFUo0uoJKMhsAgBABoJZwAFEz7ijamBXmoCtWEcELq/MAD+m++mzHQeajmtFH6t6SXARFThlWxyT2iNWQE9xpWWM2zK+f1BLEqTfpPYReVzy82h9YT5uHycjLKanAQ+e7ZLEP7ht6OY4aMF7cce3FzHvTywWiSNd/EtxTmg3RMwzQwHFgqjX3cW+d0HlfbPO6ESSwQnyC5FOvxvCk713YCAAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1600,
+   1872
+  ]
+ },
+ "repair-bench-loupe-and-screwdrivers": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAADwBACdASoYABAAPtFUo0uoJKMhsAgBABoJaACdEf/2RuBpcxTbTTqYLIqf2lxqDoIA/uYEHfbOoJe2I65a5LASCxQupGDbkQQvaTlMCqC22Jw0qK4YXykGnxIcHwbfEz5apBI8k0hnYukX3bR8OVkha6X3W3pibW2sz2BCga2EEuYcb5sLastoWSGQp8kCnb17TkQt8qLfkjszhS23KR/N/NifAAAA",
+  "w": [
+   480,
+   800,
+   1200,
+   1600,
+   1872
+  ]
+ },
+ "repair-room-downstairs-bench-lamp-on": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAAAwBACdASoYAAoAPtFUo0uoJKMhsAgBABoJQBOgBA/yQRsn9ECLADGTX0AA/t4aJmnEO7oJkQdjS4MzQwxKThe9eUOoFaNWITgwm1gVVHG9yQCAuw5W0oivQ53mrWAUYpJLrivYYmUxjiHKyiabYhW3mxBPFvwzJtpbKSG6yJZiUqft6h/bBsVeEA3wEd349905oAAA",
+  "w": [
+   800,
+   1280,
+   1920,
+   2296
+  ]
+ },
+ "returned-cases-stacked-by-the-door": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRsYAAABXRUJQVlA4ILoAAABQBQCdASoYABIAPtFgqE+oJSOiKAgBABoJZQDA4HTIP2O9Zos8j5iguGOGlWSWYW8ApAAAze91CjMo+VheVty+evt9UrxJxz1k2i2nDEhqhSi44AuZnc1Q3TyYSw9UYCEZXV3iRhKUma8jSKEso0R7okqNSjwszK2mCbdkDrIJyoabcW62zB6EFZ7OOxC7MEOnBTehmQ/AyePQBut9SyYY0qGczrUY3dP+mukAGGl/AINAkRXBYOAAAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "rolleiflex-2-8f-twin-lenses-front": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRhQBAABXRUJQVlA4IAgBAADQBgCdASoYABgAPtFgqU+oJSOiKAgBABoJQBdkDjE/1LEcY4orDQaGx5aG/Z+ZqkI58D29peRD049G43K6ZAAA/rgrbkzy+TvXVss7CpXH7z2tP7WhnwN/omqhiUMlil2r41Hlp8HMzHEOoZ0q58HronhIhyitUc7kTVT8gLrpZvLWNsOE7yGP/d3g50sVl/Vi8lxToFYhztD1Mfsko3OOHpZMPA5dNU+5tB+QR1XyCRTVnlpLZkEEm6sPQY3XnwNefMX96VGqKRp3qZpm+6boTKPb0AWPTPLlcaUvRo9hEjxdh+CN4VAoyVekA8vaUf2cufpVeoOHcThwV9TI5HFwCIkh9T5AAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "same-lens-after-cleaning": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABQBACdASoYAA4APtE4sFMoIiWjmAEAGglsAJ0ygAnw0LBg38ErOKGUYcXgAP68aUt90OTv0g2yAjk0rVBhc1KfikBQmJDncn66rynCfKIW+FvCLdPZXz30IrQJ31Llxa0LZK674XILxjeINtlKgTzU4NpCePkE+F3OUna+tAw7cuLgJXWhp6l6dAt1DRiejSC6XcXqHnZJ6DffNogAAA==",
+  "w": [
+   800,
+   1280,
+   1920
+  ]
+ },
+ "shop-floor-at-dusk-counter-and-glass-cabinets": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAwBACdASoYAA4APtFUo0uoJKMhsAgBABoJYgCdABuCIxHc+yx2O+u7sQAA/quOdRi1CEmh8Sztx/W+uu/1wxMuBoLJqHiC+M/rb5Nn9HHtNqdlg4aD+sq08qV0r4Y9iFBpKerl/lfti0dHnkLPXRFa6Gl742c1SXt1l2RHUu9WfVB5GpqIyVk7o6ZeTIBYMRiw8dLEVeFgAA==",
+  "w": [
+   800,
+   1280,
+   1920
+  ]
+ },
+ "side-street-walk-from-the-station-morning": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAAAQBACdASoYAAoAPtFUo0uoJKMhsAgBABoJZQAAQvVs+pdbZQAgjwnDAAD+zN+IGMH/0P3kd3xZR2hpfUaChvPGA0FGCr8fG4cLNcPjCcXz6Oqay7uCi17yEwgdWxSaBADbObUeET/wMVihhB3IQzhWAAA=",
+  "w": [
+   800,
+   1280,
+   1920,
+   2296
+  ]
+ },
+ "sigma-cine-primes-lined-up": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRvAAAABXRUJQVlA4IOQAAACQBQCdASoYABgAPtFao02oJSMiKA1RABoJQBOmV7y5ITj9xC5EQFBQJLm/XMPbuAJwNVGdAAD+xCPmaBjrvURyt/TQsXSEyuZB//H63cTQzRd+SSuedBw6g4qE68aXUDyCTusYHKYSto5GNK13kZ35xBAAidzdoZ2EBt1MeiEd+BBU+RegH12+1mt6rp5Kmesa8d3vbdhAzFY4sLeydPAO4MAXtohDbcxYYnbSD56mjmJ9w8LNnIHJ1dJDQjnRaEqg7DtNTCfIEeP4DTl7L22mfm6PyOWmCyoOXxfWxxP1cOTcEAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "sony-a7-iii-body-only-rear-screen-lit": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAACQBQCdASoYABgAPtFgqU+oJSOiKAgBABoJQBgbu4FwYk/vywtwJLQQmc9usxcWxOKq0lHPYAD+2h5irKdHNeXmt3q1+Mg012r8LqBXuGCVoqNtX4x+JSoVnnx8H40u/OY6MKoVpxF7ZHi6HgVwuQxdnLiAAxchkJR/P+t9ZYpK9tjLwYg2dXcH4yzjE5O7BETZcMl9JQFbyMXf4QAtU3V3Ui2Na/1MIu06gx8po9PtFsGtGpJ3MQR3trKPxUSUMPnMiXreoAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "sony-fx3-rigged-in-a-cage": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRgYBAABXRUJQVlA4IPoAAADwBQCdASoYABgAPtFWpUyoJKOiKA1RABoJZQDKISAgyAy0yo1gNq4Dgf7P+LwY5XmpUZwdwS+AAAD9xiJ6EfTC4M357Y5jqKZkYVav+yP6Po9RnNLpO7FmbECkzjnZbSEc6EXELRZEwe+jjFu/aJ/0tOoabLT0/nmwPd2uB11pnqw7HNTYvFOf0g+0rpq3tTnnshRsWVKd6E4W7NZ+NfwvDqtvO9i9xD/8SszHupwaOOaV4ZW0bf7YsUTiT+gYIDylK2j76h3lp6Kwq1iSPgVyFI1siadaR75K1FfF3+dY5YqrVFvht14fRMV/4exux/vh1z4Qof/cAAAA",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ },
+ "t2-lens-extended": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABwBACdASoYABIAPtFepU6oJSMiKAqpABoJZQDA3A3TWmWXnpcZZtPirbU8uAD+14Ajz7vOIbT+at4awv58WVXziCUDHdW1aMO9wihDHAnx26Jmf8BEGCtks6aqZSWzfpqGJ1I7K2NcNbk0E8bV4UFD2LF3RMIBRIAL49sUbaKAGz8qkQ8NJ9ty8aFmkE6/q534HK4AAAA=",
+  "w": [
+   480,
+   800,
+   1200,
+   1600
+  ]
+ },
+ "the-shop-front-on-redchurch-street-at-opening-time": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAADwAwCdASoYAA4APtFUo0uoJKMhsAgBABoJYwCdAB4/PmhJ/wHaX/O4AOHUznI1OOYti9lbij7tsaSnSucw/rHKJNlljbNNc8NrEQhjMWniqYRGpSBw1Tguw7KUiI8FgEneYWEAWRIeNSLPPoKKkaxOAQLSxQm9vOnDXJqHyQPoGf1u0+lDqiLOu9Cew0AA",
+  "w": [
+   800,
+   1280,
+   1920
+  ]
+ },
+ "tomasz-at-the-bench-head-down-over-a-shutter": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRigBAABXRUJQVlA4IBwBAABwBgCdASoYACAAPtFUo0uoJKMhsAgBABoJZgC7BvAn0Z1W00QICgiG8ty0pt5uAhpP7FqfYvhpL9Gr+gAA/uTG52iEMEe32Wq+VLaBCDS8R0fQqn+u1qTiJxvRwEBLw6zU/fCo51IsFfqvU3dBDY/34vi943ytqwoNLRatUHLUrQNA9s+cLNOp5om/ki/X2eejsi8lT6cs7/WfRlr9k4FYyV4Ukb3lrWPD/HMMMg89DKXQMmLCQfg3Le/d50qG5iTB3oH5tc1zO/Y0rgVkUa+kIrgNHpXO5My8PVhuxTAXpkNr6YTVh9SY25wDIEm1Bih2Mn+MDt7sHdKDHgD1IxV0WvLE5Xs4b4jH04xlW0G5gytEMphoy/mwsScAAA==",
+  "w": [
+   480,
+   800,
+   1200
+  ]
+ },
+ "trade-in-box-on-the-counter": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAADwAwCdASoYABAAPtFUo0uoJKMhsAgBABoJQBOmUABc3B6F9V1vtfIoAP7tqXa+TahrtCOXUxxAGgTw0BcvlK+4NZ7yu+O3iUSkQTkq/O0TK5SvFvCL7ZbXxn8YoO6oMcR3BOTqlLPVWUfgqy4Hmapgj4DMyfsfVcyW+DPzRifv98Szg3+ZRI3cHY5rvtWWOMmzfsO5fR5picK80mgAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1600,
+   1872
+  ]
+ },
+ "zeiss-planar-50mm-front-element-catching-light": {
+  "avif": true,
+  "blur": "data:image/webp;base64,UklGRuAAAABXRUJQVlA4INQAAACwBQCdASoYABgAPtFcpU6oJKMiKAqpABoJYgCdEfqgIG9SrDPZeh4BCW+SYZjuZWb0mVwbnEAA+yPpvT3344vmT4xhTZhIggO/pd9j5UI+iGtGR97+Ls4LzeZn8HRL8GvTKkF76QOag8Fh3r+m6lJtZNDXCI2N+mcgKNM6NhbIE2wBH4TXDsCY+LwXBp8KYmwROXlxIaFtk7rppFOK6xeUwLZdzwHFyWfM8f6dB+5VTIl5FfwA9nxn13I42y0aHaXdAEDxM6aavyLtVdaCD7vcipQAAA==",
+  "w": [
+   480,
+   800,
+   1200,
+   1536
+  ]
+ }
+}

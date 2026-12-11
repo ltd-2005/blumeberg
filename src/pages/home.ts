@@ -19,7 +19,7 @@ export default {
   render() {
     return `
 <section class="hero" data-hero aria-label="Blumeberg Camera Works">
-  <div class="hero__bg" data-hero-bg data-pan="-18">${ph(heroBg, { eager: true, ratio: 'auto' })}</div>
+  <div class="hero__bg" data-hero-bg data-pan="-18">${ph(heroBg, { eager: true, ratio: 'auto', sizes: '70vw' })}</div>
   <canvas class="dots hero__dots" data-dots aria-hidden="true"></canvas>
   <div class="hero__word" aria-hidden="true" data-pan="14">${'BLUMEBERG'.split('').map((c) => `<span>${c}</span>`).join('')}</div>
   <canvas class="hero__canvas" aria-hidden="true"></canvas>

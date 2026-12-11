@@ -55,7 +55,7 @@ export function statsBlock() {
 }
 
 // A wide photo between two sections: 21:9 on computers, 4:3 on phones
-export const photoBand = (img: Img) => `<figure class="pband wrap" data-r="clipB"><div class="pband__f" data-drift>${ph(img, { ratio: 'auto' })}</div></figure>`;
+export const photoBand = (img: Img) => `<figure class="pband wrap" data-r="clipB"><div class="pband__f" data-drift>${ph(img, { ratio: 'auto', sizes: '114vw' })}</div></figure>`;
 
 export function stackBlock() {
   return `<section class="sec wrap" aria-labelledby="first-h" style="padding-top:0" data-zone="dark">
