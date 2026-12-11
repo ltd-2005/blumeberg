@@ -157,6 +157,82 @@ export function initCursor() {
 }
 export function cursorLabel(text: string | null) { cursorForced = text; cursorSync(); }
 
+/* ---------- Background texture baked once: soft mottling like uneven paper, a few fibres, and fine still grain. Dark and light marks, so it reads on both themes. ---------- */
+export function initTexture() {
+  const N = 384; const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d')!;
+  // value noise that repeats at the tile edge, three sizes added together
+  const layer = (cells: number) => { const v = new Float32Array(cells * cells); for (let i = 0; i < v.length; i++) v[i] = Math.random(); return (x: number, y: number) => {
+    const fx = (x / N) * cells, fy = (y / N) * cells; const x0 = Math.floor(fx), y0 = Math.floor(fy); let tx = fx - x0, ty = fy - y0; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+    const at = (i: number, j: number) => v[((j + cells) % cells) * cells + ((i + cells) % cells)];
+    return (at(x0, y0) * (1 - tx) + at(x0 + 1, y0) * tx) * (1 - ty) + (at(x0, y0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1) * tx) * ty; }; };
+  const a = layer(3), b = layer(7), c = layer(17);
+  const d = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const v = (a(x, y) * .55 + b(x, y) * .3 + c(x, y) * .15 - .5) * 2; const i = (y * N + x) * 4; const dark = v < 0;
+    d.data[i] = d.data[i + 1] = d.data[i + 2] = dark ? 14 : 255; d.data[i + 3] = Math.min(255, Math.abs(v) * (dark ? 46 : 60));
+  }
+  g.putImageData(d, 0, 0);
+  // fibres, drawn again at the tile's neighbours so they cross the edges cleanly
+  g.lineWidth = .7; g.lineCap = 'round';
+  for (let i = 0; i < 230; i++) {
+    const x = Math.random() * N, y = Math.random() * N, an = Math.random() * Math.PI, len = 5 + Math.random() * 22, bend = (Math.random() - .5) * 6;
+    g.strokeStyle = i % 3 ? 'rgba(14, 16, 18, .05)' : 'rgba(255, 255, 255, .09)';
+    for (const [ox, oy] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.quadraticCurveTo(x + ox + Math.cos(an) * len * .5 + bend, y + oy + Math.sin(an) * len * .5 - bend, x + ox + Math.cos(an) * len, y + oy + Math.sin(an) * len); g.stroke(); }
+  }
+  const soft = cv.toDataURL();
+  const G = 192; const gv = document.createElement('canvas'); gv.width = gv.height = G; const gg = gv.getContext('2d')!; const e = gg.createImageData(G, G);
+  for (let i = 0; i < e.data.length; i += 4) { const r = Math.random(); const dark = Math.random() < .6; e.data[i] = e.data[i + 1] = e.data[i + 2] = dark ? 10 : 255; e.data[i + 3] = r * r * (dark ? 34 : 30); }
+  gg.putImageData(e, 0, 0);
+  bake(`.bgtex { background-image: url(${gv.toDataURL()}), url(${soft}); background-size: ${G}px ${G}px, 960px 960px; }`);
+}
+
+/* ---------- Page scrollbar: one custom bar that is always there. It overlays the page, so nothing shifts when scrolling is locked. ---------- */
+export function initScrollbar() {
+  const bar = $('.sbar'); if (!bar) return; const track = $('.sbar__track', bar), thumb = $('.sbar__thumb', bar);
+  let max = 0, th = 60, trackH = 1, lastY = -1, lastH = -1, drag = false, grab = 0;
+  const measure = () => { const doc = document.documentElement; max = Math.max(0, doc.scrollHeight - innerHeight); trackH = track.clientHeight; th = max <= 0 ? trackH : Math.max(44, (trackH * innerHeight) / doc.scrollHeight); bar.classList.toggle('is-still', max <= 0); lastY = -1; };
+  new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure); ScrollTrigger.addEventListener('refresh', measure); measure();
+  gsap.ticker.add(() => {
+    const y = max > 0 ? (clamp((lenis ? lenis.scroll : scrollY) / max, 0, 1) * (trackH - th)) : 0;
+    if (Math.abs(th - lastH) > .5) { thumb.style.height = th.toFixed(1) + 'px'; lastH = th; }
+    if (Math.abs(y - lastY) > .05) { thumb.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`; lastY = y; }
+  });
+  const locked = () => document.documentElement.style.overflow === 'hidden';
+  const to = (clientY: number) => { if (max <= 0 || locked()) return; const r = track.getBoundingClientRect(); const t = clamp((clientY - r.top - grab) / Math.max(1, trackH - th), 0, 1) * max; lenis ? lenis.scrollTo(t, { immediate: true }) : scrollTo(0, t); };
+  bar.addEventListener('pointerdown', (e) => {
+    if (max <= 0 || locked()) return; e.preventDefault();
+    const tr = thumb.getBoundingClientRect(); grab = e.clientY >= tr.top && e.clientY <= tr.bottom ? e.clientY - tr.top : th / 2;
+    drag = true; bar.classList.add('is-drag'); bar.setPointerCapture(e.pointerId); to(e.clientY);
+  });
+  bar.addEventListener('pointermove', (e) => { if (drag) to(e.clientY); });
+  const end = () => { drag = false; bar.classList.remove('is-drag'); };
+  bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+}
+
+/* ---------- Dark sections: while one is in the middle of the screen, the whole site glides to the dark colours and back ---------- */
+export function zones(root: ParentNode) {
+  const els = $$('[data-zone]', root); const html = document.documentElement; if (!els.length) return () => {};
+  const on = new Set<Element>(); const sync = () => html.classList.toggle('zone-dark', on.size > 0);
+  const sts = els.map((el) => ScrollTrigger.create({ trigger: el, start: 'top 58%', end: 'bottom 42%', onToggle: (st) => { st.isActive ? on.add(el) : on.delete(el); sync(); } }));
+  return () => { sts.forEach((st) => st.kill()); on.clear(); sync(); };
+}
+
+/* ---------- Marquee of words and photo pills (product window). The hovered item grows, which pushes what follows it to the right. ---------- */
+export function wordMarquee(el: HTMLElement) {
+  const inn = $('.pmq__in', el); const set = $('.pmq__set', inn); if (!set) return () => {};
+  const copy = set.cloneNode(true) as HTMLElement; copy.setAttribute('aria-hidden', 'true'); inn.append(copy);
+  if (env.reduced) return () => {};
+  let x = 0, w = set.offsetWidth, speed = 1, target = 1;
+  const ro = new ResizeObserver(() => { w = set.offsetWidth; }); ro.observe(set);
+  el.addEventListener('pointerenter', () => { target = .28; }); el.addEventListener('pointerleave', () => { target = 1; });
+  const fn = (_t: number, dt: number) => {
+    speed += (target - speed) * Math.min(1, dt / 220);
+    x -= (dt / 1000) * 62 * speed; if (w > 0 && -x >= w) x += w;
+    inn.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+  };
+  gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); ro.disconnect(); };
+}
+
 /* ---------- Grain baked once ---------- */
 // Baked images go into a plain style rule. As a custom property on the page root, a 100 KB image string was re-read on every style update of every element.
 function bake(rule: string) { const st = document.createElement('style'); st.textContent = rule; document.head.append(st); }
@@ -181,14 +257,17 @@ export function initHalftone() {
 export function rollLabels(root: ParentNode = document) {
   $$('[data-roll]', root).forEach((a) => { if (a.querySelector('.roll')) return; const t = a.textContent!.trim(); a.innerHTML = `<span class="roll">${t}</span><span class="roll" aria-hidden="true">${t}</span>`; });
 }
+// Buttons never follow the pointer. This only wraps each label so it can roll on hover; colour, lift and shadow are plain CSS.
 export function magnets(root: ParentNode) {
-  $$('.btn, [data-magnet]', root).forEach((b) => {
-    b.addEventListener('pointerenter', (e) => { const r = b.getBoundingClientRect(); b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); b.style.setProperty('--s', String(Math.ceil(Math.hypot(r.width, r.height) / 5))); tick(); });
-    b.addEventListener('pointerleave', (e) => { const r = b.getBoundingClientRect(); b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); });
-    if (!env.finePointer || env.reduced) return;
-    const xTo = gsap.quickTo(b, 'x', { duration: .6, ease: 'elastic.out(1,.4)' }); const yTo = gsap.quickTo(b, 'y', { duration: .6, ease: 'elastic.out(1,.4)' });
-    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); xTo(clamp((e.clientX - r.left - r.width / 2) * .3, -18, 18)); yTo(clamp((e.clientY - r.top - r.height / 2) * .4, -14, 14)); });
-    b.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+  $$('.btn', root).forEach((b) => {
+    if (b.querySelector('.lbl')) return;
+    [...b.childNodes].forEach((n) => {
+      if (n.nodeType !== 3 || !n.textContent!.trim()) return;
+      const t = n.textContent!.trim(); const w = document.createElement('span'); w.className = 'lbl';
+      const one = document.createElement('span'); one.textContent = t; const two = document.createElement('span'); two.textContent = t; two.setAttribute('aria-hidden', 'true');
+      w.append(one, two); b.replaceChild(w, n);
+    });
+    b.addEventListener('pointerenter', () => tick());
   });
 }
 export function glints(root: ParentNode) {
@@ -397,8 +476,9 @@ export function halftoneField(cv: HTMLCanvasElement) {
   };
   const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 1.5); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ink = getComputedStyle(cv).color; draw(0); };
   const ro = new ResizeObserver(size); ro.observe(cv);
-  const mo = new MutationObserver(() => { requestAnimationFrame(() => { ink = getComputedStyle(cv).color; draw(0); }); });
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  let lastZone = document.documentElement.classList.contains('zone-dark'), lastTheme = document.documentElement.dataset.theme;
+  const mo = new MutationObserver(() => { const z = document.documentElement.classList.contains('zone-dark'), th = document.documentElement.dataset.theme; if (z === lastZone && th === lastTheme) return; lastZone = z; lastTheme = th; [0, 250, 500, 950].forEach((ms) => setTimeout(() => { ink = getComputedStyle(cv).color; draw(0); }, ms)); });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
   const io = new IntersectionObserver(([e]) => (vis = e.isIntersecting)); io.observe(cv);
   const off = () => { ro.disconnect(); io.disconnect(); mo.disconnect(); };
   if (env.reduced || env.lowPower) return off;
@@ -474,7 +554,8 @@ export function ditherField(cv: HTMLCanvasElement) {
   };
   const size = () => { rect = cv.getBoundingClientRect(); W = Math.max(2, Math.round(rect.width / CELL)); H = Math.max(2, Math.round(rect.height / CELL)); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); gl.uniform2f(uRes, W, H); colours(); draw(0); };
   const ro = new ResizeObserver(size); ro.observe(cv);
-  const mo = new MutationObserver(() => requestAnimationFrame(() => { colours(); draw(0); })); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  let lastZone = document.documentElement.classList.contains('zone-dark'), lastTheme = document.documentElement.dataset.theme;
+  const mo = new MutationObserver(() => { const z = document.documentElement.classList.contains('zone-dark'), th = document.documentElement.dataset.theme; if (z === lastZone && th === lastTheme) return; lastZone = z; lastTheme = th; [0, 250, 500, 950].forEach((ms) => setTimeout(() => { colours(); draw(0); }, ms)); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
   const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) rect = cv.getBoundingClientRect(); }); io.observe(cv);
   const onScroll = () => { if (vis) rect = cv.getBoundingClientRect(); }; addEventListener('scroll', onScroll, { passive: true });
   const off = () => { ro.disconnect(); io.disconnect(); mo.disconnect(); removeEventListener('scroll', onScroll); gl.getExtension('WEBGL_lose_context')?.loseContext(); };

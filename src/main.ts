@@ -2,7 +2,7 @@ import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/geist/index.css';
 import './styles.css';
 import { gsap, ScrollTrigger, env, $, $$, lenis, initScroll, stopScroll, startScroll, scrollTop, announce, fontsReady, arrow, primeImages } from './lib/core';
-import { initSound, initTheme, initClock, initHeader, initMenu, initCursor, initGrain, rollLabels, magnets, glints, tilts, drift, reveals, marquee, pans, kinetic, ditherField, initHalftone } from './lib/fx';
+import { initSound, initTheme, initClock, initHeader, initMenu, initCursor, initGrain, initTexture, initScrollbar, zones, rollLabels, magnets, glints, tilts, drift, reveals, marquee, pans, kinetic, ditherField, initHalftone } from './lib/fx';
 import { irisClose, irisOpen, introLoader } from './lib/iris';
 import { initPanel, close as closePanel, openProduct } from './lib/panel';
 import { shop } from './data';
@@ -29,7 +29,7 @@ function footer() {
     <div class="ftr__col"><h3>Contact</h3><a href="tel:+442079460381" data-roll>${shop.phone}</a><a href="mailto:${shop.email}" data-roll>Email the counter</a><a href="#/about" data-roll>About us</a></div>
   </div>
   <div class="ftr__big" aria-hidden="true" data-big data-pan="12">${'Blumeberg'.split('').map((c) => `<span>${c}</span>`).join('')}</div>
-  <div class="ftr__base"><span>© 2026 Blumeberg Camera Works Ltd. A fictional shop.</span><span>Company no. 09140221 · VAT GB 214 7781 06</span><button type="button" class="tool" data-top style="color:inherit">Back to top</button></div>`;
+  <div class="ftr__base"><span>© 2026 Blumeberg Camera Works Ltd. A fictional shop.</span><span>Company no. 09140221 · VAT GB 214 7781 06</span><span>3D camera: <a href="https://sketchfab.com/3d-models/canon-at-1-retro-camera-9de66868d0f240e985da00c9480bfc82" target="_blank" rel="noopener" style="text-decoration:underline">Canon AT-1 Retro Camera</a> by AleixoAlonso, CC BY 4.0</span><button type="button" class="tool" data-top style="color:inherit">Back to top</button></div>`;
   rollLabels(f); magnets(f); pans(f); ditherField($('canvas[data-dots]', f) as HTMLCanvasElement);
   $('[data-top]', f).addEventListener('click', () => { lenis ? lenis.scrollTo(0, { duration: 2.2 }) : scrollTo({ top: 0, behavior: 'smooth' }); });
   const big = $('[data-big]', f);
@@ -70,7 +70,7 @@ async function go(first = false) {
   }, main);
   rollLabels(main); magnets(main); glints(main); tilts(main); drift(main);
   $$('[data-marquee]', main).forEach((m) => cleanups.push(marquee(m)));
-  cleanups.push(pans(main), kinetic(main)); primeImages(main);
+  cleanups.push(pans(main), kinetic(main), zones(main)); primeImages(main);
   $$('canvas[data-dots]', main).forEach((c) => cleanups.push(ditherField(c as HTMLCanvasElement)));
   ScrollTrigger.refresh();
   if (!first) { await irisOpen(navs > 3); startScroll(); main.focus({ preventScroll: true }); announce(`${page.label} page`); }
@@ -79,7 +79,7 @@ async function go(first = false) {
 }
 
 async function boot() {
-  initGrain(); initHalftone(); document.documentElement.classList.toggle('low', env.lowPower); initScroll(); initTheme(); initSound(); initClock(); initHeader(); initMenu(); initCursor(); initPanel();
+  initGrain(); initTexture(); initHalftone(); document.documentElement.classList.toggle('low', env.lowPower); initScroll(); initTheme(); initSound(); initClock(); initHeader(); initMenu(); initCursor(); initScrollbar(); initPanel();
   rollLabels(document); magnets($('#hdr'));
   footer();
   await fontsReady; document.documentElement.classList.add('ready');

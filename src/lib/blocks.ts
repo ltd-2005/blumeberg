@@ -1,11 +1,11 @@
 // Sections shared between pages (moved off the home page when it became hero-only).
-import { gsap, env, $, $$, ph, arrow } from './core';
+import { gsap, env, $, $$, ph, arrow, rich } from './core';
 import { statement, statementPills, services, stats, turnaround, months, rentalSteps } from '../data';
 import { lineChart } from './charts';
 import { tick } from './fx';
 
 export function statementBlock() {
-  const words = statement.split(' ').map((w) => { const m = w.match(/^\[p(\d)\]$/); return m ? `<span class="pill" data-pill>${ph(statementPills[+m[1]], { ratio: 'auto' })}</span>` : `<span class="w">${w}</span>`; }).join(' ');
+  const words = statement.split(' ').map((w) => { const m = w.match(/^\[p(\d)\]$/); return m ? `<span class="pill" data-pill>${ph(statementPills[+m[1]], { ratio: 'auto' })}</span>` : `<span class="w">${rich(w)}</span>`; }).join(' ');
   return `<section class="sec wrap"><div class="statement" data-statement>${words}</div></section>`;
 }
 export function mountStatement(root: HTMLElement) {
@@ -15,7 +15,7 @@ export function mountStatement(root: HTMLElement) {
 }
 
 export function servicesBlock() {
-  return `<section class="sec wrap" aria-labelledby="svc-h">
+  return `<section class="sec wrap" aria-labelledby="svc-h" data-zone="dark">
   <h2 class="h2" id="svc-h" data-split data-kin>Four reasons people <em>walk in</em></h2>
   <div class="acc" data-acc>
     ${services.map((s, i) => `<div class="acc__item ${i === 0 ? 'is-open' : ''}" data-r="${['clipB', 'clipUp', 'clipB', 'clipUp'][i]}">
@@ -23,7 +23,7 @@ export function servicesBlock() {
       <button class="sr" type="button" aria-expanded="${i === 0}" data-acc-btn>Show ${s.title}</button>
       <div class="acc__body">
         <div class="acc__key">${s.key}</div>
-        <div class="acc__more"><div><span class="acc__price">${s.price}</span><p>${s.body}</p><a class="btn btn--sm" href="${s.link}">${s.cta} ${arrow}</a></div></div>
+        <div class="acc__more"><div><span class="acc__price">${s.price}</span><p>${rich(s.body)}</p><a class="btn btn--sm" href="${s.link}">${s.cta} ${arrow}</a></div></div>
       </div>
     </div>`).join('')}
   </div>
@@ -40,7 +40,7 @@ export function mountServices(root: HTMLElement) {
 }
 
 export function statsBlock() {
-  return `<section class="sec wrap" aria-labelledby="stat-h" style="padding-top:0">
+  return `<section class="sec wrap" aria-labelledby="stat-h" style="padding-top:0" data-zone="dark">
   <h2 class="h2" id="stat-h" data-split data-kin style="max-width:14ch;margin-bottom:64px">Repairs are getting <em>faster</em></h2>
   <div class="stats">
     <div class="stats__nums">${stats.map((s) => `<div data-r="up"><div class="stat__n" data-count="${s.n}" data-dec="${s.dec || 0}" data-suffix="${s.suffix || ''}">${s.n.toLocaleString('en-GB', { minimumFractionDigits: s.dec || 0 })}${s.suffix || ''}</div><div class="stat__l">${s.label}</div></div>`).join('')}</div>
@@ -54,11 +54,11 @@ export function statsBlock() {
 }
 
 export function stackBlock() {
-  return `<section class="sec wrap" aria-labelledby="first-h" style="padding-top:0">
+  return `<section class="sec wrap" aria-labelledby="first-h" style="padding-top:0" data-zone="dark">
   <h2 class="h2" id="first-h" data-split data-kin style="margin-bottom:56px;max-width:16ch">Renting for the <em>first time</em></h2>
   <div class="stack" data-stack>
     ${rentalSteps.map((s, i) => `<article class="stack__card">
-      <div class="stack__txt"><div class="stack__num" aria-hidden="true">${i + 1}</div><div><h3 class="h3" style="margin-bottom:14px">${s.t}</h3><p class="muted" style="max-width:38ch">${s.b}</p></div></div>
+      <div class="stack__txt"><div class="stack__num" aria-hidden="true">${i + 1}</div><div><h3 class="h3" style="margin-bottom:14px">${s.t}</h3><p class="muted" style="max-width:38ch">${rich(s.b)}</p></div></div>
       <div data-drift>${ph(s.img, { ratio: 'auto' })}</div><div class="stack__veil"></div>
     </article>`).join('')}
   </div>

@@ -53,6 +53,9 @@ export const stopScroll = () => { lenis?.stop(); document.documentElement.style.
 export const startScroll = () => { lenis?.start(); document.documentElement.style.overflow = ''; };
 export const scrollTop = () => { lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0); };
 
+// Emphasis inside copy: **words** become bold and ==words== take the accent colour. Used for quotes and paragraphs in data.ts.
+export const rich = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/==(.+?)==/g, '<mark class="hl">$1</mark>');
+
 // Real photos. tools/make-photos.py writes public/images/<slot>-<width>.avif|webp and lists them in src/photos.json.
 // A slot is the image label turned into a file name, for example "Leica M6, chrome, three quarter view" -> leica-m6-chrome-three-quarter-view.
 export const slotOf = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

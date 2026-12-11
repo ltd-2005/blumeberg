@@ -23,7 +23,7 @@ export const shop = {
     { d: 'Sunday', open: 11, close: 17 },
   ] as { d: string; open: number | null; close: number | null }[],
   // .glb models: drop files in public/models and set the path here. Empty = built-in stand-in camera.
-  heroModel: '',
+  heroModel: ((import.meta as any).env?.VITE_HERO_MODEL as string) || 'models/canon-at-1.glb',
 };
 
 export const heroBg: Img = { label: 'Shop floor at dusk, counter and glass cabinets', tint: ['#B9BDB8', '#5E625F'], ratio: '16/9' };
@@ -35,54 +35,54 @@ export type Product = {
 
 export const products: Product[] = [
   { id: 'leica-m6', name: 'Leica M6', kind: 'Film', year: '1988', price: 2950, condition: 'Excellent',
-    note: 'Serviced on our bench in October. New rangefinder alignment, meter checked against our reference, light seals replaced. Brassing on the top plate edges, nothing on the glass.',
+    note: '**Serviced on our bench in October.** New rangefinder alignment, meter checked against our reference, light seals replaced. Brassing on the top plate edges, nothing on the glass.',
     specs: [['Format', '35mm'], ['Shutter', '1s - 1/1000'], ['Meter', 'Centre weighted, checked'], ['Warranty', '12 months']],
     img: { label: 'Leica M6, chrome, three quarter view', tint: ['#C9CBC7', '#4B4E50'] },
     gallery: [{ label: 'M6 top plate, shutter dial', tint: ['#D4D5D1', '#6A6D6E'], ratio: '4/3' }, { label: 'M6 in hand on Redchurch Street', tint: ['#A9AFAE', '#3C4143'], ratio: '4/5' }] },
   { id: 'contax-t2', name: 'Contax T2', kind: 'Film', year: '1991', price: 1180, condition: 'Very good',
-    note: 'Titanium body with the Sonnar 38mm. Flash, focus and film advance all tested on three rolls of Portra. Small mark by the viewfinder.',
+    note: 'Titanium body with the Sonnar 38mm. Flash, focus and film advance all **tested on three rolls** of Portra. Small mark by the viewfinder.',
     specs: [['Format', '35mm'], ['Lens', 'Sonnar 38mm f/2.8'], ['Battery', 'CR2'], ['Warranty', '6 months']],
     img: { label: 'Contax T2, titanium, front', tint: ['#D2C9B8', '#5D5548'] },
     gallery: [{ label: 'T2 lens extended', tint: ['#CFC6B3', '#4A4337'], ratio: '4/3' }] },
   { id: 'hasselblad-500cm', name: 'Hasselblad 500C/M', kind: 'Medium format', year: '1979', price: 2400, condition: 'Excellent',
-    note: 'With Planar 80mm f/2.8 CF, A12 back and waist level finder. Leaf shutter timed at every speed. Back and body numbers match.',
+    note: 'With Planar 80mm f/2.8 CF, A12 back and waist level finder. **Leaf shutter timed at every speed.** Back and body numbers match.',
     specs: [['Format', '6x6 on 120'], ['Lens', 'Planar 80mm f/2.8 CF'], ['Back', 'A12'], ['Warranty', '12 months']],
     img: { label: 'Hasselblad 500C/M with waist level finder', tint: ['#C4C6C4', '#2F3234'] },
     gallery: [{ label: 'Hasselblad, finder open from above', tint: ['#BFC2C0', '#383B3D'], ratio: '1/1' }] },
   { id: 'pentax-67', name: 'Pentax 67 II', kind: 'Medium format', year: '1999', price: 1890, condition: 'Very good',
-    note: 'Wooden grip, prism finder, 105mm f/2.4. Mirror lock up works, foam replaced. Heavy and honest.',
+    note: 'Wooden grip, prism finder, 105mm f/2.4. Mirror lock up works, foam replaced. ==Heavy and honest.==',
     specs: [['Format', '6x7 on 120'], ['Lens', 'SMC 105mm f/2.4'], ['Finder', 'AE prism'], ['Warranty', '12 months']],
     img: { label: 'Pentax 67 II on a wooden bench', tint: ['#B8B1A6', '#3E3934'] }, gallery: [] },
   { id: 'nikon-fm2', name: 'Nikon FM2n', kind: 'Film', year: '1986', price: 420, condition: 'Good',
-    note: 'Fully mechanical, so it fires without a battery. The meter LEDs are bright, the prism is clean. A good first manual camera.',
+    note: 'Fully mechanical, so it **fires without a battery**. The meter LEDs are bright, the prism is clean. A good first manual camera.',
     specs: [['Format', '35mm'], ['Shutter', '1s - 1/4000'], ['Mount', 'Nikon F'], ['Warranty', '6 months']],
     img: { label: 'Nikon FM2n, black, with 50mm', tint: ['#ABAEAF', '#26292B'] }, gallery: [] },
   { id: 'rolleiflex-28f', name: 'Rolleiflex 2.8F', kind: 'Medium format', year: '1962', price: 2650, condition: 'Excellent',
-    note: 'Planar 80mm taking lens, bright Maxwell screen fitted. Rebuilt shutter, new leatherette in black.',
+    note: 'Planar 80mm taking lens, bright Maxwell screen fitted. **Rebuilt shutter**, new leatherette in black.',
     specs: [['Format', '6x6 on 120'], ['Lens', 'Planar 80mm f/2.8'], ['Screen', 'Maxwell'], ['Warranty', '12 months']],
     img: { label: 'Rolleiflex 2.8F, twin lenses, front', tint: ['#CDC8BD', '#3C3833'] }, gallery: [] },
   { id: 'fuji-x100v', name: 'Fujifilm X100V', kind: 'Digital', year: '2021', price: 1150, condition: 'Excellent',
-    note: '6,900 shutter actuations. Boxed with two batteries and the lens hood. Sensor cleaned and firmware updated.',
+    note: '**6,900 shutter actuations.** Boxed with two batteries and the lens hood. Sensor cleaned and firmware updated.',
     specs: [['Sensor', 'APS-C, 26MP'], ['Lens', '23mm f/2'], ['Shutter count', '6,900'], ['Warranty', '12 months']],
     img: { label: 'Fujifilm X100V, silver, on grey card', tint: ['#D0D2D0', '#55595B'] }, gallery: [] },
   { id: 'sony-a7iii', name: 'Sony A7 III', kind: 'Digital', year: '2020', price: 980, condition: 'Very good',
-    note: '31,200 actuations. Light wear to the grip. Comes with a spare battery and a fresh screen protector.',
+    note: '**31,200 actuations.** Light wear to the grip. Comes with a spare battery and a fresh screen protector.',
     specs: [['Sensor', 'Full frame, 24MP'], ['Video', '4K 30p'], ['Shutter count', '31,200'], ['Warranty', '12 months']],
     img: { label: 'Sony A7 III, body only, rear screen lit', tint: ['#A6AAAD', '#202326'] }, gallery: [] },
   { id: 'canon-ae1p', name: 'Canon AE-1 Program', kind: 'Film', year: '1983', price: 290, condition: 'Good',
-    note: 'Shutter squeal fixed, seals and mirror foam replaced. FD 50mm f/1.8 included. Our most borrowed starter camera.',
+    note: 'Shutter squeal fixed, seals and mirror foam replaced. FD 50mm f/1.8 included. ==Our most borrowed starter camera.==',
     specs: [['Format', '35mm'], ['Modes', 'Program, shutter priority'], ['Mount', 'Canon FD'], ['Warranty', '6 months']],
     img: { label: 'Canon AE-1 Program on a shelf of film', tint: ['#C3C0BA', '#3A3835'] }, gallery: [] },
   { id: 'polaroid-sx70', name: 'Polaroid SX-70', kind: 'Instant', year: '1974', price: 360, condition: 'Very good',
-    note: 'Folding instant camera with fresh bellows. Tested with two packs. Takes SX-70 film or 600 film with an ND filter.',
+    note: 'Folding instant camera with fresh bellows. **Tested with two packs.** Takes SX-70 film or 600 film with an ND filter.',
     specs: [['Format', 'Instant, integral'], ['Focus', 'Manual, split image'], ['Film', 'SX-70'], ['Warranty', '3 months']],
     img: { label: 'Polaroid SX-70 folded open, side', tint: ['#D9D0C3', '#5B4F44'] }, gallery: [] },
   { id: 'zeiss-planar-50', name: 'Zeiss Planar 50mm f/1.4', kind: 'Lenses', year: '1985', price: 340, condition: 'Excellent',
-    note: 'Contax/Yashica mount. Clean glass, no haze, smooth focus. Adapts well to mirrorless bodies.',
+    note: 'Contax/Yashica mount. **Clean glass, no haze, smooth focus.** Adapts well to mirrorless bodies.',
     specs: [['Mount', 'C/Y'], ['Aperture', 'f/1.4 - f/16'], ['Filter', '55mm'], ['Warranty', '6 months']],
     img: { label: 'Zeiss Planar 50mm, front element catching light', tint: ['#BCC3C6', '#2A3236'] }, gallery: [] },
   { id: 'helios-44', name: 'Helios 44-2 58mm', kind: 'Lenses', year: '1979', price: 65, condition: 'Good',
-    note: 'The swirl lens. Cleaned and regreased, aperture blades dry. M42 mount with a free adapter for your system.',
+    note: '==The swirl lens.== Cleaned and regreased, aperture blades dry. M42 mount with a free adapter for your system.',
     specs: [['Mount', 'M42'], ['Aperture', 'f/2 - f/16'], ['Blades', '8'], ['Warranty', '3 months']],
     img: { label: 'Helios 44-2, aperture blades visible', tint: ['#BDB7AC', '#322E2A'] }, gallery: [] },
 ];
@@ -91,7 +91,7 @@ export const kinds = ['All', 'Film', 'Digital', 'Medium format', 'Lenses', 'Inst
 
 export const brandsServiced = ['Leica', 'Hasselblad', 'Nikon', 'Canon', 'Pentax', 'Mamiya', 'Contax', 'Olympus', 'Rollei', 'Fujifilm', 'Sony', 'Bronica'];
 
-export const statement = 'We buy cameras people have stopped using, [p0] fix what is wrong with them on the bench downstairs, [p1] and send them back out for sale or for hire. Most of what we stock has already been through our hands twice. [p2]';
+export const statement = 'We buy cameras people have ==stopped== ==using,== [p0] **fix** what is wrong with them on the bench downstairs, [p1] and send them back out for sale or for hire. Most of what we stock has already been through our hands **twice.** [p2]';
 export const statementPills: Img[] = [
   { label: 'Trade-in box on the counter', tint: ['#C6C2BA', '#4F4A43'] },
   { label: 'Repair bench, loupe and screwdrivers', tint: ['#B4B8B6', '#373B3B'] },
@@ -99,10 +99,10 @@ export const statementPills: Img[] = [
 ];
 
 export const services = [
-  { key: 'Buy', title: 'Buy a camera', price: 'From £65', body: 'Every body and lens is tested, cleaned and test-rolled before it reaches the cabinet. Film cameras carry up to twelve months of warranty from our own bench.', link: '#/shop', cta: 'See what is in stock', img: { label: 'Glass cabinet of film bodies', tint: ['#C8C9C5', '#3D403F'] } as Img },
-  { key: 'Rent', title: 'Rent kit by the day', price: 'From £18 / day', body: 'Stills and cinema packages, lights and grip. Collect from 9 am, return by 11 am the next working day. Weekends count as one day.', link: '#/rent', cta: 'Browse rental kit', img: { label: 'Cinema kit laid out on a grey blanket', tint: ['#AFB4B7', '#262A2E'] } as Img },
-  { key: 'Repair', title: 'Repair and service', price: 'From £35', body: 'Shutters, seals, meters, fungus, sensor cleans. Free assessment at the counter, a written quote within two working days, and nothing starts without your yes.', link: '#/repairs', cta: 'Get a repair quote', img: { label: 'Open shutter assembly under a lamp', tint: ['#C2BDB3', '#3B362F'] } as Img },
-  { key: 'Sell', title: 'Sell or trade in', price: 'Paid same day', body: 'Bring it in or send photos. We offer cash or 15% more as store credit, and we tell you what it is worth even if you decide to keep it.', link: '#/shop/sell', cta: 'Ask for a valuation', img: { label: 'Hands passing a camera over the counter', tint: ['#BEB9B0', '#46413A'] } as Img },
+  { key: 'Buy', title: 'Buy a camera', price: 'From £65', body: 'Every body and lens is **tested, cleaned and test-rolled** before it reaches the cabinet. Film cameras carry up to twelve months of warranty from our own bench.', link: '#/shop', cta: 'See what is in stock', img: { label: 'Glass cabinet of film bodies', tint: ['#C8C9C5', '#3D403F'] } as Img },
+  { key: 'Rent', title: 'Rent kit by the day', price: 'From £18 / day', body: 'Stills and cinema packages, lights and grip. Collect from 9 am, return by 11 am the next working day. **Weekends count as one day.**', link: '#/rent', cta: 'Browse rental kit', img: { label: 'Cinema kit laid out on a grey blanket', tint: ['#AFB4B7', '#262A2E'] } as Img },
+  { key: 'Repair', title: 'Repair and service', price: 'From £35', body: 'Shutters, seals, meters, fungus, sensor cleans. Free assessment at the counter, a written quote within two working days, and **nothing starts without your yes**.', link: '#/repairs', cta: 'Get a repair quote', img: { label: 'Open shutter assembly under a lamp', tint: ['#C2BDB3', '#3B362F'] } as Img },
+  { key: 'Sell', title: 'Sell or trade in', price: 'Paid same day', body: 'Bring it in or send photos. We offer cash or **15% more as store credit**, and we tell you what it is worth even if you decide to keep it.', link: '#/shop/sell', cta: 'Ask for a valuation', img: { label: 'Hands passing a camera over the counter', tint: ['#BEB9B0', '#46413A'] } as Img },
 ];
 
 export const stats = [
@@ -126,10 +126,10 @@ export const repairMix = [
 ];
 
 export const rentalSteps = [
-  { t: 'Reserve online or by phone', b: 'Pick your dates and kit. We hold it for you with a card, and only charge when you collect.', img: { label: 'Booking calendar on the counter screen', tint: ['#C9CCCB', '#4A4E50'] } as Img },
-  { t: 'Bring two forms of ID', b: 'First time only. One photo ID and a proof of address dated in the last three months.', img: { label: 'ID check at the counter, hands only', tint: ['#C2BFB8', '#47433D'] } as Img },
-  { t: 'Check it with us', b: 'We power everything on in front of you, count the batteries and cards, and you sign the sheet.', img: { label: 'Kit check, case open on the bench', tint: ['#B5B9BB', '#2C3033'] } as Img },
-  { t: 'Shoot, then return by 11 am', b: 'Return the next working day. Running late? Call us before 10 am and we extend at the day rate.', img: { label: 'Returned cases stacked by the door', tint: ['#BDBAB2', '#3B3933'] } as Img },
+  { t: 'Reserve online or by phone', b: 'Pick your dates and kit. We hold it for you with a card, and **only charge when you collect**.', img: { label: 'Booking calendar on the counter screen', tint: ['#C9CCCB', '#4A4E50'] } as Img },
+  { t: 'Bring two forms of ID', b: 'First time only. **One photo ID and a proof of address** dated in the last three months.', img: { label: 'ID check at the counter, hands only', tint: ['#C2BFB8', '#47433D'] } as Img },
+  { t: 'Check it with us', b: 'We power everything on in front of you, count the batteries and cards, and **you sign the sheet**.', img: { label: 'Kit check, case open on the bench', tint: ['#B5B9BB', '#2C3033'] } as Img },
+  { t: 'Shoot, then return by 11 am', b: 'Return the next working day. Running late? ==Call us before 10 am== and we extend at the day rate.', img: { label: 'Returned cases stacked by the door', tint: ['#BDBAB2', '#3B3933'] } as Img },
 ];
 
 export type Kit = { id: string; name: string; group: 'Cinema' | 'Stills' | 'Lenses' | 'Light'; day: number; week: number; items: string; img: Img };
@@ -155,11 +155,11 @@ export const lensCompare = [
 export const lensMetrics: [keyof (typeof lensCompare)[0], string][] = [['sharp', 'Sharpness at f/2.8'], ['flare', 'Flare character'], ['weight', 'Lightness'], ['breathing', 'Low focus breathing']];
 
 export const repairSteps = [
-  { t: 'Free assessment', d: 'Day 1', b: 'Bring it to the counter. A technician looks at it with you and logs every fault on a ticket.' },
-  { t: 'Written quote', d: 'Day 1-2', b: 'Parts, labour and a date. Nothing is opened further until you reply yes.' },
-  { t: 'On the bench', d: 'Day 3-8', b: 'Stripped, cleaned, repaired and reassembled. Shutter speeds timed on our tester.' },
-  { t: 'Test roll', d: 'Day 9', b: 'A roll of film through every film camera, developed here. You get the scans.' },
-  { t: 'Collect', d: 'Day 10', b: 'We text you. Pay at collection. Warranty starts that day.' },
+  { t: 'Free assessment', d: 'Day 1', b: 'Bring it to the counter. A technician looks at it with you and **logs every fault** on a ticket.' },
+  { t: 'Written quote', d: 'Day 1-2', b: 'Parts, labour and a date. **Nothing is opened further until you reply yes.**' },
+  { t: 'On the bench', d: 'Day 3-8', b: 'Stripped, cleaned, repaired and reassembled. **Shutter speeds timed** on our tester.' },
+  { t: 'Test roll', d: 'Day 9', b: 'A roll of film through every film camera, developed here. ==You get the scans.==' },
+  { t: 'Collect', d: 'Day 10', b: 'We text you. Pay at collection. **Warranty starts that day.**' },
 ];
 
 export const repairPrices = [
@@ -177,11 +177,11 @@ export const beforeAfter = {
 };
 
 export const timeline = [
-  { y: 2014, t: 'A table at Brick Lane market', b: 'Nadia Okafor sells her first twenty cameras from a folding table on Sundays.' },
-  { y: 2016, t: 'Redchurch Street', b: 'A narrow shop with a basement. The basement becomes the repair bench.' },
-  { y: 2019, t: 'The rental room', b: 'Cinema kit starts in two cupboards. Film schools in east London become our regulars.' },
-  { y: 2022, t: 'Darkroom and test lab', b: 'We develop every test roll ourselves, so a repair is only done when the negatives say so.' },
-  { y: 2026, t: 'Three benches, seven people', b: 'Over 4,800 cameras repaired, and a waiting list we are trying hard to shorten.' },
+  { y: 2014, t: 'A table at Brick Lane market', b: 'Nadia Okafor sells her **first twenty cameras** from a folding table on Sundays.' },
+  { y: 2016, t: 'Redchurch Street', b: 'A narrow shop with a basement. **The basement becomes the repair bench.**' },
+  { y: 2019, t: 'The rental room', b: 'Cinema kit starts in two cupboards. **Film schools in east London** become our regulars.' },
+  { y: 2022, t: 'Darkroom and test lab', b: 'We develop every test roll ourselves, so a repair is only done ==when the negatives say so==.' },
+  { y: 2026, t: 'Three benches, seven people', b: '**Over 4,800 cameras repaired**, and a waiting list we are trying hard to shorten.' },
 ];
 
 export const team = [
@@ -192,9 +192,9 @@ export const team = [
 ];
 
 export const quotes = [
-  { q: 'They found a pinhole in my bellows that two other shops missed, and sent me the test roll to prove the fix.', n: 'Ama Boateng', r: 'Portrait photographer, Hackney' },
-  { q: 'We rent our whole graduation shoot from Blumeberg. The kit check takes ten minutes and nothing has ever been missing.', n: 'Joe Hartley', r: 'Lecturer, London Film School' },
-  { q: 'I traded in a box of my late dad\'s cameras. They explained every price and kept his Rollei for me to buy back later.', n: 'Sofia Marchetti', r: 'Customer since 2019' },
+  { q: 'They found a **pinhole in my bellows that two other shops missed**, and sent me the test roll ==to prove the fix==.', n: 'Ama Boateng', r: 'Portrait photographer, Hackney' },
+  { q: 'We rent our **whole graduation shoot** from Blumeberg. The kit check takes ten minutes and ==nothing has ever been missing==.', n: 'Joe Hartley', r: 'Lecturer, London Film School' },
+  { q: 'I traded in a box of my late dad\'s cameras. **They explained every price** and ==kept his Rollei for me to buy back later==.', n: 'Sofia Marchetti', r: 'Customer since 2019' },
 ];
 
 export const heatWeeks = 8; // rental calendar weeks shown

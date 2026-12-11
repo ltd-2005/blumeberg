@@ -1,7 +1,8 @@
-import { gsap, env, $, $$, ph, gbp, arrow, stopScroll, startScroll } from './core';
+import { gsap, env, $, $$, ph, gbp, arrow, rich, stopScroll, startScroll } from './core';
 import { products, Product } from '../data';
-import { shutter, magnets, cursorLabel } from './fx';
+import { shutter, magnets, cursorLabel, wordMarquee } from './fx';
 
+let stopMarquee: (() => void) | null = null;
 let current: Product | null = null; let returnFocus: HTMLElement | null = null; let origin: DOMRect | null = null;
 
 const closeSvg = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1 1 13" stroke="currentColor" stroke-width="1.6"/></svg>`;
@@ -9,13 +10,16 @@ const closeSvg = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 1
 function html(p: Product) {
   const i = products.indexOf(p); const next = products[(i + 1) % products.length];
   const imgs = [p.img, ...p.gallery, { label: `${p.name}, serial plate and condition close-up`, tint: [p.img.tint[1], p.img.tint[0]] as [string, string], ratio: '16/10' }];
+  // the marquee: what this camera is and what we did to it, with its own photos as pills between the words
+  const word = (t: string) => `<span class="pmq__w">${t}</span>`; const pill = (im: typeof p.img) => `<span class="pmq__p">${ph(im, { ratio: 'auto' })}</span>`;
+  const mq = [word(p.name), pill(p.img), word(p.year), word(p.condition), pill(imgs[1] || p.img), word('Opened'), word('Cleaned'), word('Timed'), pill(imgs[imgs.length - 1]), word('Test-rolled'), word(gbp(p.price)), pill(p.img), word('On Redchurch Street')];
   return `<div class="panel__scrim" data-close></div>
   <div class="panel__sheet" role="dialog" aria-modal="true" aria-labelledby="panel-title">
     <div class="panel__info">
       <button class="panel__close" type="button" data-close aria-label="Close">${closeSvg}</button>
       <h2 class="panel__title" id="panel-title">${p.name}</h2>
       <div class="panel__price">${gbp(p.price)}</div>
-      <p class="muted">${p.note}</p>
+      <p class="muted">${rich(p.note)}</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#/contact" data-close-nav>Reserve at the counter ${arrow}</a><a class="btn btn--ghost" href="#/repairs" data-close-nav>How we test</a></div>
       <dl class="panel__specs"><dt>Made</dt><dd>${p.year}</dd><dt>Condition</dt><dd>${p.condition}</dd>${p.specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
     </div>
@@ -23,6 +27,7 @@ function html(p: Product) {
       ${imgs.map((im, k) => `<div class="pix" data-drift>${ph(im, { ratio: im.ratio || (k === 0 ? '4/3' : '4/3') })}</div>`).join('')}
     </div>
     <button class="btn btn--sm panel__next" type="button" data-next="${next.id}">Next: ${next.name} ${arrow}</button>
+    <div class="pmq" data-pmq aria-hidden="true"><div class="pmq__in"><div class="pmq__set">${mq.join('')}</div></div></div>
   </div>`;
 }
 
@@ -33,6 +38,7 @@ export function openProduct(id: string, from?: DOMRect) {
   current = p; origin = from || origin;
   el.innerHTML = html(p); el.hidden = false; document.body.classList.add('panel-open'); stopScroll(); shutter(); cursorLabel(null);
   magnets(el);
+  stopMarquee?.(); stopMarquee = wordMarquee($('[data-pmq]', el));
   const sheet = $('.panel__sheet', el); const scrim = $('.panel__scrim', el);
   if (env.reduced) gsap.from(sheet, { opacity: 0, duration: .2 });
   else if (firstOpen) {
@@ -59,7 +65,7 @@ export function openProduct(id: string, from?: DOMRect) {
 export function close() {
   const el = $('#panel'); if (el.hidden) return;
   const sheet = $('.panel__sheet', el); const scrim = $('.panel__scrim', el);
-  const done = () => { el.hidden = true; el.innerHTML = ''; document.body.classList.remove('panel-open'); startScroll(); returnFocus?.focus?.({ preventScroll: true }); current = null; };
+  const done = () => { stopMarquee?.(); stopMarquee = null; el.hidden = true; el.innerHTML = ''; document.body.classList.remove('panel-open'); startScroll(); returnFocus?.focus?.({ preventScroll: true }); current = null; };
   if (env.reduced) return done();
   gsap.to(sheet, { scale: .94, opacity: 0, filter: 'blur(10px)', duration: .55, ease: 'architect' });
   gsap.to(scrim, { opacity: 0, duration: .55, ease: 'quiet', onComplete: done });

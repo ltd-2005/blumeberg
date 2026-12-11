@@ -1,4 +1,4 @@
-import { gsap, env, $, $$, ph, arrow } from '../lib/core';
+import { gsap, env, $, $$, ph, arrow, rich } from '../lib/core';
 import { repairSteps, repairPrices, beforeAfter, repairMix, brandsServiced } from '../data';
 import { donut, barChart, mountCharts } from '../lib/charts';
 import { field, mountForms } from '../lib/forms';
@@ -15,7 +15,7 @@ export default {
   <span class="ghost" data-ghost data-pan="-26" aria-hidden="true">Repair</span>
   <div class="page-head__row">
     <h1 data-split="chars" data-now data-kinetic>Back on the <em>bench</em></h1>
-    <p class="lead" data-words>Three technicians, a shutter tester, a collimator and a darkroom for test rolls. Free assessment at the counter, written quote within two working days.</p>
+    <p class="lead" data-words>Three technicians, a shutter tester, a collimator and a darkroom for test rolls. <strong>Free assessment at the counter</strong>, <mark class="hl">written quote within two working days</mark>.</p>
   </div>
 </header>
 
@@ -23,7 +23,7 @@ export default {
   <h2 class="h2" data-kin id="proc-h" data-split style="margin-bottom:72px;max-width:16ch">Ten working days, <em>start to finish</em></h2>
   <div class="proc">
     <div class="proc__line"><i data-proc-line></i></div>
-    <ol class="proc__list">${repairSteps.map((s) => `<li><span class="label">${s.d}</span><h3>${s.t}</h3><p>${s.b}</p></li>`).join('')}</ol>
+    <ol class="proc__list">${repairSteps.map((s) => `<li><span class="label">${s.d}</span><h3>${s.t}</h3><p>${rich(s.b)}</p></li>`).join('')}</ol>
   </div>
 </section>
 

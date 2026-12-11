@@ -16,7 +16,7 @@ export default {
   <span class="ghost" data-ghost data-pan="-26" aria-hidden="true">Rent</span>
   <div class="page-head__row">
     <h1 data-split="chars" data-now data-kinetic>Kit for the <em>weekend</em></h1>
-    <p class="lead" data-words>Collect from 9 am, return by 11 am the next working day. Friday to Monday is charged as one day. Seven days cost the same as four.</p>
+    <p class="lead" data-words>Collect from 9 am, <strong>return by 11 am the next working day</strong>. Friday to Monday is charged as one day. <mark class="hl">Seven days cost the same as four.</mark></p>
   </div>
 </header>
 <section class="wrap" aria-label="Rental kit">
@@ -35,7 +35,7 @@ export default {
   <div class="split">
     <div class="split__a">
       <h2 class="h2" data-kin id="busy-h" data-split>When the room is <em>busy</em></h2>
-      <p class="muted" style="margin-top:24px;max-width:36ch">Thursdays to Saturdays fill first, especially cinema kits. Book two weeks ahead for those days. Hover a day to see how full it is.</p>
+      <p class="muted" style="margin-top:24px;max-width:36ch">Thursdays to Saturdays fill first, especially cinema kits. <strong>Book two weeks ahead</strong> for those days. Hover a day to see how full it is.</p>
       <div class="legend"><span><i style="background:var(--fixer);opacity:.25"></i>Quiet</span><span><i style="background:var(--fixer)"></i>Busy</span><span><i style="background:var(--accent)"></i>Cinema kits gone</span></div>
     </div>
     <div class="split__b">${heatmap(heatWeeks)}</div>
