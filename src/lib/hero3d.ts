@@ -3,11 +3,12 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { gsap, env, pointer, clamp, photoOf } from './core';
 import type { Img } from '../data';
+import { perf, onTier } from './perf';
 
 export type HeroCard = { id: string; name: string; kind: string; sub: string; img: Img; land?: boolean };
 export type HeroApi = {
   intro(): void; setProgress(p: number): void; setFilter(k: string): void; setZeroG(v: boolean): void;
-  shutter(): void; destroy(): void; ok: boolean;
+  shutter(): void; destroy(): void; ok: boolean; ready: Promise<void>;
 };
 
 /* ---------- textures from placeholder tints ---------- */
@@ -77,8 +78,11 @@ void main(){
   }
   vec4 c;
   if (uBlur > .01) {
-    float r = uBlur * .03; c = tap(uv) * .2;
-    for (int i = 0; i < 8; i++) { float a = float(i) * .785398; c += tap(uv + vec2(cos(a), sin(a) * uAspect.x) * r) * .1; }
+    // depth blur: five reads from a smaller copy of the picture (its mipmap) look as soft as nine sharp reads and cost about half
+    float r = uBlur * .021; float b = uBlur * 2.2; vec2 o = vec2(r, r * uAspect.x);
+    c = texture2D(map, clamp(uv, 0., 1.), b) * .28
+      + (texture2D(map, clamp(uv + o, 0., 1.), b) + texture2D(map, clamp(uv - o, 0., 1.), b)
+      + texture2D(map, clamp(uv + vec2(o.x, -o.y), 0., 1.), b) + texture2D(map, clamp(uv + vec2(-o.x, o.y), 0., 1.), b)) * .18;
   } else c = tap(uv);
   if (uGlitch > .001) { c.r = mix(c.r, tap(uv + vec2(.008 * uGlitch, 0.)).r, .5); c.b = mix(c.b, tap(uv - vec2(.008 * uGlitch, 0.)).b, .5); }
   c.rgb += uHover * .05;
@@ -99,7 +103,9 @@ void main(){
   float edge = max(abs(d.x), abs(d.y)) * 2.;
   float e = smoothstep(.66, 1., edge); e *= e;
   vec4 acc = vec4(0.); float wsum = 0.;
-  for (int i = 0; i < 7; i++) {
+  // the smear and colour fringe only exist near the edges; everywhere else one read is enough
+  if (e < .0005) { acc = texture2D(tDiffuse, uv); wsum = 1.; }
+  else for (int i = 0; i < 7; i++) {
     if (i >= uTaps) break;
     float t = float(i) / 6.; vec2 o = d * uSmear * e * t; float w = 1. - t * .6;
     vec2 s = uv - o;
@@ -201,8 +207,11 @@ function buildCamera(accent: THREE.Color) {
 export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: { model?: string; onOpen(c: HeroCard, rect: DOMRect): void; onHover(c: HeroCard | null): void; onModel?(): void; accent: string }): HeroApi {
   let renderer: THREE.WebGLRenderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); }
-  catch { document.documentElement.classList.add('no-webgl'); return { ok: false, intro() {}, setProgress() {}, setFilter() {}, setZeroG() {}, shutter() {}, destroy() {} }; }
-  const dprCap = env.lowPower ? 1.25 : 1.5; let quality = 1;   // quality drops a step when frames run long (see the loop)
+  catch { document.documentElement.classList.add('no-webgl'); return { ok: false, ready: Promise.resolve(), intro() {}, setProgress() {}, setFilter() {}, setZeroG() {}, shutter() {}, destroy() {} }; }
+  // Quality follows the site's frame monitor (perf.ts). Each step renders fewer pixels, with lighter edge smoothing (MSAA) and fewer reads in the lens pass.
+  // Pixels are set by a budget rather than a fixed ratio, so a big 4K or 5K screen does not render four times the work of a laptop.
+  const TIERS = [{ cap: 1.5, budget: 4.6e6, msaa: 4, taps: 7 }, { cap: 1.5, budget: 2.8e6, msaa: 2, taps: 5 }, { cap: 1.25, budget: 1.6e6, msaa: 0, taps: 3 }];
+  let Q = TIERS[Math.min(2, perf.tier)];
   renderer.setClearColor(0x000000, 0); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -216,7 +225,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const rig = new THREE.Group(); scene.add(rig);
   const DU = { uDis: { value: 0 }, uDMouse: { value: new THREE.Vector2(-9999, -9999) }, uDPx: { value: 5 }, uDT: { value: 0 }, uDRad: { value: 300 }, uDTint: { value: new THREE.Color(opts.accent) } };
   // The camera. With a .glb set, the scene waits for it (fading it in when it arrives) and only falls back to the built-in stand-in if the file fails to load.
-  let model: THREE.Object3D = new THREE.Group(); rig.add(model);
+  let model: THREE.Object3D = new THREE.Group(); rig.add(model); let dead = false;
   const useStandIn = () => { rig.remove(model); model = buildCamera(new THREE.Color(opts.accent)); ditherize(model, DU); rig.add(model); };
   if (!opts.model) useStandIn();
   else import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
@@ -234,8 +243,10 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
           ['map', 'normalMap', 'roughnessMap', 'metalnessMap'].forEach((k) => { if (mat[k]) mat[k].anisotropy = aniso; });
         });
       });
-      ditherize(wrapG, DU); rig.remove(model); model = wrapG; rig.add(wrapG);
-      if (!env.reduced) gsap.from(wrapG.scale, { x: s * .82, y: s * .82, z: s * .82, duration: 1.1, ease: 'expo.out' });
+      ditherize(wrapG, DU);
+      // its shaders are compiled first (in the background where the browser allows), so the frame it appears on does not stall
+      const show = () => { if (dead) return; rig.remove(model); model = wrapG; rig.add(wrapG); if (!env.reduced) gsap.from(wrapG.scale, { x: s * .82, y: s * .82, z: s * .82, duration: 1.1, ease: 'expo.out' }); };
+      (renderer as any).compileAsync ? renderer.compileAsync(wrapG, cam, scene).then(show, show) : show();
     }, undefined, useStandIn);
   }).catch(useStandIn);
 
@@ -258,8 +269,8 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   });
 
   // post pass (wide-lens distortion, edge smear, fringe)
-  const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: env.lowPower ? 0 : 4 });
-  const post = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: rt.texture }, uRes: { value: new THREE.Vector2(1, 1) }, uK: { value: -.05 }, uCA: { value: .006 }, uSmear: { value: .05 }, uFlash: { value: 0 }, uTaps: { value: env.lowPower ? 3 : 7 } }, vertexShader: postVert, fragmentShader: postFrag, depthTest: false, depthWrite: false });
+  const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: Q.msaa });
+  const post = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: rt.texture }, uRes: { value: new THREE.Vector2(1, 1) }, uK: { value: -.05 }, uCA: { value: .006 }, uSmear: { value: .05 }, uFlash: { value: 0 }, uTaps: { value: Q.taps } }, vertexShader: postVert, fragmentShader: postFrag, depthTest: false, depthWrite: false });
   const postScene = new THREE.Scene(); const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
 
@@ -304,7 +315,9 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
 
   const resize = () => {
     const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
-    const dpr = Math.max(.75, Math.min(devicePixelRatio, dprCap) * quality); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    const dpr = Math.max(.6, Math.min(devicePixelRatio || 1, Q.cap, Math.sqrt(Q.budget / (W * H)))); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    // on sharp screens the pixels are already small, so two samples smooth edges as well as four did; that halves the memory the scene is drawn into
+    const msaa = Q.msaa === 4 && dpr >= 1.4 ? 2 : Q.msaa; if (rt.samples !== msaa) { rt.samples = msaa; rt.dispose(); }
     rt.setSize(Math.floor(W * dpr), Math.floor(H * dpr)); post.uniforms.uRes.value.set(W, H);
     cam.aspect = W / H; cam.updateProjectionMatrix();
     visH = 2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.z; visW = visH * cam.aspect;
@@ -313,6 +326,10 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   };
   const ro = new ResizeObserver(resize); ro.observe(canvas); resize(); layout();
   const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting)); io.observe(canvas);
+  const offTier = onTier((t) => {
+    const nq = TIERS[Math.min(2, t)]; if (nq === Q) return; Q = nq;
+    post.uniforms.uTaps.value = Q.taps; resize();
+  });
   const onVis = () => (running = !document.hidden); document.addEventListener('visibilitychange', onVis);
 
   // pointer
@@ -350,17 +367,15 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const meshes = list.map((c) => c.mesh); const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   // an invisible box around the camera stands in for it when testing the cursor, so the test costs twelve triangles instead of thousands
   const proxy = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.1, 2.5), new THREE.MeshBasicMaterial({ visible: false })); rig.add(proxy);
-  let frame = 0, slowFor = 0, fastFor = 0, ema = 1 / 60, overNow = false;
+  let frame = 0, overNow = false;
   let last = performance.now(), time = 0;
   const loop = () => {
     raf = requestAnimationFrame(loop);
     const now = performance.now(); const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (!running || !visible) return;
+    // nothing is drawn while the tab is hidden, the hero is scrolled away, or a window covers it
+    if (!running || !visible || perf.covered) return;
     time += dt; frame++;
     const k = (x: number) => 1 - Math.exp(-dt * x);
-    // adaptive quality: if frames stay under about 45 a second, render fewer pixels; never below 0.75x
-    ema += (dt - ema) * .05;
-    if (frame > 90 && ema > 1 / 45) { slowFor += dt; if (slowFor > 1.2 && quality > .55) { quality = Math.max(.55, quality * .82); slowFor = 0; post.uniforms.uTaps.value = 3; if (quality < .7) document.documentElement.classList.add('low'); resize(); } } else slowFor = 0;
 
     slow += ((hovered && !drag ? .12 : 1) - slow) * k(2.6);
     if (drag) spinV += (clamp(dragDelta / Math.max(dt, .004), -9, 9) - spinV) * k(9);
@@ -411,7 +426,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
       tmp.copy(c.pos).project(cam);
       const pd = pointerIn ? Math.hypot((tmp.x - ndc.x) * cam.aspect, tmp.y - ndc.y) : 1.2;
       const depth = clamp((-c.pos.z - .5) / 5, 0, 1);
-      const blur = env.lowPower ? 0 : clamp((pd - .35) * .55, 0, .7) + depth * .8 - c.hover;
+      const blur = perf.tier >= 2 ? 0 : clamp((pd - .35) * .55, 0, .7) + depth * .8 - c.hover;
       c.u.uBlur.value += (clamp(blur, 0, 1.2) * (1 - progress) - c.u.uBlur.value) * k(6);
       const back = zeroG ? 0 : clamp(-c.pos.z / (Rz * .9), 0, 1);   // cards on the far side sink into the haze, so the near ring reads cleanly
       c.u.uAlpha.value = clamp(clamp((Math.min(c.h, 1 - c.h) * Hr) / .4, 0, 1) * (1 - back * back * .6) * c.born * (.2 + c.match * .8) * (1 - progress * .9), 0, 1);
@@ -450,9 +465,11 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     renderer.setRenderTarget(null); renderer.clear(); renderer.render(postScene, postCam);
   };
   let raf = requestAnimationFrame(loop);
+  // resolves once the first frame has been drawn (that frame compiles the shaders and uploads the textures, the slowest one)
+  let readyRes = () => {}; const ready = new Promise<void>((r) => (readyRes = r)); requestAnimationFrame(() => requestAnimationFrame(() => readyRes()));
 
   const api: HeroApi = {
-    ok: true,
+    ok: true, ready,
     intro() {
       if (env.reduced) { list.forEach((c) => (c.born = 1)); return; }
       rig.scale.multiplyScalar(1); const s0 = rig.scale.x;
@@ -474,7 +491,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
       rot.vy += 6;
     },
     destroy() {
-      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', onVis);
+      dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); offTier(); document.removeEventListener('visibilitychange', onVis);
       removeEventListener('pointerup', onUp); removeEventListener('pointermove', onDragMove);
       scene.traverse((o: any) => { o.geometry?.dispose?.(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: any) => { m.map?.dispose?.(); m.uniforms?.map?.value?.dispose?.(); m.dispose(); }); } });
       rt.dispose(); envTex.dispose(); pmrem.dispose(); renderer.dispose();

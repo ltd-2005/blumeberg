@@ -1,6 +1,10 @@
 import { gsap, env, $, $$, ph, gbp, arrow, rich, stopScroll, startScroll } from './core';
 import { products, Product } from '../data';
 import { shutter, magnets, cursorLabel, wordMarquee } from './fx';
+import { setCovered } from './perf';
+
+// once the window has finished opening it hides the page, so the 3D hero and moving backgrounds underneath pause until it closes
+let coverTimer = 0;
 
 let stopMarquee: (() => void) | null = null;
 let current: Product | null = null; let returnFocus: HTMLElement | null = null; let origin: DOMRect | null = null;
@@ -37,6 +41,7 @@ export function openProduct(id: string, from?: DOMRect) {
   if (firstOpen) returnFocus = document.activeElement as HTMLElement;
   current = p; origin = from || origin;
   el.innerHTML = html(p); el.hidden = false; document.body.classList.add('panel-open'); stopScroll(); shutter(); cursorLabel(null);
+  clearTimeout(coverTimer); coverTimer = window.setTimeout(() => { if (current) setCovered(true); }, firstOpen && !env.reduced ? 1050 : 300);
   magnets(el);
   stopMarquee?.(); stopMarquee = wordMarquee($('[data-pmq]', el));
   const sheet = $('.panel__sheet', el); const scrim = $('.panel__scrim', el);
@@ -64,10 +69,11 @@ export function openProduct(id: string, from?: DOMRect) {
 
 export function close() {
   const el = $('#panel'); if (el.hidden) return;
+  clearTimeout(coverTimer); setCovered(false);
   const sheet = $('.panel__sheet', el); const scrim = $('.panel__scrim', el);
   const done = () => { stopMarquee?.(); stopMarquee = null; el.hidden = true; el.innerHTML = ''; document.body.classList.remove('panel-open'); startScroll(); returnFocus?.focus?.({ preventScroll: true }); current = null; };
   if (env.reduced) return done();
-  gsap.to(sheet, { scale: .94, opacity: 0, filter: 'blur(10px)', duration: .55, ease: 'architect' });
+  gsap.to(sheet, { scale: .94, opacity: 0, duration: .55, ease: 'architect' });   // no blur filter here: blurring a full-screen sheet every frame cost more than it showed
   gsap.to(scrim, { opacity: 0, duration: .55, ease: 'quiet', onComplete: done });
 }
 
