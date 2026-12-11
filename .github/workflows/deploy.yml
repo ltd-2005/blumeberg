@@ -3,7 +3,7 @@ name: Deploy to GitHub Pages
 # which GitHub Pages serves at https://<owner>.github.io/<repo>/.
 on:
   push:
-    branches: [main, claude/project-thread-dtvcxb]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
