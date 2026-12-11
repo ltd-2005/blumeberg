@@ -617,8 +617,8 @@ body.is-home .ftr { display: none; }
 .page-head .dots { -webkit-mask-image: linear-gradient(#000 45%, transparent 96%); mask-image: linear-gradient(#000 45%, transparent 96%); }
 
 /* Halftone shading printed over every photo; it deepens on hover */
-.ph-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: 100% 100% / cover no-repeat; opacity: .42; transition: opacity .7s var(--quiet); }
-.ph:hover .ph-in::after, .acc__item.is-open .ph-in::after { opacity: .8; }
+.ph-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: 100% 100% / cover no-repeat; opacity: .26; transition: opacity .7s var(--quiet); }
+.ph:hover .ph-in::after, .acc__item.is-open .ph-in::after { opacity: .5; }
 .hero__bg .ph-in::after, .pill .ph-in::after { display: none; }
 
 /* Animated values that only their own element reads: registering them stops the browser re-styling every child on each frame */
@@ -755,3 +755,13 @@ strong { font-weight: 640; color: var(--ink); }
 .pband__f .ph { height: 100%; aspect-ratio: auto; }
 .sell__pic { margin-top: 48px; max-width: 560px; }
 @media (max-width: 767px) { .pband__f { aspect-ratio: 4 / 3; } .pband { margin-block: 0 10vh; } }
+
+/* ---------- Polaroid prints (Đạt, 2026-12-11): every photo sits in a warm white frame with slightly rounded corners and a deeper bottom edge.
+   The frame is the .ph border, so the photo inside (.ph-in, inset -12%), its crop and its loading are unchanged. ---------- */
+:root { --print: #F6F4EF; --print-side: clamp(5px, .72vw, 12px); }
+:root[data-theme="dark"], :root.zone-dark { --print: #ECE9E2; }
+.ph { border: var(--print-side) solid var(--print); border-bottom-width: calc(var(--print-side) * 3.2); border-radius: 7px;
+  box-shadow: 0 1px 1px rgba(20, 22, 24, .06), 0 10px 26px -14px rgba(20, 22, 24, .32); }
+.pcard:hover .ph { border-radius: 10px; }
+/* not prints: the blurred full-screen background, photos inside headline and marquee pills, the accordion and the photo that grows to full screen */
+.hero__bg .ph, .pill .ph, .pmq__p .ph, .acc__item .ph, .grow__pic .ph { border: 0; box-shadow: none; }

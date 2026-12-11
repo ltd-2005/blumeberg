@@ -49,8 +49,8 @@ export default {
 
     /* 3D hero */
     const cards: HeroCard[] = [
-      ...products.slice(0, env.mobile ? 8 : 12).map((p) => ({ id: p.id, name: p.name, kind: p.kind, sub: `${gbp(p.price)} · ${p.year}`, img: p.img })),
-      ...kit.slice(0, env.mobile ? 3 : 8).map((k) => ({ id: 'kit:' + k.id, name: k.name, kind: 'Rental', sub: `${gbp(k.day)} a day`, img: k.img, land: true })),
+      ...products.slice(0, env.mobile ? 6 : 10).map((p) => ({ id: p.id, name: p.name, kind: p.kind, sub: `${gbp(p.price)} · ${p.year}`, img: p.img })),
+      ...kit.slice(0, env.mobile ? 3 : 6).map((k) => ({ id: 'kit:' + k.id, name: k.name, kind: 'Rental', sub: `${gbp(k.day)} a day`, img: k.img, land: true })),
     ];
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#C9412F';
     // the 3D code is a separate download that only this page asks for

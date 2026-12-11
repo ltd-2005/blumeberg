@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { gsap, env, pointer, clamp, photoOf, place, spot } from './core';
+import { gsap, env, pointer, clamp, photoOf, place, spot, heroModelDone } from './core';
 import type { Img } from '../data';
 import { perf, onTier } from './perf';
 
@@ -13,35 +13,45 @@ export type HeroApi = {
 
 /* ---------- textures from placeholder tints ---------- */
 // draw a loaded photo over the tinted card (cover fit), keep the name and price on a soft scrim
-function paintPhoto(tex: THREE.CanvasTexture, im: HTMLImageElement, c: HeroCard) {
-  const cv = tex.image as HTMLCanvasElement; const g = cv.getContext('2d')!; const w = cv.width, h = cv.height;
-  const s = Math.max(w / im.naturalWidth, h / im.naturalHeight); const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
-  g.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
-  const sc = g.createLinearGradient(0, 0, 0, h * .42); sc.addColorStop(0, 'rgba(10,12,14,.55)'); sc.addColorStop(1, 'rgba(10,12,14,0)'); g.fillStyle = sc; g.fillRect(0, 0, w, h * .42);
-  g.fillStyle = 'rgba(255,255,255,.95)'; g.font = `600 ${Math.round(w * .085)}px "Anybody Variable", sans-serif`; g.textBaseline = 'top'; g.fillText(c.name, w * .07, w * .07);
-  g.font = `500 ${Math.round(w * .042)}px "Geist Variable", sans-serif`; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(c.sub, w * .07, w * .07 + w * .1);
+// Every card is a polaroid: a warm white frame, slightly thicker at the bottom, with the name written in the bottom strip.
+const PAPER = '#F4F2EC', INK = '#1E2023';
+export const frameOf = (w: number, h: number) => { const m = Math.round(w * .055), b = Math.round(w * .2); return { x: m, y: m, w: w - m * 2, h: h - m - b, b }; };
+function paintPhoto(tex: THREE.CanvasTexture, im: HTMLImageElement, _c: HeroCard) {
+  const cv = tex.image as HTMLCanvasElement; const g = cv.getContext('2d')!; const f = frameOf(cv.width, cv.height);
+  const s = Math.max(f.w / im.naturalWidth, f.h / im.naturalHeight); const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+  g.save(); g.beginPath(); g.rect(f.x, f.y, f.w, f.h); g.clip();
+  g.drawImage(im, f.x + (f.w - dw) / 2, f.y + (f.h - dh) / 2, dw, dh);
+  innerShade(g, f); g.restore();
   tex.needsUpdate = true;
+}
+// a faint shadow just inside the photo's edge, as on a real print
+function innerShade(g: CanvasRenderingContext2D, f: ReturnType<typeof frameOf>) {
+  g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 2; g.strokeRect(f.x + 1, f.y + 1, f.w - 2, f.h - 2);
 }
 function cardTexture(c: HeroCard, w: number, h: number) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d')!;
-  const [a, b] = c.img.tint;
-  const lg = g.createLinearGradient(0, 0, 0, h); lg.addColorStop(0, a); lg.addColorStop(.62, mix(a, b, .62)); lg.addColorStop(1, b);
-  g.fillStyle = lg; g.fillRect(0, 0, w, h);
-  const rg = g.createRadialGradient(w * .7, h * 1.05, 0, w * .7, h * 1.05, h * .9); rg.addColorStop(0, b); rg.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = rg; g.fillRect(0, 0, w, h);
-  const hl = g.createRadialGradient(w * .3, h * .22, 0, w * .3, h * .22, w * .7); hl.addColorStop(0, 'rgba(255,255,255,.5)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = hl; g.fillRect(0, 0, w, h);
-  g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1.5;
-  for (let x = -h; x < w; x += 26) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + h * .47, 0); g.stroke(); }
-  // a soft lens-shaped silhouette so cards read as camera photos
-  g.fillStyle = 'rgba(15,17,19,.22)'; g.beginPath(); g.ellipse(w * .5, h * .56, w * .3, w * .3, 0, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 3; g.beginPath(); g.ellipse(w * .5, h * .56, w * .2, w * .2, 0, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = 'rgba(255,255,255,.92)'; g.font = `600 ${Math.round(w * .085)}px "Anybody Variable", sans-serif`; g.textBaseline = 'top';
-  g.fillText(c.name, w * .07, w * .07);
-  g.font = `500 ${Math.round(w * .042)}px "Geist Variable", sans-serif`; g.fillStyle = 'rgba(255,255,255,.75)';
-  g.fillText(c.sub, w * .07, w * .07 + w * .1);
-  g.font = `400 ${Math.round(w * .034)}px "Geist Variable", sans-serif`; g.fillStyle = 'rgba(255,255,255,.66)';
-  wrap(g, c.img.label, w * .07, h - w * .16, w * .86, w * .045);
+  // the frame: warm white paper with a little grain
+  g.fillStyle = PAPER; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < w * h / 90; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,255,255'},${(Math.random() * .05).toFixed(3)})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+  const f = frameOf(w, h);
+  // the tinted stand-in picture, shown until the photo arrives
+  g.save(); g.beginPath(); g.rect(f.x, f.y, f.w, f.h); g.clip(); g.translate(f.x, f.y);
+  const pw = f.w, phh = f.h; const [a, b] = c.img.tint;
+  const lg = g.createLinearGradient(0, 0, 0, phh); lg.addColorStop(0, a); lg.addColorStop(.62, mix(a, b, .62)); lg.addColorStop(1, b);
+  g.fillStyle = lg; g.fillRect(0, 0, pw, phh);
+  const rg = g.createRadialGradient(pw * .7, phh * 1.05, 0, pw * .7, phh * 1.05, phh * .9); rg.addColorStop(0, b); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, pw, phh);
+  const hl = g.createRadialGradient(pw * .3, phh * .22, 0, pw * .3, phh * .22, pw * .7); hl.addColorStop(0, 'rgba(255,255,255,.5)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = hl; g.fillRect(0, 0, pw, phh);
+  g.fillStyle = 'rgba(15,17,19,.22)'; g.beginPath(); g.ellipse(pw * .5, phh * .5, pw * .26, pw * .26, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 3; g.beginPath(); g.ellipse(pw * .5, phh * .5, pw * .17, pw * .17, 0, 0, Math.PI * 2); g.stroke();
+  g.font = `400 ${Math.round(w * .032)}px "Geist Variable", sans-serif`; g.fillStyle = 'rgba(255,255,255,.7)'; g.textBaseline = 'top';
+  wrap(g, c.img.label, pw * .06, phh - w * .09, pw * .88, w * .042);
+  g.restore(); innerShade(g, f);
+  // the name in the bottom strip, written small like a note on a print
+  const ty = f.y + f.h + f.b * .2;
+  g.textBaseline = 'top'; g.fillStyle = INK; g.font = `600 ${Math.round(w * .066)}px "Anybody Variable", sans-serif`; g.fillText(c.name, f.x + 2, ty, f.w - 4);
+  g.font = `500 ${Math.round(w * .036)}px "Geist Variable", sans-serif`; g.fillStyle = 'rgba(30,32,35,.62)'; g.fillText(c.sub, f.x + 2, ty + w * .085, f.w - 4);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 function wrap(g: CanvasRenderingContext2D, s: string, x: number, y: number, mw: number, lh: number) {
@@ -259,7 +269,10 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const useStandIn = () => { rig.remove(model); model = buildCamera(new THREE.Color(opts.accent)); cardLight(model, CU); rig.add(model); };
   if (!opts.model) useStandIn();
   else import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
-    new GLTFLoader().load(opts.model!, (gltf) => {
+    // a slow or dropped download is retried twice (after 1.5 s and 4 s) before the stand-in is shown, so a busy network never swaps the real camera out
+    let tries = 0;
+    const failed = (e?: unknown) => { if (dead) return; if (++tries < 3) { console.warn('hero model retry', tries, e); setTimeout(load, tries === 1 ? 1500 : 4000); } else { console.error('hero model failed, using the stand-in', e); useStandIn(); heroModelDone(); } };
+    const load = () => new GLTFLoader().load(opts.model!, (gltf) => { try {
       const m = gltf.scene; const box = new THREE.Box3().setFromObject(m); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
       m.position.sub(c); const s = MODEL.size / Math.max(size.x, size.y, size.z); const wrapG = new THREE.Group(); wrapG.add(m); wrapG.scale.setScalar(s);
       wrapG.rotation.set(MODEL.turn[0], MODEL.turn[1], MODEL.turn[2]);
@@ -277,8 +290,10 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
       // its shaders are compiled first (in the background where the browser allows), so the frame it appears on does not stall
       const show = () => { if (dead) return; rig.remove(model); model = wrapG; rig.add(wrapG); if (!env.reduced) gsap.from(wrapG.scale, { x: s * .82, y: s * .82, z: s * .82, duration: 1.1, ease: 'expo.out' }); };
       (renderer as any).compileAsync ? renderer.compileAsync(wrapG, cam, scene).then(show, show) : show();
-    }, undefined, useStandIn);
-  }).catch(useStandIn);
+      heroModelDone();
+    } catch (e) { console.error('hero model could not be set up', e); useStandIn(); heroModelDone(); } }, undefined, failed);
+    load();
+  }).catch((e) => { console.error('hero model loader failed', e); useStandIn(); heroModelDone(); });
 
   // cards
   type C = { d: HeroCard; mesh: THREE.Mesh; u: any; col: THREE.Color; a: number; h: number; y: number; r: number; s: number; tilt: number; pos: THREE.Vector3; vel: THREE.Vector3; spin: THREE.Vector3; focus: number; match: number; hover: number; born: number; rad: number; fade: number };
@@ -289,11 +304,12 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const readBg = () => { SU.uBg.value.setStyle(getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#ECEDEA'); };
   readBg(); const themeMo = new MutationObserver(() => [0, 400, 900].forEach((ms) => setTimeout(readBg, ms))); themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // each card's average colour, used to tint the camera when the card passes close to it
-  const avgOf = (cv: HTMLCanvasElement, out: THREE.Color) => { const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!; g.canvas.width = g.canvas.height = 1; g.drawImage(cv, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; out.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); };
+  const avgOf = (cv: HTMLCanvasElement, out: THREE.Color) => { const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!; g.canvas.width = g.canvas.height = 1; const f = frameOf(cv.width, cv.height); g.drawImage(cv, f.x, f.y, f.w, f.h, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; out.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); };
   cards.forEach((d, i) => {
     const land = i % 4 !== 2;
-    const w = land ? 1.75 : 1.3, h = land ? 1.3 : 1.62;
-    const tex = cardTexture(d, land ? 640 : 512, land ? 476 : 640);
+    // a polaroid's proportions, about 15% bigger than the plain cards were
+    const w = land ? 2.0 : 1.5, h = land ? 1.6 : 1.86;
+    const tex = cardTexture(d, land ? 640 : 512, land ? 512 : 635);
     const col = new THREE.Color(); avgOf(tex.image as HTMLCanvasElement, col);
     const photo = photoOf(d.img); if (photo) { const im = new Image(); im.decoding = 'async'; im.onload = () => { paintPhoto(tex, im, d); avgOf(tex.image as HTMLCanvasElement, col); }; im.src = photo.url(800); }
     const u = { map: { value: tex }, uDepth: { value: 0 }, uAlpha: { value: 1 }, uGlitch: { value: 0 }, uTime: { value: 0 }, uHover: { value: 0 }, uH: { value: h }, uFlutter: { value: 0 }, uAspect: { value: new THREE.Vector2(w / h, 1) }, ...SU };
