@@ -420,7 +420,9 @@ export function pans(root: ParentNode) {
       if (!o.on) return;
       const tx = pointer.moved ? pointer.nx * o.d : 0, ty = pointer.moved ? pointer.ny * o.d * .7 : 0;
       if (Math.abs(tx - o.x) < .01 && Math.abs(ty - o.y) < .01) return;
-      o.x += (tx - o.x) * .07; o.y += (ty - o.y) * .07;
+      // follows the pointer with no delay; only the very first jump (pointer arriving on the page) is eased in
+      const far = Math.abs(tx - o.x) > Math.abs(o.d) * .5 || Math.abs(ty - o.y) > Math.abs(o.d) * .5;
+      if (far) { o.x += (tx - o.x) * .3; o.y += (ty - o.y) * .3; } else { o.x = tx; o.y = ty; }
       o.el.style.translate = o.x.toFixed(2) + 'px ' + o.y.toFixed(2) + 'px';
     });
   };
@@ -430,19 +432,20 @@ export function pans(root: ParentNode) {
 /* ---------- Kinetic type: letters of a page title widen and thicken under the cursor ---------- */
 export function kinetic(root: ParentNode) {
   if (!env.finePointer || env.reduced) return () => {};
-  const heads = $$('[data-kinetic]', root).map((h) => ({ h, chars: [] as { el: HTMLElement; cx: number; cy: number; v: number; q: number }[], on: true, pl: place(h), busy: true }));
+  const heads = $$('[data-kinetic]', root).map((h) => ({ h, chars: [] as { el: HTMLElement; cx: number; cy: number; v: number }[], on: true, pl: place(h), busy: true }));
   if (!heads.length) return () => {};
   // letter centres are stored relative to the title, measured at rest
   const measure = () => heads.forEach((o) => {
     const hr = o.h.getBoundingClientRect(); o.pl = place(o.h); o.busy = true;
-    o.chars = $$('.char', o.h).map((el) => { const r = el.getBoundingClientRect(); return { el, cx: r.left + r.width / 2 - hr.left, cy: r.top + r.height / 2 - hr.top, v: 0, q: 0 }; });
+    o.chars = $$('.char', o.h).map((el) => { const r = el.getBoundingClientRect(); return { el, cx: r.left + r.width / 2 - hr.left, cy: r.top + r.height / 2 - hr.top, v: 0 }; });
   });
   fontsReady.then(() => setTimeout(measure, 1400)); addEventListener('resize', measure); ScrollTrigger.addEventListener('refresh', measure);
   let px = -1, py = -1, ps = -1;
   const io = new IntersectionObserver((es) => es.forEach((e) => { const o = heads.find((x) => x.h === e.target); if (o) o.on = e.isIntersecting; }));
   heads.forEach((o) => io.observe(o.h));
-  const fn = () => {
+  const fn = (_t: number, dms: number) => {
     // nothing to do while the pointer and the page are still and every letter has settled
+    const k = 1 - Math.pow(1 - .16, Math.min(dms, 100) / 16.67);
     const s = scrollPos(); const still = pointer.x === px && pointer.y === py && s === ps; px = pointer.x; py = pointer.y; ps = s;
     heads.forEach((o) => {
       if (!o.on || !o.chars.length || (still && !o.busy)) return;
@@ -451,12 +454,11 @@ export function kinetic(root: ParentNode) {
       const near = pointer.moved && pointer.y > hr.top - 160 && pointer.y < hr.bottom + 160;
       o.chars.forEach((c) => {
         const d = Math.hypot(pointer.x - (hr.left + c.cx), (pointer.y - (hr.top + c.cy)) * .6);
-        const t = near ? clamp(1 - d / 260, 0, 1) : 0; const v = c.v + (t * t - c.v) * .14;
-        if (Math.abs(v - c.v) < .0006) return;
+        const lin = near ? clamp(1 - d / 260, 0, 1) : 0; const t = lin * lin * (3 - 2 * lin); const v = c.v + (t - c.v) * k;
+        if (Math.abs(v - c.v) < .0004 && Math.abs(t - v) < .0004) return;
         c.v = v; busy = true;
-        // written in 24 steps: every new width and weight makes the browser lay out and redraw the letter, so in-between values are skipped
-        const q = Math.round(v * 24); if (q === c.q) return; c.q = q; const vq = q / 24;
-        c.el.style.fontStretch = (112 - vq * 36).toFixed(1) + '%'; c.el.style.fontWeight = String(Math.round(640 + vq * 260)); c.el.style.color = q > 0 ? 'color-mix(in oklab, var(--accent) ' + Math.round(vq * 100) + '%, currentColor)' : '';
+        // exact in-between values every frame (no stepping), so the letters swell and thin without visible jumps
+        c.el.style.fontStretch = (112 - v * 36).toFixed(2) + '%'; c.el.style.fontWeight = (640 + v * 260).toFixed(1); c.el.style.color = v > .001 ? 'color-mix(in oklab, var(--accent) ' + (v * 100).toFixed(1) + '%, currentColor)' : '';
       });
       o.busy = busy;
     });
@@ -472,7 +474,7 @@ export function halftoneField(cv: HTMLCanvasElement) {
   const draw = (dt: number) => {
     t += dt; const br = spot(pl); left = br.left; top = br.top;
     const tx = pointer.moved ? pointer.x - left : -999, ty = pointer.moved ? pointer.y - top : -999;
-    mx += (tx - mx) * .14; my += (ty - my) * .14;
+    mx = tx; my = ty;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = ink;
     const cx = W / 2, cy = H / 2, maxD = Math.hypot(cx, cy);
     g.beginPath();
@@ -519,12 +521,12 @@ void main(){
   vec2 p = px / uRes.y;                          // square units, so the pattern is not stretched
   vec2 m = vec2(uM.x * asp, uM.y); vec2 dm = p - m; float d = length(dm);
   float g = exp(-d * d * 9.);                    // soft bump around the cursor
-  p -= dm * g * (.32 + uMv * .5);                // the pattern is pulled in toward the cursor, harder when it moves fast
+  p -= dm * g * (.08 + uMv * .125);              // the pattern is pulled in toward the cursor, harder when it moves fast (a quarter of the first version)
   float t = uT;
   vec2 q = vec2(fbm(p * 1.15 + vec2(0., t * .055)), fbm(p * 1.15 + vec2(5.2, 1.3 - t * .045)));
   float v = fbm(p * 1.5 + q * 1.9 + vec2(t * .03, -t * .02));
   v += .16 * sin((p.x + p.y) * 2.2 + t * .25 + q.x * 4.);   // long slow folds
-  v += g * (.2 + uMv * .55);
+  v += g * (.05 + uMv * .14);                    // the glow under the cursor, a quarter of the first version
   v = smoothstep(.2, .8, v);
   float lv = 5.; float qv = clamp(floor(v * lv + bayer8(px)) / lv, 0., 1.);   // five tones, ordered dither between them
   float hi = pow(qv, 1.35) * uHiA, lo = (1. - qv) * (1. - qv) * uLoA;      // white light across every tone, a faint shadow in the darkest
@@ -566,7 +568,7 @@ export function ditherField(cv: HTMLCanvasElement) {
     t += dt; if (stuck) rect = cv.getBoundingClientRect(); const top = stuck ? rect.top : pl.top - scrollPos();
     const tx = pointer.moved ? (pointer.x - rect.left) / rect.width : .5, ty = pointer.moved ? 1 - (pointer.y - top) / rect.height : .5;
     const sp = Math.hypot(pointer.x - lx, pointer.y - ly) / Math.max(dt, .016) / 1400; lx = pointer.x; ly = pointer.y;
-    mx += (tx - mx) * .1; my += (ty - my) * .1; mv += (Math.min(1, sp) - mv) * .08;
+    mx = tx; my = ty; mv += (Math.min(1, sp) - mv) * Math.min(1, dt * 6);
     gl.uniform1f(uT, t); gl.uniform2f(uM, mx, my); gl.uniform1f(uMv, mv); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const size = () => { rect = cv.getBoundingClientRect(); pl = place(cv); W = Math.max(2, Math.round(rect.width / CELL)); H = Math.max(2, Math.round(rect.height / CELL)); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); gl.uniform2f(uRes, W, H); colours(); draw(0); };
@@ -578,6 +580,12 @@ export function ditherField(cv: HTMLCanvasElement) {
   if (env.reduced) return off;
   let acc = 0;
   // about 30 redraws a second; 20 on slower machines. Paused while a window covers the page.
-  const fn = (_t: number, dms: number) => { if (!vis || document.hidden || perf.covered) return; acc += dms; if (acc < (perf.tier >= 1 ? 50 : 33)) return; draw(Math.min(acc, 100) / 1000); acc = 0; };
+  // While the pointer moves over a field it is redrawn every frame, so the glow never trails the pointer.
+  let lpx = -1, lpy = -1;
+  const fn = (_t: number, dms: number) => {
+    if (!vis || document.hidden || perf.covered) return; acc += dms;
+    const moved = pointer.x !== lpx || pointer.y !== lpy; lpx = pointer.x; lpy = pointer.y;
+    if (acc < (moved && perf.tier < 2 ? 0 : perf.tier >= 1 ? 50 : 33)) return; draw(Math.min(acc, 100) / 1000); acc = 0;
+  };
   gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); off(); };
 }

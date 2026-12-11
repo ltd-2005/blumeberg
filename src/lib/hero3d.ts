@@ -564,7 +564,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
 
     // centrepiece follows the pointer on a spring, floats when idle
     // rotation: a slow idle sway, plus a share that follows where the cursor is
-    sp.x += ((pointerIn ? ndc.x : 0) - sp.x) * k(4); sp.y += ((pointerIn ? ndc.y : 0) - sp.y) * k(4);
+    sp.x += ((pointerIn ? ndc.x : 0) - sp.x) * k(14); sp.y += ((pointerIn ? ndc.y : 0) - sp.y) * k(14);   // near-instant; the spring below gives the weight
     const tx = -.38 + Math.sin(time * .32) * .22 + sp.x * .75 + progress * 1.4;
     const ty = Math.sin(time * .5) * .06 - sp.y * .38 + progress * .4;
     if (frame % 2 === 0) overNow = pointerIn && ray.intersectObject(proxy, false).length > 0;
@@ -576,7 +576,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     rig.rotation.set(rot.x, rot.y, Math.sin(time * .4) * .03);
     rig.position.y = (env.reduced ? 0 : Math.sin(time * .8) * .14) - progress * 2.2;
     rig.position.z = progress * 3;
-    camP.x += ((pointerIn ? ndc.x * .9 : 0) - camP.x) * k(2); camP.y += ((pointerIn ? ndc.y * .5 : 0) - camP.y) * k(2);
+    camP.x += ((pointerIn ? ndc.x * .9 : 0) - camP.x) * k(7); camP.y += ((pointerIn ? ndc.y * .5 : 0) - camP.y) * k(7);
     cam.position.x = camP.x; cam.position.y = camP.y; cam.lookAt(0, 0, 0);
     cam.updateMatrixWorld(); void speed;
     // card light on the camera: rank cards by how close and how visible they are, the two best lend their colour
