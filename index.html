@@ -12,7 +12,7 @@
 <meta property="og:description" content="Cameras bought, rented and repaired in Shoreditch, London.">
 <meta property="og:image" content="./og.jpg">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<script>/* on the home page, start the background photo before the scripts load */if(!location.hash||location.hash==='#/'){var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.setAttribute('fetchpriority','high');var b='images/shop-floor-at-dusk-counter-and-glass-cabinets-';l.setAttribute('imagesrcset',b+'800.avif 800w, '+b+'1280.avif 1280w, '+b+'1920.avif 1920w');var d=window.devicePixelRatio||1;l.setAttribute('imagesizes',Math.round(.7*innerWidth*Math.min(d,2)/d)+'px');document.head.appendChild(l)}</script>
+<script>/* on the home page, start the background photo and the 3D camera before the scripts load */if(!location.hash||location.hash==='#/'){var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.setAttribute('fetchpriority','high');var b='images/shop-floor-at-dusk-counter-and-glass-cabinets-';l.setAttribute('imagesrcset',b+'800.avif 800w, '+b+'1280.avif 1280w, '+b+'1920.avif 1920w');var d=window.devicePixelRatio||1;l.setAttribute('imagesizes',Math.round(.7*innerWidth*Math.min(d,2)/d)+'px');document.head.appendChild(l);var m=document.createElement('link');m.rel='preload';m.as='fetch';m.crossOrigin='anonymous';m.href='%HERO_MODEL%';document.head.appendChild(m)}</script>
 <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('blumeberg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>

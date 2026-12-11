@@ -102,11 +102,17 @@ export function primeImages(root: ParentNode) {
 
 // Photos of the other pages, fetched quietly once this page's photos are in, so a page change finds them already downloaded.
 // Each is warmed through a detached <picture> with the width the page will ask for, so the browser picks the same format and file.
+// The home page's 3D camera is the one download nothing should compete with: the warm-up waits for it (at most 10 s).
+export let heroModelDone: () => void = () => {};
+const heroModelSettled = new Promise<void>((r) => { heroModelDone = r; });
 let warmed = false;
-function warmOtherPages() {
+async function warmOtherPages() {
   if (warmed) return; warmed = true;
   const c: any = (navigator as any).connection || {}; if (c.saveData || /2g|3g/.test(c.effectiveType || '')) return;
-  const have = new Set($$<HTMLImageElement>('img').map((i) => i.currentSrc.split('/').pop()!.replace(/-\d+\.(avif|webp)$/, '')));
+  if (document.querySelector('.hero')) await Promise.race([heroModelSettled, new Promise((r) => setTimeout(r, 10000))]);
+  // slots already on this page (loaded or not) are left to the page, so the same photo is never asked for at two widths
+  const slotIn = (u: string) => (u.split(',')[0].trim().split(' ')[0].split('/').pop() || '').replace(/-\d+\.(avif|webp)$/, '');
+  const have = new Set($$<HTMLImageElement>('img').map((i) => slotIn(i.getAttribute('srcset') || i.currentSrc || '')));
   const phone = innerWidth < 768;
   const list = Object.entries(PHOTOS as Record<string, Photo>).filter(([slot]) => !have.has(slot)).map(([slot, p]) => {
     const wide = p.w[p.w.length - 1] >= 1920;   // full-screen and banded photos
