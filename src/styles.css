@@ -748,3 +748,10 @@ strong { font-weight: 640; color: var(--ink); }
 /* Quality steps from the frame monitor (perf.ts). lite: the grain holds still. low (set further up): no glass blur, quicker colour glides. */
 .lite .grain { animation: none; }
 .low .panel__scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklab, var(--paper) 80%, transparent); }
+
+/* Wide photo between sections (photos 46 to 49): 21:9 on computers, 4:3 on phones */
+.pband { margin: 2vh 0 14vh; }
+.pband__f { aspect-ratio: 21 / 9; }
+.pband__f .ph { height: 100%; aspect-ratio: auto; }
+.sell__pic { margin-top: 48px; max-width: 560px; }
+@media (max-width: 767px) { .pband__f { aspect-ratio: 4 / 3; } .pband { margin-block: 0 10vh; } }

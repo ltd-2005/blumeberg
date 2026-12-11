@@ -1,9 +1,9 @@
 import { gsap, env, $, $$, ph, arrow, rich } from '../lib/core';
-import { repairSteps, repairPrices, beforeAfter, repairMix, brandsServiced } from '../data';
+import { repairSteps, repairPrices, beforeAfter, repairMix, brandsServiced, pagePhotos } from '../data';
 import { donut, barChart, mountCharts } from '../lib/charts';
 import { field, mountForms } from '../lib/forms';
 import { tick } from '../lib/fx';
-import { statsBlock } from '../lib/blocks';
+import { statsBlock, photoBand } from '../lib/blocks';
 
 export default {
   title: 'Camera repair and servicing · Blumeberg Camera Works',
@@ -18,7 +18,7 @@ export default {
     <p class="lead" data-words>Three technicians, a shutter tester, a collimator and a darkroom for test rolls. <strong>Free assessment at the counter</strong>, <mark class="hl">written quote within two working days</mark>.</p>
   </div>
 </header>
-
+${photoBand(pagePhotos.repairRoom)}
 <section class="sec wrap" data-proc aria-labelledby="proc-h" style="padding-top:4vh">
   <h2 class="h2" data-kin id="proc-h" data-split style="margin-bottom:72px;max-width:16ch">Ten working days, <em>start to finish</em></h2>
   <div class="proc">

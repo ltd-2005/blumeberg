@@ -17,7 +17,7 @@ npm run build    # static site in dist/
 2. Put them in one folder and run `python3 tools/make-photos.py <that folder>` (needs `pip install "pillow>=11.3" numpy`).
 3. Run `npm run build` (or push to `main` and let the workflow build).
 
-The script writes AVIF and WebP files in four widths to `public/images/`, a tiny blurred preview for each, and `src/photos.json`. A slot shows its photo as soon as it is listed there; every other slot keeps its tinted block, so you can add photos a few at a time. Photo number 46 becomes `public/og.jpg`, the picture shown when the link is shared. The hero cards pick up the same photos automatically.
+The script writes AVIF and WebP files in four widths to `public/images/`, a tiny blurred preview for each, and `src/photos.json`. A slot shows its photo as soon as it is listed there; every other slot keeps its tinted block, so you can add photos a few at a time. Photo number 50 becomes `public/og.jpg`, the picture shown when the link is shared. The hero cards pick up the same photos automatically.
 
 Quality is set per file: the smallest file that still scores 0.96 or better against the original, so nothing looks soft. Photos start loading two screens before they are scrolled to, and the rest load quietly in the background, nearest first.
 

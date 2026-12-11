@@ -635,6 +635,65 @@
  },
  {
   "n": 46,
+  "slot": "drawer-of-old-cameras-on-the-counter",
+  "label": "Drawer of old cameras on the counter",
+  "ratio": [
+   4,
+   3
+  ],
+  "set": "page-photo",
+  "tint": [
+   "#9C9A94",
+   "#2E2C29"
+  ]
+ },
+ {
+  "n": 47,
+  "slot": "kit-case-leaving-through-the-door-from-behind",
+  "label": "Kit case leaving through the door, from behind",
+  "ratio": [
+   21,
+   9
+  ],
+  "set": "page-band",
+  "tint": [
+   "#C4C2BC",
+   "#4A4743"
+  ],
+  "wide": true
+ },
+ {
+  "n": 48,
+  "slot": "repair-room-downstairs-bench-lamp-on",
+  "label": "Repair room downstairs, bench lamp on",
+  "ratio": [
+   21,
+   9
+  ],
+  "set": "page-band",
+  "tint": [
+   "#8F8A80",
+   "#2A2824"
+  ],
+  "wide": true
+ },
+ {
+  "n": 49,
+  "slot": "side-street-walk-from-the-station-morning",
+  "label": "Side street walk from the station, morning",
+  "ratio": [
+   21,
+   9
+  ],
+  "set": "page-band",
+  "tint": [
+   "#C7C9C6",
+   "#4F5254"
+  ],
+  "wide": true
+ },
+ {
+  "n": 50,
   "slot": "share-image",
   "label": "Link preview picture",
   "ratio": [

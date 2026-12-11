@@ -1,5 +1,6 @@
 // Sections shared between pages (moved off the home page when it became hero-only).
 import { gsap, env, $, $$, ph, arrow, rich } from './core';
+import type { Img } from '../data';
 import { statement, statementPills, services, stats, turnaround, months, rentalSteps } from '../data';
 import { lineChart } from './charts';
 import { tick } from './fx';
@@ -52,6 +53,9 @@ export function statsBlock() {
   </div>
 </section>`;
 }
+
+// A wide photo between two sections: 21:9 on computers, 4:3 on phones
+export const photoBand = (img: Img) => `<figure class="pband wrap" data-r="clipB"><div class="pband__f" data-drift>${ph(img, { ratio: 'auto' })}</div></figure>`;
 
 export function stackBlock() {
   return `<section class="sec wrap" aria-labelledby="first-h" style="padding-top:0" data-zone="dark">

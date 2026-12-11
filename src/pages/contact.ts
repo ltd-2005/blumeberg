@@ -1,5 +1,6 @@
 import { $, arrow } from '../lib/core';
-import { shop } from '../data';
+import { shop, pagePhotos } from '../data';
+import { photoBand } from '../lib/blocks';
 import { mapSvg, mountMap } from '../lib/charts';
 import { field, mountForms } from '../lib/forms';
 import { hoursTable } from './home';
@@ -17,6 +18,7 @@ export default {
     <p class="lead" data-words>${shop.street}, ${shop.area}. <strong>Six minutes on foot</strong> from Shoreditch High Street Overground. <mark class="hl">Step-free entrance</mark>, repair bench downstairs.</p>
   </div>
 </header>
+${photoBand(pagePhotos.walk)}
 <section class="wrap" style="padding-bottom:16vh" aria-label="Map and contact form">
   <div class="contact">
     <div class="contact__map">

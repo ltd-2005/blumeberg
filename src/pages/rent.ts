@@ -1,9 +1,9 @@
 import { gsap, Flip, env, $, $$, ph, arrow, gbp, lenis, announce } from '../lib/core';
-import { kit, lensCompare, lensMetrics, heatWeeks } from '../data';
+import { kit, lensCompare, lensMetrics, heatWeeks, pagePhotos } from '../data';
 import { heatmap, mountCharts } from '../lib/charts';
 import { field, mountForms, check } from '../lib/forms';
 import { tick } from '../lib/fx';
-import { stackBlock, mountStack } from '../lib/blocks';
+import { stackBlock, mountStack, photoBand } from '../lib/blocks';
 
 export default {
   title: 'Rent cameras, lenses and lights · Blumeberg Camera Works',
@@ -31,7 +31,8 @@ export default {
   </div>
 </section>
 
-<section class="sec wrap" aria-labelledby="busy-h">
+${photoBand(pagePhotos.collection)}
+<section class="sec wrap" aria-labelledby="busy-h" style="padding-top:0">
   <div class="split">
     <div class="split__a">
       <h2 class="h2" data-kin id="busy-h" data-split>When the room is <em>busy</em></h2>
