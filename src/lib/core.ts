@@ -70,35 +70,74 @@ export function photoOf(img: Img) {
   const p = (PHOTOS as Record<string, Photo>)[slotOf(img.label)]; if (!p) return null;
   const base = 'images/' + slotOf(img.label);
   const set = (ext: string) => p.w.map((w) => `${base}-${w}.${ext} ${w}w`).join(', ');
-  return { blur: p.blur, avif: p.avif === false ? '' : set('avif'), webp: set('webp'), url: (min: number) => `${base}-${p.w.find((w) => w >= min) || p.w[p.w.length - 1]}.webp` };
+  return { blur: p.blur, avif: p.avif === false ? '' : set('avif'), webp: set('webp'), url: (min: number, ext = 'webp') => `${base}-${p.w.find((w) => w >= min) || p.w[p.w.length - 1]}.${ext}`, hasAvif: p.avif !== false };
 }
 // The width a photo is drawn at, so the browser picks the right file: the image box, which is 24% larger than its frame.
 // Screens sharper than 2x get the 2x file: the difference cannot be seen at arm's length and the file is half the size.
-export const DPR_CAP = () => Math.min(devicePixelRatio || 1, 2) / (devicePixelRatio || 1);
+// On a slow connection (Save-Data, a 2G/3G reading, or under 3 Mbps measured by the browser) photos first come at 1x, and are
+// sharpened to the screen's own sharpness once everything on the page has arrived (see sharpen below).
+const conn: any = (navigator as any).connection || {};
+export const slowNet = !!conn.saveData || /2g|3g/.test(conn.effectiveType || '') || (conn.downlink > 0 && conn.downlink < 3) || /[?&]slow\b/.test(location.search);
+let sharp = !slowNet;
+export const DPR_CAP = () => Math.min(devicePixelRatio || 1, sharp ? 2 : 1) / (devicePixelRatio || 1);
 const setSizes = (img: HTMLImageElement) => {
-  const w = Math.ceil((img.offsetWidth || ((img.closest('.ph') as HTMLElement)?.offsetWidth || 400) * 1.24) * DPR_CAP()) + 'px';
+  // 0.9: a photo a few per cent wider than the next file size down uses that file, an upscale nobody can see, instead of a file twice the size
+  const w = Math.ceil((img.offsetWidth || ((img.closest('.ph') as HTMLElement)?.offsetWidth || 400) * 1.24) * DPR_CAP() * .9) + 'px';
   // the <source> first: while the img's own sizes changes away from "auto", a source still on "auto" would briefly pick a bigger file
   const src = img.parentElement?.querySelector('source'); if (src) src.sizes = w; img.sizes = w;
 };
-// Loading ahead: photos within two screens start at once, the rest follow nearest first after the page has loaded.
+// Loading ahead, in three steps so the photos on screen get the whole connection first:
+// 1. photos on the first screen start at once, at high priority;
+// 2. photos within two screens start once those are in (or after 2.5 s); until then their file lists are held back, because the
+//    browser's own lazy loading would otherwise start them all together and split a slow connection between them;
+// 3. after the page has loaded, the rest follow nearest first, three at a time.
 let primer: IntersectionObserver | null = null;
+const HOLD = 'data-hold-srcset';
+const hold = (img: HTMLImageElement) => [img, img.parentElement?.querySelector('source')].forEach((el) => { if (el && el.hasAttribute('srcset')) { el.setAttribute(HOLD, el.getAttribute('srcset')!); el.removeAttribute('srcset'); } if (el === img) img.removeAttribute('src'); });
+const release = (img: HTMLImageElement) => [img.parentElement?.querySelector('source'), img].forEach((el) => { if (el && el.hasAttribute(HOLD)) { el.setAttribute('srcset', el.getAttribute(HOLD)!); el.removeAttribute(HOLD); } });
 export function primeImages(root: ParentNode) {
   primer?.disconnect();
   // photos inside hidden blocks (the stand-in cards behind the 3D scene) are left alone
   const lazy = $$<HTMLImageElement>('img[loading="lazy"]', root).filter((i) => !i.closest('[aria-hidden="true"]') && i.getClientRects().length > 0); if (!lazy.length) return;
-  const settle = (img: HTMLImageElement) => new Promise<void>((res) => { const done = () => (img.naturalWidth && img.decode ? img.decode().then(() => res(), () => res()) : res()); if (img.complete) done(); else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', () => res(), { once: true }); } });
-  const fetchNow = (img: any) => img._ahead || (setSizes(img), img.loading = 'eager', img._ahead = settle(img));
-  primer = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { primer!.unobserve(e.target); fetchNow(e.target); } }), { rootMargin: '200% 200% 200% 200%' });
+  const settle = (img: HTMLImageElement) => new Promise<void>((res) => { const done = () => (img.naturalWidth && img.decode ? img.decode().then(() => res(), () => res()) : res()); if (img.complete && img.hasAttribute('srcset')) done(); else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', () => res(), { once: true }); } });
+  const fetchNow = (img: any, high = false) => img._ahead || (setSizes(img), release(img), img.fetchPriority = high ? 'high' : 'low', img.loading = 'eager', img._ahead = settle(img));
+  const onScreen = (img: HTMLImageElement) => { const r = (img.closest('.ph') || img).getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+  const now = lazy.filter(onScreen); lazy.filter((i) => !now.includes(i)).forEach(hold);
+  const first = Promise.race([Promise.all(now.map((i) => fetchNow(i, true))), new Promise((r) => setTimeout(r, 2500))]);
+  primer = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; const img = e.target as HTMLImageElement; primer!.unobserve(img);
+    onScreen(img) ? fetchNow(img, true) : first.then(() => fetchNow(img));   // scrolled into view: straight away
+  }), { rootMargin: '200% 200% 200% 200%' });
   lazy.forEach((i) => primer!.observe(i));
   const c: any = (navigator as any).connection || {}; if (c.saveData || /2g/.test(c.effectiveType || '')) return;
   const go = () => {
     const mid = innerHeight / 2; const q = lazy.map((img) => { const r = img.getBoundingClientRect(); return { img, d: Math.abs(r.top + r.height / 2 - mid) }; }).sort((a, b) => a.d - b.d);
     let left = 3;
-    const next = () => { const j = q.shift(); if (j && j.img.isConnected) fetchNow(j.img).then(next, next); else if (--left === 0) warmOtherPages(); };
+    const next = () => { const j = q.shift(); if (j && j.img.isConnected) fetchNow(j.img).then(next, next); else if (--left === 0) (slowNet ? sharpen($$<HTMLImageElement>('.ph img', root).filter((i) => !i.closest('[aria-hidden="true"]') && i.getClientRects().length > 0)) : warmOtherPages()); };
     for (let k = 0; k < 3; k++) next();
   };
   const idle = (f: () => void) => ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 50));
-  document.readyState === 'complete' ? idle(go) : addEventListener('load', () => idle(go), { once: true });
+  // eager photos that started at half size (data-up) are brought up to full size once the first screen is in
+  first.then(() => { if (!slowNet) $$<HTMLImageElement>('img[data-up]', root).forEach((i) => settle(i).then(() => setSizes(i))); });
+  first.then(() => (document.readyState === 'complete' ? idle(go) : addEventListener('load', () => idle(go), { once: true })));
+}
+
+// Slow connections only: once every photo on the page is in at 1x, swap each to the screen's sharpness, one at a time, nearest first.
+// The 1x picture stays up until the sharper one has loaded, so nothing flickers. Save-Data and 2G keep the 1x files.
+function sharpen(imgs: HTMLImageElement[]) {
+  if (conn.saveData || /2g/.test(conn.effectiveType || '') || (devicePixelRatio || 1) <= 1) return;
+  sharp = true;
+  const mid = innerHeight / 2; const q = imgs.filter((i) => i.isConnected).map((img) => { const r = img.getBoundingClientRect(); return { img, d: Math.abs(r.top + r.height / 2 - mid) }; }).sort((a, b) => a.d - b.d);
+  // the file the browser will pick for a given sizes value: the smallest width at or above sizes x screen sharpness
+  const pick = (img: HTMLImageElement) => { const ws = (img.getAttribute('srcset') || '').split(',').map((c) => parseInt(c.trim().split(' ')[1])).filter((n) => n > 0).sort((a, b) => a - b); const need = parseFloat(img.sizes) * (devicePixelRatio || 1); return ws.find((n) => n >= need) || ws[ws.length - 1]; };
+  const next = () => {
+    const j = q.shift(); if (!j) return; const img = j.img;
+    const now = parseInt((img.currentSrc.match(/-(\d+)\.(avif|webp)$/) || [])[1] || '0'); setSizes(img);
+    if (!img.complete || pick(img) === now) return void setTimeout(next, 0);   // not loaded yet (it will use the new sizes) or no sharper file
+    let done = false; const go = () => { if (!done) { done = true; setTimeout(next, 30); } };
+    img.addEventListener('load', go, { once: true }); img.addEventListener('error', go, { once: true }); setTimeout(go, 8000);
+  };
+  next();
 }
 
 // Photos of the other pages, fetched quietly once this page's photos are in, so a page change finds them already downloaded.
@@ -113,7 +152,7 @@ async function warmOtherPages() {
   if (document.querySelector('.hero')) await Promise.race([heroModelSettled, new Promise((r) => setTimeout(r, 10000))]);
   // slots already on this page (loaded or not) are left to the page, so the same photo is never asked for at two widths
   const slotIn = (u: string) => (u.split(',')[0].trim().split(' ')[0].split('/').pop() || '').replace(/-\d+\.(avif|webp)$/, '');
-  const have = new Set($$<HTMLImageElement>('img').map((i) => slotIn(i.getAttribute('srcset') || i.currentSrc || '')));
+  const have = new Set($$<HTMLImageElement>('img').map((i) => slotIn(i.getAttribute('srcset') || i.getAttribute(HOLD) || i.currentSrc || '')));
   const phone = innerWidth < 768;
   const list = Object.entries(PHOTOS as Record<string, Photo>).filter(([slot]) => !have.has(slot)).map(([slot, p]) => {
     const wide = p.w[p.w.length - 1] >= 1920;   // full-screen and banded photos
@@ -135,10 +174,12 @@ async function warmOtherPages() {
 // Placeholder image block. Caption doubles as the image-prompt heading.
 export function ph(img: Img, opts: { ratio?: string; cls?: string; eager?: boolean; zoom?: boolean; sizes?: string } = {}) {
   const r = opts.ratio || img.ratio || '4/5';
-  const p = photoOf(img); const attrs = `alt="" loading="${opts.eager ? 'eager' : 'lazy'}" ${opts.eager ? 'fetchpriority="high"' : ''} decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"`;
+  const p = photoOf(img); const up = opts.eager && !!opts.sizes && /^\d+vw$/.test(opts.sizes); const attrs = `alt="" loading="${opts.eager ? 'eager' : 'lazy'}" ${opts.eager ? 'fetchpriority="high"' : ''} ${up ? 'data-up' : ''} decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"`;
   // sizes: lazy photos let the browser use their real laid-out width ("auto"); the rest give a best guess. Photos sit 24% larger than their frame.
   // an eager photo given in vw is turned into pixels here, with the 2x cap (the home page preload in index.html works out the same number)
-  const vw = opts.eager && opts.sizes && /^\d+vw$/.test(opts.sizes) ? Math.round((parseInt(opts.sizes) / 100) * innerWidth * DPR_CAP()) + 'px' : '';
+  // It starts at half that (400 px at most), so the first screen is not held up by one big file, and is brought up to full size once the first screen is in
+  // (data-up, see primeImages; on a slow connection the sharpen pass does it).
+  const vw = opts.eager && opts.sizes && /^\d+vw$/.test(opts.sizes) ? Math.round(Math.min(400, (parseInt(opts.sizes) / 100) * innerWidth * DPR_CAP() * .5)) + 'px' : '';
   const sz = vw || (opts.eager ? '' : 'auto, ') + (opts.sizes || '(max-width: 767px) 114vw, 57vw');
   const pic = p ? `<picture>${p.avif ? `<source type="image/avif" srcset="${p.avif}" sizes="${sz}">` : ''}<img srcset="${p.webp}" sizes="${sz}" src="${p.url(800)}" ${attrs}></picture>`
     : img.src ? `<img src="${img.src}" ${attrs}>` : '';

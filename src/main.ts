@@ -94,3 +94,9 @@ async function boot() {
   gsap.from('#hdr > *', { y: -30, opacity: 0, duration: 1, ease: 'settle', stagger: .06, delay: .3 });
 }
 boot();
+
+// Keep photos and the 3D camera between visits (public/sw.js). Not inside frames, such as the preview, and only over https or on this machine.
+try {
+  if ('serviceWorker' in navigator && window.top === window && (location.protocol === 'https:' || location.hostname === 'localhost'))
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}), { once: true });
+} catch { /* a blocked frame check or storage: carry on without it */ }
