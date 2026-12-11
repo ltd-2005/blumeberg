@@ -129,7 +129,7 @@ export function initCursor() {
   if (!env.finePointer) return;
   document.documentElement.classList.add('has-cursor');
   const c = $('.cursor'); const pill = $('.cursor__pill'); const txt = $('.cursor__text');
-  let x = pointer.x, y = pointer.y, word: string | null = null, under: Element | null = null, held = false, shown = false;
+  let word: string | null = null, under: Element | null = null, held = false, shown = false;
   const apply = () => {
     const w = held ? 'Drag' : cursorForced || cursorWord(under);
     word = w;
@@ -140,13 +140,14 @@ export function initCursor() {
     c.classList.toggle('is-small', !!w && !!host && host.getBoundingClientRect().height < 120);
   };
   cursorSync = apply;
-  const ease = env.reduced ? 1 : .34;
-  gsap.ticker.add(() => {
-    if (Math.abs(pointer.x - x) < .05 && Math.abs(pointer.y - y) < .05) return;
-    x += (pointer.x - x) * ease; y += (pointer.y - y) * ease;
-    c.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
-  });
-  document.addEventListener('pointermove', () => { if (!shown) { shown = true; x = pointer.x; y = pointer.y; c.style.opacity = '1'; } }, { passive: true });
+  // The cursor sits exactly on the pointer: its position is written straight from each mouse event, with no easing and no catch-up.
+  // Only the shape (circle to pill) is animated.
+  const place = (e: PointerEvent) => {
+    c.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    if (!shown) { shown = true; c.style.opacity = '1'; }
+  };
+  document.addEventListener('pointermove', place, { passive: true });
+  document.addEventListener('pointerdown', place, { passive: true });
   document.addEventListener('pointerover', (e) => { under = e.target as Element; apply(); }, { passive: true });
   // words that depend on state (Expand or Close, Add or Remove) are re-read after a click
   document.addEventListener('click', () => setTimeout(apply, 60));
