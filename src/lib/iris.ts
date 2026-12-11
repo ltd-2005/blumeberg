@@ -10,10 +10,12 @@ function draw() {
   const pts: [number, number][] = [];
   for (let i = 0; i < N; i++) { const t = state.a + (i / N) * Math.PI * 2; pts.push([cx + Math.cos(t) * state.r, cy + Math.sin(t) * state.r]); }
   const shade = svg().querySelector('.iris__shade')!;
-  shade.setAttribute('d', `M-10 -10H${W + 10}V${H + 10}H-10Z M${pts.map((p) => p.join(' ')).join(' L')} Z`);
+  shade.setAttribute('d', `M-10 -10H${W + 10}V${H + 10}H-10Z M${pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L')} Z`);
   const L = Math.hypot(W, H);
-  const blades = pts.map((p, i) => { const q = pts[(i + 1) % N]; const dx = q[0] - p[0], dy = q[1] - p[1]; const l = Math.hypot(dx, dy) || 1; return `<path d="M${p[0]} ${p[1]} L${p[0] - (dx / l) * L} ${p[1] - (dy / l) * L}"/>`; }).join('');
-  svg().querySelector('.iris__blades')!.innerHTML = blades;
+  // the eight blade lines are made once and only their shape is updated each frame
+  const g = svg().querySelector('.iris__blades')!;
+  if (g.childElementCount !== N) g.innerHTML = '<path/>'.repeat(N);
+  pts.forEach((p, i) => { const q = pts[(i + 1) % N]; const dx = q[0] - p[0], dy = q[1] - p[1]; const l = Math.hypot(dx, dy) || 1; g.children[i].setAttribute('d', `M${p[0].toFixed(1)} ${p[1].toFixed(1)} L${(p[0] - (dx / l) * L).toFixed(1)} ${(p[1] - (dy / l) * L).toFixed(1)}`); });
 }
 const maxR = () => Math.hypot(innerWidth, innerHeight) * .62;
 

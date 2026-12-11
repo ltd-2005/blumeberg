@@ -1,3 +1,4 @@
+import { setCovered, onCovered, perf, onTier } from './perf';
 import { gsap, ScrollTrigger, SplitText, env, $, $$, pointer, clamp, lenis, fontsReady } from './core';
 import { shop } from '../data';
 
@@ -83,9 +84,9 @@ export function initHeader() {
 /* ---------- Mobile menu (circle wipe from the button) ---------- */
 export function initMenu() {
   const b = $('[data-burger]'); const m = $('#menu');
-  let open = false;
+  let open = false, coverT = 0;
   const set = (v: boolean) => {
-    open = v; b.setAttribute('aria-expanded', String(v)); document.body.classList.toggle('menu-open', v);
+    open = v; clearTimeout(coverT); if (v) coverT = window.setTimeout(() => open && setCovered(true), env.reduced ? 250 : 950); else setCovered(false); b.setAttribute('aria-expanded', String(v)); document.body.classList.toggle('menu-open', v);
     if (v) { m.hidden = false; lenis?.stop(); gsap.fromTo(m, { clipPath: 'circle(0% at calc(100% - 36px) 36px)' }, { clipPath: 'circle(150% at calc(100% - 36px) 36px)', duration: env.reduced ? .2 : .9, ease: 'architect' }); gsap.from($$('#menu nav a'), { yPercent: 60, opacity: 0, duration: .9, ease: 'settle', stagger: .06, delay: .2 }); }
     else { lenis?.start(); gsap.to(m, { clipPath: 'circle(0% at calc(100% - 36px) 36px)', duration: env.reduced ? .2 : .7, ease: 'architect', onComplete: () => { m.hidden = true; } }); }
   };
@@ -421,12 +422,12 @@ export function pans(root: ParentNode) {
 /* ---------- Kinetic type: letters of a page title widen and thicken under the cursor ---------- */
 export function kinetic(root: ParentNode) {
   if (!env.finePointer || env.reduced) return () => {};
-  const heads = $$('[data-kinetic]', root).map((h) => ({ h, chars: [] as { el: HTMLElement; cx: number; cy: number; v: number }[], on: true }));
+  const heads = $$('[data-kinetic]', root).map((h) => ({ h, chars: [] as { el: HTMLElement; cx: number; cy: number; v: number; q: number }[], on: true }));
   if (!heads.length) return () => {};
   // letter centres are stored relative to the title, measured at rest
   const measure = () => heads.forEach((o) => {
     const hr = o.h.getBoundingClientRect();
-    o.chars = $$('.char', o.h).map((el) => { const r = el.getBoundingClientRect(); return { el, cx: r.left + r.width / 2 - hr.left, cy: r.top + r.height / 2 - hr.top, v: 0 }; });
+    o.chars = $$('.char', o.h).map((el) => { const r = el.getBoundingClientRect(); return { el, cx: r.left + r.width / 2 - hr.left, cy: r.top + r.height / 2 - hr.top, v: 0, q: 0 }; });
   });
   fontsReady.then(() => setTimeout(measure, 1400)); addEventListener('resize', measure);
   const io = new IntersectionObserver((es) => es.forEach((e) => { const o = heads.find((x) => x.h === e.target); if (o) o.on = e.isIntersecting; }));
@@ -441,7 +442,9 @@ export function kinetic(root: ParentNode) {
         const t = near ? clamp(1 - d / 260, 0, 1) : 0; const v = c.v + (t * t - c.v) * .14;
         if (Math.abs(v - c.v) < .0006) return;
         c.v = v;
-        c.el.style.fontStretch = (112 - v * 36).toFixed(1) + '%'; c.el.style.fontWeight = String(Math.round(640 + v * 260)); c.el.style.color = v > .02 ? 'color-mix(in oklab, var(--accent) ' + Math.round(v * 100) + '%, currentColor)' : '';
+        // written in 24 steps: every new width and weight makes the browser lay out and redraw the letter, so in-between values are skipped
+        const q = Math.round(v * 24); if (q === c.q) return; c.q = q; const vq = q / 24;
+        c.el.style.fontStretch = (112 - vq * 36).toFixed(1) + '%'; c.el.style.fontWeight = String(Math.round(640 + vq * 260)); c.el.style.color = q > 0 ? 'color-mix(in oklab, var(--accent) ' + Math.round(vq * 100) + '%, currentColor)' : '';
       });
     });
   };
@@ -483,7 +486,7 @@ export function halftoneField(cv: HTMLCanvasElement) {
   const off = () => { ro.disconnect(); io.disconnect(); mo.disconnect(); };
   if (env.reduced || env.lowPower) return off;
   let acc = 0;
-  const fn = (_t: number, dms: number) => { if (!vis || document.hidden) return; acc += dms; if (acc < 32) return; draw(acc / 1000); acc = 0; };
+  const fn = (_t: number, dms: number) => { if (!vis || document.hidden || perf.covered) return; acc += dms; if (acc < (perf.tier >= 1 ? 50 : 32)) return; draw(acc / 1000); acc = 0; };
   gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); off(); };
 }
 
@@ -560,7 +563,8 @@ export function ditherField(cv: HTMLCanvasElement) {
   const onScroll = () => { if (vis) rect = cv.getBoundingClientRect(); }; addEventListener('scroll', onScroll, { passive: true });
   const off = () => { ro.disconnect(); io.disconnect(); mo.disconnect(); removeEventListener('scroll', onScroll); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
   if (env.reduced) return off;
-  const STEP = env.lowPower ? 50 : 33; let acc = 0;
-  const fn = (_t: number, dms: number) => { if (!vis || document.hidden) return; acc += dms; if (acc < STEP) return; draw(Math.min(acc, 100) / 1000); acc = 0; };
+  let acc = 0;
+  // about 30 redraws a second; 20 on slower machines. Paused while a window covers the page.
+  const fn = (_t: number, dms: number) => { if (!vis || document.hidden || perf.covered) return; acc += dms; if (acc < (perf.tier >= 1 ? 50 : 33)) return; draw(Math.min(acc, 100) / 1000); acc = 0; };
   gsap.ticker.add(fn); return () => { gsap.ticker.remove(fn); off(); };
 }

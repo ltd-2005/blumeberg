@@ -102,3 +102,6 @@ export function announce(msg: string) { const a = $('#announcer'); if (a) a.text
 
 // Fonts ready, capped
 export const fontsReady = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
+
+// A page that builds something heavy on mount (the home page's 3D scene) puts its promise here; the router waits for it, briefly, before opening the page.
+export const pageReady: { p: Promise<unknown> | null } = { p: null };

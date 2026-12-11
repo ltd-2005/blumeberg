@@ -1,4 +1,4 @@
-import { gsap, env, $, $$, ph, arrow, gbp, pointer, clamp } from '../lib/core';
+import { gsap, env, $, $$, ph, arrow, gbp, pointer, clamp, pageReady } from '../lib/core';
 import { products, kit, kinds, heroBg, shop } from '../data';
 import type { HeroApi, HeroCard } from '../lib/hero3d';
 import { openProduct } from '../lib/panel';
@@ -55,7 +55,7 @@ export default {
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#C9412F';
     // the 3D code is a separate download that only this page asks for
     let gone = false;
-    import('../lib/hero3d').then(({ createHero }) => {
+    pageReady.p = import('../lib/hero3d').then(({ createHero }) => {
       if (gone) return;
       hero = createHero($('.hero__canvas', root) as HTMLCanvasElement, cards, {
         model: shop.heroModel || undefined, accent,
@@ -64,6 +64,7 @@ export default {
         onModel: () => tick(),
       });
       hero.intro();
+      return hero.ready;
     }).catch(() => document.documentElement.classList.add('no-webgl'));
     cleanups.push(() => { gone = true; hero?.destroy(); hero = null; cursorLabel(null); });
 
@@ -80,13 +81,14 @@ export default {
     const measure = () => { centres = letters.map((l) => { const r = l.getBoundingClientRect(); return r.left + r.width / 2; }); };
     measure(); addEventListener('resize', measure); cleanups.push(() => removeEventListener('resize', measure));
     if (!env.reduced) {
-      const st = letters.map(() => ({ v: 0 }));
+      const st = letters.map(() => ({ v: 0, q: 0 }));
       const fn = () => {
         const r = heroEl.getBoundingClientRect(); if (r.bottom < 0) return;
         letters.forEach((l, i) => {
           const d = Math.abs(pointer.x - centres[i]) / innerWidth; const t = pointer.moved ? clamp(1 - d * 5, 0, 1) : 0;
-          const pv = st[i].v; st[i].v += (t - st[i].v) * .12; const v = st[i].v;
-          if (Math.abs(v - pv) < .0004) return;
+          st[i].v += (t - st[i].v) * .12;
+          // 24 steps: each new width or weight re-lays and redraws the letter, so only visible changes are written
+          const q = Math.round(st[i].v * 24); if (q === st[i].q) return; st[i].q = q; const v = q / 24;
           l.style.setProperty('--wd', (108 + v * 34).toFixed(1) + '%'); l.style.setProperty('--wg', String(Math.round(640 + v * 260)));
           l.style.setProperty('--mix', (Math.min(1, v * 1.4) * 100).toFixed(0) + '%'); l.style.setProperty('--ly', (-v * 3).toFixed(2) + '%');
         });
