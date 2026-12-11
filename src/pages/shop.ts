@@ -1,5 +1,5 @@
 import { gsap, Flip, ScrollTrigger, env, $, $$, ph, arrow, gbp, pointer, lenis } from '../lib/core';
-import { products, kinds } from '../data';
+import { products, kinds, pagePhotos } from '../data';
 import { openProduct } from '../lib/panel';
 import { tick } from '../lib/fx';
 import { field, mountForms } from '../lib/forms';
@@ -44,6 +44,7 @@ export default {
         <div class="est__n" data-est>£0</div>
         <div class="muted" style="font-size:14px;margin-top:8px" data-est-credit></div>
       </div>
+      <div class="sell__pic" data-drift data-r="clipB">${ph(pagePhotos.drawer, { ratio: '4/3' })}</div>
     </div>
     <form class="sell__form" data-form>
       <div class="form-body" style="display:grid;gap:22px">

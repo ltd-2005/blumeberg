@@ -1,14 +1,14 @@
 # Blumeberg Camera Works: image prompts
 
-This file has one prompt for each of the 46 pictures the site uses. Every prompt stands alone: it carries the shop description, the shared style, the realism rules, the crop notes, the output size and the avoid list, so you can paste any single prompt into an image generator without reading anything else. The headings match the captions on the tinted blocks of the site.
+This file has one prompt for each of the 50 pictures the site uses: 49 on the pages and one link preview picture. The site uses exactly these 50 different pictures and no others. Every prompt stands alone: it carries the shop description, the shared style, the realism rules, the crop notes, the output size and the avoid list, so you can paste any single prompt into an image generator without reading anything else. The headings match the captions on the tinted blocks of the site.
 
-7 of the 46 photos include people (16, 32, 37, 42, 43, 44, 45). None of them shows a face. No images have been generated from these prompts yet.
+8 of the 50 photos include people (16, 32, 37, 42, 43, 44, 45, 47). None of them shows a face. No images have been generated from these prompts yet.
 
 Each prompt is under 4,000 characters, which fits the limit of the common image tools.
 
 ## File names
 
-Save each picture under its number followed by the name shown above its prompt, for example `7-nikon-fm2n-black-with-50mm.jpg`. The numbers run from 1 to 46 with no gaps, so it is easy to see what is still missing. PNG, JPG and WebP all work. Then run `python3 tools/make-photos.py <folder>` (see the README). The script finds each slot by the leading number, so `7.png` on its own works too.
+Save each picture under its number followed by the name shown above its prompt, for example `7-nikon-fm2n-black-with-50mm.jpg`. The numbers run from 1 to 50 with no gaps, so it is easy to see what is still missing. PNG, JPG and WebP all work. Then run `python3 tools/make-photos.py <folder>` (see the README). The script finds each slot by the leading number, so `7.png` on its own works too.
 
 ## How the pictures are cropped
 
@@ -25,7 +25,9 @@ The site never shows a whole file. Every photo sits slightly enlarged inside its
 | First-time rental cards (36-39) | 4:3 | Middle 69% of the width. |
 | Before and after (40-41) | 16:9 | Middle 81% in both directions. The two must line up. |
 | Team (42-45) | 3:4 | Middle 81% in both directions. |
-| Link preview (46) | 1.91:1 | Some apps crop to the middle 52% of the width. |
+| Trade-in drawer (46) | 4:3 | Middle 81% in both directions, inside a dark section. |
+| Wide photos between sections (47-49) | 21:9 | Middle 81% on computers. Phones cut to 4:3, keeping the middle 46% of the width. |
+| Link preview (50) | 1.91:1 | Some apps crop to the middle 52% of the width. |
 
 The rule behind every prompt: keep the subject in the middle half of the frame, a little off the centre point, and let plain surroundings run out to the edges.
 
@@ -37,11 +39,12 @@ Every picture must fill its canvas to all four edges. No white or coloured borde
 
 1. Make photo 1 first and keep it as the look of the shop. Use it as a style or reference image for every other interior photo if your tool allows that.
 2. Make 40 before 41 and give 40 to the tool as the reference image for 41. Words alone will not keep the lens in the same place.
-3. Product details 15 and 16 go with photo 3, 17 goes with 4, and 18 goes with 5. Use the main photo as a reference image.
-4. Use a new seed for every other picture, so angles and props do not repeat.
-5. Generate at the largest size offered and let the script make the smaller files. In Midjourney add `--ar` with the ratio (for example `--ar 1:1`), `--style raw`, and `--no text, logo, watermark, border`.
-6. Each prompt ends with two variations. They are optional: add one to the prompt when the first result looks too plain or too close to another picture.
-7. Throw away any result with warped dials, melted screws, odd hands or invented writing. A second try is cheaper than a photo that looks generated.
+3. Photo 48 shows the same repair room as 31 and 34: make it after them and use one as a reference image.
+4. Product details 15 and 16 go with photo 3, 17 goes with 4, and 18 goes with 5. Use the main photo as a reference image.
+5. Use a new seed for every other picture, so angles and props do not repeat.
+6. Generate at the largest size offered and let the script make the smaller files. In Midjourney add `--ar` with the ratio (for example `--ar 1:1`), `--style raw`, and `--no text, logo, watermark, border`.
+7. Each prompt ends with two variations. They are optional: add one to the prompt when the first result looks too plain or too close to another picture.
+8. Throw away any result with warped dials, melted screws, odd hands or invented writing. A second try is cheaper than a photo that looks generated.
 
 ## All pictures
 
@@ -92,7 +95,11 @@ Every picture must fill its canvas to all four edges. No white or coloured borde
 | 43 | `43-tomasz-at-the-bench-head-down-over-a-shutter` | 3:4 | About page, team |
 | 44 | `44-priya-packing-a-case-hands-and-shoulders` | 3:4 | About page, team |
 | 45 | `45-callum-under-red-safelight-from-behind` | 3:4 | About page, team |
-| 46 | `46-share-image` | 1.91:1 | Link previews |
+| 46 | `46-drawer-of-old-cameras-on-the-counter` | 4:3 | Shop page, trade-in section |
+| 47 | `47-kit-case-leaving-through-the-door-from-behind` | 21:9 | Rent page, wide photo between sections |
+| 48 | `48-repair-room-downstairs-bench-lamp-on` | 21:9 | Repairs page, wide photo under the title |
+| 49 | `49-side-street-walk-from-the-station-morning` | 21:9 | Contact page, wide photo under the title |
+| 50 | `50-share-image` | 1.91:1 | Link previews |
 
 ## Full-screen photos
 
@@ -1125,13 +1132,106 @@ AVOID: text, letters, numbers, signage, logos, watermarks, corner marks, borders
 VARIATIONS: (a) he is hanging a strip of film on the line with both hands raised; (b) seen from further back through the darkroom doorway.
 ```
 
+## Wide photos between sections
+
+One photo each for the Shop page (inside the dark trade-in section), Rent, Repairs and Contact.
+
+### 46. Drawer of old cameras on the counter
+
+File name: `46-drawer-of-old-cameras-on-the-counter` (add .jpg, .png or .webp). Used on: Shop page, trade-in section. Generate at 4:3.
+
+```text
+A realistic photograph, 4:3 landscape. A worn wooden drawer from a home dresser, carried into a camera shop and set on the counter for a trade-in valuation, crammed with old cameras.
+SCENE: A scuffed black 1970s SLR with its cap on, a silver compact, a folding camera half open on its bellows, a light meter, two film canisters with plain labels, a knot of leather straps, a dead flash. Dust in the corners, a loose lens hood.
+PLACE: Blumeberg Camera Works, a narrow independent camera shop on Redchurch Street, Shoreditch, east London. Pale lime-plastered walls with hairline cracks, scuffed poured concrete floor, a long counter with a dark grey linoleum top and oak front, tall steel-framed glass cabinets with warm strip lights, black steel shelving, one large window on the left giving cool daylight. Downstairs, the repair room: oak workbench, green cutting mat, adjustable desk lamp, small wooden drawers. Keep these materials and this light identical across the set.
+COMPOSITION: From the customer side, about 40 degrees down. The drawer turned 20 degrees, left of the centre point, its far corner running out of frame; clear counter on the right third. Cameras at mixed angles, one strap spilling over the edge.
+CROP SAFETY: Shown at 4:3 in a near-black section, keeping the middle 81% both ways. Keep the drawer inside the middle 60% of width and height, off the centre point; darks rich but detailed.
+LIGHT: Warm cabinet light from behind left, soft cool window fill, deep soft shadow at the drawer front.
+COLOUR: Overall tone from about #9C9A94 at the top of the frame to about #2E2C29 at the bottom.
+SET: The trade-in picture on the shop page; same shop and light as the set.
+PEOPLE: None. No people, hands, reflections of people or silhouettes anywhere in the frame.
+STYLE: Editorial documentary photograph, as a working photographer would take for a shop they know well. Full-frame camera, prime lens, real depth of field. Window light from one side with a little warm tungsten, soft falloff into real shadow. Restrained, slightly cool colour: graphite, warm grey, brushed metal, worn black paint, pale plaster, oak, and at most one small safelight-red accent (about #C9412F). Moderate contrast, gentle highlights, shadows that hold detail, fine grain like ISO 400 colour negative film. Honest wear everywhere: brassing, fine scratches, dust in crevices, a fingerprint on glass.
+REALISM: Believable as an unretouched photograph with no sign of being generated. No plastic, waxy or airbrushed surfaces, glowing edges, HDR halos, oversharpening, teal and orange grade or fake bokeh discs. Every dial, ring, screw, lug and hinge is mechanically correct; nothing melted, doubled or fused. Reflections match the room, shadows fall one way, depth of field is optically right. Engraving on equipment stays tiny and soft; if it cannot be exact, leave the surface plain.
+EDGE TO EDGE: The photograph fills the canvas to all four edges. No border, frame, mat, rounded corners, drop shadow, letterbox bars or vignette box, and never a photo of a print or framed picture.
+OUTPUT: 4:3 landscape, 4800 x 3600 pixels or the largest size offered, highest quality setting, no compression artefacts.
+AVOID: text, letters, numbers, signage, logos, watermarks, corner marks, borders, mirrored halves, a subject on the centre line, matching pairs, tidy rows, a straight-on one-point view, a catalogue-perfect look, CGI or 3D render look, plastic sheen, oversaturation, HDR, lens flare, heavy vignette, tilted verticals, faces, blurred faces, portraits, extra or fused fingers, warped hands, floating objects, duplicated parts, any AI artefact.
+VARIATIONS: (a) a loupe and a cloth tape measure beside the drawer; (b) closer, the folding camera sharpest.
+```
+
+### 47. Kit case leaving through the door, from behind
+
+File name: `47-kit-case-leaving-through-the-door-from-behind` (add .jpg, .png or .webp). Used on: Rent page, wide photo between sections. Generate at 21:9.
+
+```text
+A realistic photograph, 21:9 ultra-wide landscape. A renter wheeling a hard black rolling kit case out of the shop's open front door onto the street on a bright morning, seen from inside and from behind.
+SCENE: Mid-stride on the step, one hand on the case handle, a tripod bag on the other shoulder. Outside, pavement and opposite brick bright; inside, the counter end and returned cases in shadow.
+PLACE: Blumeberg Camera Works, a narrow independent camera shop on Redchurch Street, Shoreditch, east London. Pale lime-plastered walls with hairline cracks, scuffed poured concrete floor, a long counter with a dark grey linoleum top and oak front, tall steel-framed glass cabinets with warm strip lights, black steel shelving, one large window on the left giving cool daylight. Downstairs, the repair room: oak workbench, green cutting mat, adjustable desk lamp, small wooden drawers. Keep these materials and this light identical across the set.
+COMPOSITION: Hip height from the far end of the counter, 30 degrees to the doorway so the frame runs on a diagonal. Doorway and person slightly left of the centre point; dark interior at the left edge, shelving on the right third. The case tilted on its wheels.
+CROP SAFETY: On computers a 21:9 band that keeps the middle 81% both ways; phones cut it to 4:3, keeping only the middle 46% of the width. Keep the subject inside the middle 40% of the width, a little off the centre point, with calm surroundings out to both sides.
+LIGHT: Cool daylight pouring through the door, interior two stops darker; a soft rim on shoulders and case, detail held.
+COLOUR: Overall tone from about #C4C2BC at the top of the frame to about #4A4743 at the bottom.
+SET: One of four wide photos between sections; the moment kit leaves the shop.
+PEOPLE: One person seen only from behind, cropped at the shoulders or head turned fully away. Dark work jacket, jeans, worn trainers, five natural fingers. No face or profile.
+STYLE: Editorial documentary photograph, as a working photographer would take for a shop they know well. Full-frame camera, prime lens, real depth of field. Window light from one side with a little warm tungsten, soft falloff into real shadow. Restrained, slightly cool colour: graphite, warm grey, brushed metal, worn black paint, pale plaster, oak, and at most one small safelight-red accent (about #C9412F). Moderate contrast, gentle highlights, shadows that hold detail, fine grain like ISO 400 colour negative film. Honest wear everywhere: brassing, fine scratches, dust in crevices, a fingerprint on glass.
+REALISM: Believable as an unretouched photograph with no sign of being generated. No plastic, waxy or airbrushed surfaces, glowing edges, HDR halos, oversharpening, teal and orange grade or fake bokeh discs. Every dial, ring, screw, lug and hinge is mechanically correct; nothing melted, doubled or fused. Reflections match the room, shadows fall one way, depth of field is optically right. Engraving on equipment stays tiny and soft; if it cannot be exact, leave the surface plain.
+EDGE TO EDGE: The photograph fills the canvas to all four edges. No border, frame, mat, rounded corners, drop shadow, letterbox bars or vignette box, and never a photo of a print or framed picture.
+OUTPUT: 21:9 ultra-wide landscape (2:1 if 21:9 is not offered), 6048 x 2592 pixels or the largest size offered, highest quality setting, no compression artefacts.
+AVOID: text, letters, numbers, signage, logos, watermarks, corner marks, borders, mirrored halves, a subject on the centre line, matching pairs, tidy rows, a straight-on one-point view, a catalogue-perfect look, CGI or 3D render look, plastic sheen, oversaturation, HDR, lens flare, heavy vignette, tilted verticals, faces, blurred faces, portraits, extra or fused fingers, warped hands, floating objects, duplicated parts, any AI artefact.
+VARIATIONS: (a) a smaller case stacked on top with a light stand strapped on; (b) the door swinging shut, only case wheels and bright doorway sharp.
+```
+
+### 48. Repair room downstairs, bench lamp on
+
+File name: `48-repair-room-downstairs-bench-lamp-on` (add .jpg, .png or .webp). Used on: Repairs page, wide photo under the title. Generate at 21:9.
+
+```text
+A realistic photograph, 21:9 ultra-wide landscape. The small repair room under the shop, seen across the oak workbench, desk lamp lit over a half-dismantled camera.
+SCENE: No one at the bench. On the green mat: a 35mm SLR with its top plate off, a tray of tiny screws, spanner wrenches, a blower, a loupe. Behind: small wooden drawers with brass pulls, a grey shutter tester with a dark blank screen, a collimator. Far right, a darkroom door ajar with faint red safelight.
+PLACE: Blumeberg Camera Works, a narrow independent camera shop on Redchurch Street, Shoreditch, east London. Pale lime-plastered walls with hairline cracks, scuffed poured concrete floor, a long counter with a dark grey linoleum top and oak front, tall steel-framed glass cabinets with warm strip lights, black steel shelving, one large window on the left giving cool daylight. Downstairs, the repair room: oak workbench, green cutting mat, adjustable desk lamp, small wooden drawers. Keep these materials and this light identical across the set.
+COMPOSITION: Seated height, 30 degrees across the bench so its edge runs on a diagonal. Lamp pool and camera slightly left of the centre point; the room falls into shadow both sides. Tools at mixed angles, never in rows.
+CROP SAFETY: On computers a 21:9 band that keeps the middle 81% both ways; phones cut it to 4:3, keeping only the middle 46% of the width. Keep the subject inside the middle 40% of the width, a little off the centre point, with calm surroundings out to both sides.
+LIGHT: The lamp is the main light: a warm close pool, soft falloff into brown shadow; a little cool light down the stairs at far left. The safelight is the one red accent.
+COLOUR: Overall tone from about #8F8A80 at the top of the frame to about #2A2824 at the bottom.
+SET: One of four wide photos between sections. Same room as photos 31 and 34; use one as a reference.
+PEOPLE: None. No people, hands, reflections of people or silhouettes anywhere in the frame.
+STYLE: Editorial documentary photograph, as a working photographer would take for a shop they know well. Full-frame camera, prime lens, real depth of field. Window light from one side with a little warm tungsten, soft falloff into real shadow. Restrained, slightly cool colour: graphite, warm grey, brushed metal, worn black paint, pale plaster, oak, and at most one small safelight-red accent (about #C9412F). Moderate contrast, gentle highlights, shadows that hold detail, fine grain like ISO 400 colour negative film. Honest wear everywhere: brassing, fine scratches, dust in crevices, a fingerprint on glass.
+REALISM: Believable as an unretouched photograph with no sign of being generated. No plastic, waxy or airbrushed surfaces, glowing edges, HDR halos, oversharpening, teal and orange grade or fake bokeh discs. Every dial, ring, screw, lug and hinge is mechanically correct; nothing melted, doubled or fused. Reflections match the room, shadows fall one way, depth of field is optically right. Engraving on equipment stays tiny and soft; if it cannot be exact, leave the surface plain.
+EDGE TO EDGE: The photograph fills the canvas to all four edges. No border, frame, mat, rounded corners, drop shadow, letterbox bars or vignette box, and never a photo of a print or framed picture.
+OUTPUT: 21:9 ultra-wide landscape (2:1 if 21:9 is not offered), 6048 x 2592 pixels or the largest size offered, highest quality setting, no compression artefacts.
+AVOID: text, letters, numbers, signage, logos, watermarks, corner marks, borders, mirrored halves, a subject on the centre line, matching pairs, tidy rows, a straight-on one-point view, a catalogue-perfect look, CGI or 3D render look, plastic sheen, oversaturation, HDR, lens flare, heavy vignette, tilted verticals, faces, blurred faces, portraits, extra or fused fingers, warped hands, floating objects, duplicated parts, any AI artefact.
+VARIATIONS: (a) lamp swung lower, a tighter pool; (b) darkroom door shut, only the lamp.
+```
+
+### 49. Side street walk from the station, morning
+
+File name: `49-side-street-walk-from-the-station-morning` (add .jpg, .png or .webp). Used on: Contact page, wide photo under the title. Generate at 21:9.
+
+```text
+A realistic photograph, 21:9 ultra-wide landscape. A quiet cobbled side street in Shoreditch early on a weekday, on the walk from the station to the shop. Outdoors; the shop itself is not shown.
+SCENE: Victorian yellow-brick warehouses with sash windows, a brick railway arch with its shutter down, wet granite setts after rain, a few iron bollards, one young plane tree. Shopfronts painted plain dark with nothing written. No cars.
+PLACE: Blumeberg Camera Works, a narrow independent camera shop on Redchurch Street, Shoreditch, east London. Pale lime-plastered walls with hairline cracks, scuffed poured concrete floor, a long counter with a dark grey linoleum top and oak front, tall steel-framed glass cabinets with warm strip lights, black steel shelving, one large window on the left giving cool daylight. Downstairs, the repair room: oak workbench, green cutting mat, adjustable desk lamp, small wooden drawers. Keep these materials and this light identical across the set.
+COMPOSITION: Pavement height, the street curving away left on a diagonal. The arch takes the right third, the brightest wet cobbles sit slightly left of the centre point, the far end fades into haze. Bollards and windows unevenly spaced.
+CROP SAFETY: On computers a 21:9 band that keeps the middle 81% both ways; phones cut it to 4:3, keeping only the middle 46% of the width. Keep the subject inside the middle 40% of the width, a little off the centre point, with calm surroundings out to both sides.
+LIGHT: Low cool sun after rain catching the wet setts and upper windows; street level in soft blue shadow.
+COLOUR: Overall tone from about #C7C9C6 at the top of the frame to about #4F5254 at the bottom.
+SET: One of four wide photos between sections; same colour, grain and contrast as the shop photos.
+PEOPLE: None. No people, hands, reflections of people or silhouettes anywhere in the frame.
+STYLE: Editorial documentary photograph, as a working photographer would take for a shop they know well. Full-frame camera, prime lens, real depth of field. Window light from one side with a little warm tungsten, soft falloff into real shadow. Restrained, slightly cool colour: graphite, warm grey, brushed metal, worn black paint, pale plaster, oak, and at most one small safelight-red accent (about #C9412F). Moderate contrast, gentle highlights, shadows that hold detail, fine grain like ISO 400 colour negative film. Honest wear everywhere: brassing, fine scratches, dust in crevices, a fingerprint on glass.
+REALISM: Believable as an unretouched photograph with no sign of being generated. No plastic, waxy or airbrushed surfaces, glowing edges, HDR halos, oversharpening, teal and orange grade or fake bokeh discs. Every dial, ring, screw, lug and hinge is mechanically correct; nothing melted, doubled or fused. Reflections match the room, shadows fall one way, depth of field is optically right. Engraving on equipment stays tiny and soft; if it cannot be exact, leave the surface plain.
+EDGE TO EDGE: The photograph fills the canvas to all four edges. No border, frame, mat, rounded corners, drop shadow, letterbox bars or vignette box, and never a photo of a print or framed picture.
+OUTPUT: 21:9 ultra-wide landscape (2:1 if 21:9 is not offered), 6048 x 2592 pixels or the largest size offered, highest quality setting, no compression artefacts.
+AVOID: text, letters, numbers, signage, logos, watermarks, corner marks, borders, mirrored halves, a subject on the centre line, matching pairs, tidy rows, a straight-on one-point view, a catalogue-perfect look, CGI or 3D render look, plastic sheen, oversaturation, HDR, lens flare, heavy vignette, tilted verticals, faces, blurred faces, portraits, extra or fused fingers, warped hands, floating objects, duplicated parts, any AI artefact, street signs, house numbers, graffiti, posters, number plates.
+VARIATIONS: (a) light drizzle, puddles between the setts; (b) a black cargo bike against the brick, no rider, blank box.
+```
+
+
 ## Link preview
 
 The picture apps show when someone shares the site.
 
-### 46. Link preview picture
+### 50. Link preview picture
 
-File name: `46-share-image` (add .jpg, .png or .webp). Used on: Link previews. Generate at 1.91:1.
+File name: `50-share-image` (add .jpg, .png or .webp). Used on: Link previews. Generate at 1.91:1.
 
 ```text
 A realistic photograph, 1.91:1 wide landscape (generate at 2:1 or 16:9 if 1.91:1 is not offered). A chrome 35mm rangefinder camera on the shop counter with the camera shop soft behind it.

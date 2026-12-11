@@ -171,6 +171,14 @@ export const repairPrices = [
   { t: 'Digital sensor clean', p: '£45', time: 'While you wait', b: 'Wet clean and inspection under magnification, about 40 minutes.' },
 ];
 
+// Wide photos between sections, one on each of these pages (photos 46 to 49 in IMAGE-PROMPTS.md)
+export const pagePhotos = {
+  drawer: { label: 'Drawer of old cameras on the counter', tint: ['#9C9A94', '#2E2C29'] } as Img,
+  collection: { label: 'Kit case leaving through the door, from behind', tint: ['#C4C2BC', '#4A4743'] } as Img,
+  repairRoom: { label: 'Repair room downstairs, bench lamp on', tint: ['#8F8A80', '#2A2824'] } as Img,
+  walk: { label: 'Side street walk from the station, morning', tint: ['#C7C9C6', '#4F5254'] } as Img,
+};
+
 export const beforeAfter = {
   before: { label: 'Lens with fungus, before cleaning', tint: ['#8E8B7E', '#2B2A25'] } as Img,
   after: { label: 'Same lens after cleaning', tint: ['#C3C8CB', '#30363A'] } as Img,
