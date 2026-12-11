@@ -77,7 +77,8 @@ export function photoOf(img: Img) {
 export const DPR_CAP = () => Math.min(devicePixelRatio || 1, 2) / (devicePixelRatio || 1);
 const setSizes = (img: HTMLImageElement) => {
   const w = Math.ceil((img.offsetWidth || ((img.closest('.ph') as HTMLElement)?.offsetWidth || 400) * 1.24) * DPR_CAP()) + 'px';
-  img.sizes = w; const src = img.parentElement?.querySelector('source'); if (src) src.sizes = w;
+  // the <source> first: while the img's own sizes changes away from "auto", a source still on "auto" would briefly pick a bigger file
+  const src = img.parentElement?.querySelector('source'); if (src) src.sizes = w; img.sizes = w;
 };
 // Loading ahead: photos within two screens start at once, the rest follow nearest first after the page has loaded.
 let primer: IntersectionObserver | null = null;
