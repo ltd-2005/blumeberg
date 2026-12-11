@@ -52,20 +52,24 @@ function wrap(g: CanvasRenderingContext2D, s: string, x: number, y: number, mw: 
 function mix(a: string, b: string, t: number) { const ca = new THREE.Color(a), cb = new THREE.Color(b); return '#' + ca.lerp(cb, t).getHexString(); }
 
 /* ---------- shaders ---------- */
+// Cards behave like stiff paper, after 6G: the middle of each card is pushed along its normal by two curves, across and along the card,
+// while the edges stay put. The amounts are shared by every card and follow the wheel and the spin (see the loop), so the cards cup as
+// the spiral speeds up and flatten as it settles. Cards are unlit, like 6G's: a card turned edge-on darkens by up to 10%.
 const cardVert = /* glsl */`
-uniform float uBend; uniform float uTime; uniform float uFlutter;
-varying vec2 vUv;
+uniform float uAcross; uniform float uAlong; uniform float uTime; uniform float uFlutter; uniform float uH;
+varying vec2 vUv; varying float vFace;
 void main(){
-  vUv = uv; vec3 p = position;
-  p.z -= uBend * p.x * p.x;
+  vUv = uv; vec3 p = position; vec2 q = uv * 2. - 1.;
+  p.z -= ((1. - q.x * q.x) * uAcross + (1. - q.y * q.y) * uAlong) * uH / 2.09;
   p.z += sin(p.y * 4. + uTime * 3.) * .03 * uFlutter;
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   mv.z -= mv.x * mv.x * .012; // the world curves away at the sides
+  vec3 n = normalize(normalMatrix * vec3(0., 0., 1.)); vFace = abs(dot(n, normalize(-mv.xyz)));
   gl_Position = projectionMatrix * mv;
 }`;
 const cardFrag = /* glsl */`
-uniform sampler2D map; uniform float uBlur; uniform float uAlpha; uniform float uGlitch; uniform float uTime; uniform float uHover; uniform vec2 uAspect;
-varying vec2 vUv;
+uniform sampler2D map; uniform float uDepth; uniform float uAlpha; uniform float uGlitch; uniform float uTime; uniform float uHover; uniform vec2 uAspect; uniform vec3 uBg;
+varying vec2 vUv; varying float vFace;
 float hash(float n){ return fract(sin(n) * 43758.5453); }
 vec4 tap(vec2 uv){ return texture2D(map, clamp(uv, 0., 1.)); }
 void main(){
@@ -76,92 +80,113 @@ void main(){
     float px = mix(1., 14., uGlitch * uGlitch);
     vec2 grid = vec2(120., 150.) / px; uv = (floor(uv * grid) + .5) / grid;
   }
-  vec4 c;
-  if (uBlur > .01) {
-    // depth blur: five reads from a smaller copy of the picture (its mipmap) look as soft as nine sharp reads and cost about half
-    float r = uBlur * .021; float b = uBlur * 2.2; vec2 o = vec2(r, r * uAspect.x);
-    c = texture2D(map, clamp(uv, 0., 1.), b) * .28
-      + (texture2D(map, clamp(uv + o, 0., 1.), b) + texture2D(map, clamp(uv - o, 0., 1.), b)
-      + texture2D(map, clamp(uv + vec2(o.x, -o.y), 0., 1.), b) + texture2D(map, clamp(uv + vec2(-o.x, o.y), 0., 1.), b)) * .18;
-  } else c = tap(uv);
+  vec4 c = tap(uv);
   if (uGlitch > .001) { c.r = mix(c.r, tap(uv + vec2(.008 * uGlitch, 0.)).r, .5); c.b = mix(c.b, tap(uv - vec2(.008 * uGlitch, 0.)).b, .5); }
-  c.rgb += uHover * .05;
   vec2 q = abs(vUv - .5) * 2.; vec2 k = vec2(1. - .05 / uAspect.x, 1. - .05);
   vec2 d = max(q - k, 0.) / vec2(.05 / uAspect.x, .05); float m = 1. - step(1., length(d));
   if (m < .5) discard;
+  c.rgb *= mix(.9, 1., vFace);
+  c.rgb += uHover * .05;
   if (!gl_FrontFacing) c.rgb *= .45;
+  // depth: cards at the back lose 15% of their colour, then fade 15% toward the background (no blur)
+  float lum = dot(c.rgb, vec3(.2126, .7152, .0722));
+  c.rgb = mix(c.rgb, vec3(lum), .15 * uDepth); c.rgb = mix(c.rgb, uBg, .15 * uDepth);
   gl_FragColor = vec4(c.rgb, uAlpha);
   #include <colorspace_fragment>
 }`;
 const postVert = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
+// Lens pass: a slight wide-lens bulge, and 6G's light bands. In a band along the top and bottom edges the picture is widened sideways and
+// stretched toward the edge, red a little more than green and blue a little less, so cards crossing an edge smear into coloured streaks.
+// Outside the bands it is one plain read.
 const postFrag = /* glsl */`
-uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uK; uniform float uCA; uniform float uSmear; uniform float uFlash; uniform int uTaps;
+uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uK; uniform float uFlash; uniform float uBand;
 varying vec2 vUv;
+vec2 bandUv(vec2 uv, float d, bool top, float spread){
+  float k = smoothstep(0., 1., 1. - d / uBand) * spread;
+  float x = .5 + (uv.x - .5) / (1. + .3 * k);
+  float dd = uBand - (uBand - d) / (1. + .9 * k);
+  return vec2(x, top ? 1. - dd / uRes.y : dd / uRes.y);
+}
 void main(){
   vec2 d = vUv - .5; vec2 da = d * vec2(uRes.x / uRes.y, 1.); float r2 = dot(da, da);
   vec2 uv = .5 + d * (1. + uK * r2);
-  float edge = max(abs(d.x), abs(d.y)) * 2.;
-  float e = smoothstep(.66, 1., edge); e *= e;
-  vec4 acc = vec4(0.); float wsum = 0.;
-  // the smear and colour fringe only exist near the edges; everywhere else one read is enough
-  if (e < .0005) { acc = texture2D(tDiffuse, uv); wsum = 1.; }
-  else for (int i = 0; i < 7; i++) {
-    if (i >= uTaps) break;
-    float t = float(i) / 6.; vec2 o = d * uSmear * e * t; float w = 1. - t * .6;
-    vec2 s = uv - o;
-    acc.r += texture2D(tDiffuse, .5 + (s - .5) * (1. + uCA * e)).r * w;
-    vec4 gA = texture2D(tDiffuse, s);
-    acc.g += gA.g * w; acc.a += gA.a * w;
-    acc.b += texture2D(tDiffuse, .5 + (s - .5) * (1. - uCA * e)).b * w;
-    wsum += w;
+  float py = uv.y * uRes.y; bool top = py > uRes.y * .5; float de = top ? uRes.y - py : py;
+  vec4 acc;
+  if (de >= uBand) acc = texture2D(tDiffuse, uv);
+  else {
+    vec4 g = texture2D(tDiffuse, bandUv(uv, de, top, 1.));
+    acc = vec4(texture2D(tDiffuse, bandUv(uv, de, top, 1.1)).r, g.g, texture2D(tDiffuse, bandUv(uv, de, top, .9)).b, g.a);
   }
-  acc /= wsum;
   acc.rgb += uFlash; acc.a = max(acc.a, uFlash);
   gl_FragColor = acc;
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 
-/* ---------- dither break-up: ordered-dither discard around the cursor, patched into any material ---------- */
-const DITHER_DECL = /* glsl */`
-uniform float uDis; uniform vec2 uDMouse; uniform float uDPx; uniform float uDT; uniform float uDRad; uniform vec3 uDTint;
-float dHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float Bayer2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
-#define Bayer4(a) (Bayer2(.5 * (a)) * .25 + Bayer2(a))
-#define Bayer8(a) (Bayer4(.5 * (a)) * .25 + Bayer2(a))
-`;
-const DITHER_MAIN = /* glsl */`
-  float dAmt = 0.; float dTh = 1.;
-  if (uDis > .001) {
-    float tt = floor(uDT * 20.);
-    float row = floor(gl_FragCoord.y / (uDPx * 3.));
-    float shift = (dHash(vec2(row, tt)) - .5) * 18. * uDis * uDis * smoothstep(1.6, .2, distance(gl_FragCoord.xy, uDMouse) / uDRad);
-    vec2 cell = floor((gl_FragCoord.xy + vec2(shift * uDPx, 0.)) / uDPx);
-    float fall = smoothstep(1., 0., distance(gl_FragCoord.xy, uDMouse) / uDRad);
-    dAmt = uDis * mix(.03, 1.25, fall * fall) + (dHash(vec2(row * 1.7, tt + 3.)) - .5) * .45 * uDis * (.15 + .85 * fall);
-    dTh = Bayer8(cell) * .82 + dHash(cell + tt) * .18;
-    if (dTh < dAmt) discard;
+/* ---------- light from the cards on the camera (after 6G) ----------
+   A cube camera at the camera's centre sees only the cards. Its picture is laid over the camera's own lighting:
+   a faint 4% wash on matte parts that grows toward the outline, a clearer reflection on smooth metal, and the passing photos in the lens glass. */
+const CARD_LIGHT = /* glsl */`
+{
+  vec3 vdir = normalize(vViewPosition); float facing = clamp(dot(normal, vdir), 0., 1.);
+  vec3 toViewer = normalize(cameraPosition - uCubePos);
+  vec3 rM = inverseTransformDirection(reflect(-vdir, normalize(mix(vec3(0., 0., 1.), normal, .11))), viewMatrix);
+  vec3 rG = inverseTransformDirection(reflect(-vdir, normal), viewMatrix);
+  vec4 cM = textureLod(uCardCube, rM, 1.2) * smoothstep(.05, .35, dot(rM, toViewer));
+  float glossy = metalnessFactor * smoothstep(.62, .2, roughnessFactor);
+  float glass = (1. - metalnessFactor) * smoothstep(.3, .08, roughnessFactor);
+  float lift = 1. - facing;
+  outgoingLight += cM.rgb * .95 * cM.a * .04 * (1. + .35 * lift * lift) * (1. - max(glossy, glass));
+  if (glossy + glass > .01) {
+    vec4 cG = textureLod(uCardCube, rG, glass > glossy ? 2. : 1.);
+    float fres = lift * lift * lift * lift;
+    outgoingLight += cG.rgb * cG.a * (glossy * mix(.18, .8, fres) + glass * (mix(.15, .3, lift * lift * lift) + .008) * 2.2) * uCardLight;
   }
+}
 `;
-const DITHER_TINT = /* glsl */`
-  if (uDis > .001 && dTh < dAmt + .1) gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uDTint, vec3(1.), step(.5, dHash(gl_FragCoord.xy + uDT))), .9);
-`;
-function ditherize(root: THREE.Object3D, U: Record<string, { value: any }>) {
+function cardLight(root: THREE.Object3D, U: Record<string, { value: any }>) {
   root.traverse((o: any) => {
     if (!o.isMesh) return;
-    (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: THREE.Material) => {
-      m.onBeforeCompile = (sh) => {
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: any) => {
+      if (!m.isMeshStandardMaterial) return;
+      m.onBeforeCompile = (sh: any) => {
         Object.assign(sh.uniforms, U);
-        sh.fragmentShader = sh.fragmentShader.replace('void main() {', DITHER_DECL + 'void main() {' + DITHER_MAIN).replace('#include <dithering_fragment>', '#include <dithering_fragment>' + DITHER_TINT);
+        sh.fragmentShader = 'uniform samplerCube uCardCube; uniform vec3 uCubePos; uniform float uCardLight;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', CARD_LIGHT + '#include <opaque_fragment>');
       };
+      m.customProgramCacheKey = () => 'cardlight';
       m.needsUpdate = true;
     });
   });
 }
 
+/* ---------- the cursor cut (after 6G) ----------
+   While the cursor moves over the camera it writes into a coarse field of 240 x 240 cells over the screen: which way it moved, and how fast.
+   The camera is then drawn on its own and shown through that field: each cell shifts its pixels the way the cursor went and glows red with
+   its speed. The brush leaves a plus-shaped gap through its middle, so a stroke reads as the camera cut into strips rather than smudged.
+   Each cell fades by 0.83 a frame (about half a second to nothing). With no cut showing, the camera is drawn normally. */
+const cutVert = /* glsl */`
+uniform vec4 uBox; uniform float uZ;
+void main(){ gl_Position = vec4(mix(uBox.xy, uBox.zw, uv), uZ, 1.); }`;
+const cutFrag = /* glsl */`
+uniform sampler2D tModel; uniform sampler2D tField; uniform vec2 uRes; uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2; uniform float uWarp;
+void main(){
+  vec2 suv = gl_FragCoord.xy / uRes;
+  vec2 o = vec2(.012);
+  vec4 f = (texture2D(tField, suv) * 4.
+    + (texture2D(tField, suv + vec2(o.x, 0.)) + texture2D(tField, suv - vec2(o.x, 0.)) + texture2D(tField, suv + vec2(0., o.y)) + texture2D(tField, suv - vec2(0., o.y))) * 2.
+    + texture2D(tField, suv + o) + texture2D(tField, suv - o) + texture2D(tField, suv + vec2(o.x, -o.y)) + texture2D(tField, suv + vec2(-o.x, o.y))) / 16.;
+  vec4 c = texture2D(tModel, suv + f.rg * uWarp);
+  if (c.a < .002) discard;
+  float sp = clamp(f.b, 0., .999);
+  vec3 ramp = sp < .5 ? mix(uC0, uC1, sp * 2.) : mix(uC1, uC2, sp * 2. - 1.);
+  float glow = clamp(pow(.05 / (1. - sp), 1.4), 0., 4.);
+  c.rgb = min(c.rgb + ramp * sp * (1. + glow) * 5.5 * c.a, vec3(c.a));   // added and clamped, so fast strokes burn to solid red
+  gl_FragColor = c;
+}`;
+
 /* ---------- how a supplied .glb sits in the scene: its longest side in scene units, an extra turn (x, y, z in radians) so its lens faces the visitor, and how strongly it reflects the room ---------- */
-// Dither break-up on the camera when the cursor is over it. Switched off at Đạt's request (2026-12-11); set to true to bring it back.
-const HOVER_BREAKUP = false;
+// The cursor cut on the camera (Đạt, 2026-12-11, after 6G). Set to false to switch it off; the camera still turns with the cursor.
+const CURSOR_CUT = true;
 
 const MODEL = { size: 4.375, turn: [0, 0, 0] as [number, number, number], shine: 1.15 };
 
@@ -208,9 +233,9 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   let renderer: THREE.WebGLRenderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); }
   catch { document.documentElement.classList.add('no-webgl'); return { ok: false, ready: Promise.resolve(), intro() {}, setProgress() {}, setFilter() {}, setZeroG() {}, shutter() {}, destroy() {} }; }
-  // Quality follows the site's frame monitor (perf.ts). Each step renders fewer pixels, with lighter edge smoothing (MSAA) and fewer reads in the lens pass.
+  // Quality follows the site's frame monitor (perf.ts). Each step renders fewer pixels, with lighter edge smoothing (MSAA).
   // Pixels are set by a budget rather than a fixed ratio, so a big 4K or 5K screen does not render four times the work of a laptop.
-  const TIERS = [{ cap: 1.5, budget: 4.6e6, msaa: 4, taps: 7 }, { cap: 1.5, budget: 2.8e6, msaa: 2, taps: 5 }, { cap: 1.25, budget: 1.6e6, msaa: 0, taps: 3 }];
+  const TIERS = [{ cap: 1.5, budget: 4.6e6, msaa: 4 }, { cap: 1.5, budget: 2.8e6, msaa: 2 }, { cap: 1.25, budget: 1.6e6, msaa: 0 }];
   let Q = TIERS[Math.min(2, perf.tier)];
   renderer.setClearColor(0x000000, 0); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -220,13 +245,18 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const pmrem = new THREE.PMREMGenerator(renderer); const envTex = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environment = envTex;
   const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4, 6, 8); scene.add(key);
   const rim = new THREE.DirectionalLight(new THREE.Color(opts.accent), 3); rim.position.set(-6, -2, -4); scene.add(rim);
+  // light from the cards: the two cards nearest the camera cast their own colour onto it as they pass (6G's cards tint the figure the same way)
+  const spill = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 0, 2); scene.add(l); return { l, w: 0 }; });
+  // ...and the cards seen from the camera's centre, for the reflections in its glass and chrome (6G: 128 px cube, one face a frame plus the one facing the viewer)
+  const cubeRT = new THREE.WebGLCubeRenderTarget(perf.tier >= 2 ? 64 : 128, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  const cubeCam = new THREE.CubeCamera(.1, 60, cubeRT); const faceCams = cubeCam.children as THREE.PerspectiveCamera[]; let cubeReady = false, face = 0;
+  const CU = { uCardCube: { value: cubeRT.texture }, uCubePos: { value: new THREE.Vector3() }, uCardLight: { value: 2 } };
 
   // centrepiece
   const rig = new THREE.Group(); scene.add(rig);
-  const DU = { uDis: { value: 0 }, uDMouse: { value: new THREE.Vector2(-9999, -9999) }, uDPx: { value: 5 }, uDT: { value: 0 }, uDRad: { value: 300 }, uDTint: { value: new THREE.Color(opts.accent) } };
   // The camera. With a .glb set, the scene waits for it (fading it in when it arrives) and only falls back to the built-in stand-in if the file fails to load.
   let model: THREE.Object3D = new THREE.Group(); rig.add(model); let dead = false;
-  const useStandIn = () => { rig.remove(model); model = buildCamera(new THREE.Color(opts.accent)); ditherize(model, DU); rig.add(model); };
+  const useStandIn = () => { rig.remove(model); model = buildCamera(new THREE.Color(opts.accent)); cardLight(model, CU); rig.add(model); };
   if (!opts.model) useStandIn();
   else import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
     new GLTFLoader().load(opts.model!, (gltf) => {
@@ -237,13 +267,13 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
       m.traverse((o: any) => {
         if (!o.isMesh) return;
         (Array.isArray(o.material) ? o.material : [o.material]).forEach((mat: any) => {
-          // solid surfaces: no blending (it breaks depth sorting and the dither break-up), crisp textures at glancing angles
+          // solid surfaces: no blending (it breaks depth sorting and the cursor cut), crisp textures at glancing angles
           if (!mat.alphaTest && mat.opacity === 1) { mat.transparent = false; mat.depthWrite = true; }
           mat.envMapIntensity = MODEL.shine;
           ['map', 'normalMap', 'roughnessMap', 'metalnessMap'].forEach((k) => { if (mat[k]) mat[k].anisotropy = aniso; });
         });
       });
-      ditherize(wrapG, DU);
+      cardLight(wrapG, CU);
       // its shaders are compiled first (in the background where the browser allows), so the frame it appears on does not stall
       const show = () => { if (dead) return; rig.remove(model); model = wrapG; rig.add(wrapG); if (!env.reduced) gsap.from(wrapG.scale, { x: s * .82, y: s * .82, z: s * .82, duration: 1.1, ease: 'expo.out' }); };
       (renderer as any).compileAsync ? renderer.compileAsync(wrapG, cam, scene).then(show, show) : show();
@@ -251,26 +281,80 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   }).catch(useStandIn);
 
   // cards
-  type C = { d: HeroCard; mesh: THREE.Mesh; u: any; a: number; h: number; y: number; r: number; s: number; tilt: number; pos: THREE.Vector3; vel: THREE.Vector3; spin: THREE.Vector3; focus: number; match: number; hover: number; born: number; rad: number; fade: number };
+  type C = { d: HeroCard; mesh: THREE.Mesh; u: any; col: THREE.Color; a: number; h: number; y: number; r: number; s: number; tilt: number; pos: THREE.Vector3; vel: THREE.Vector3; spin: THREE.Vector3; focus: number; match: number; hover: number; born: number; rad: number; fade: number };
   const list: C[] = [];
   const n = cards.length;
+  // shared by every card: the page colour far cards fade toward, and the two bend amounts (across and along the card)
+  const SU = { uBg: { value: new THREE.Color() }, uAcross: { value: 0 }, uAlong: { value: 0 } };
+  const readBg = () => { SU.uBg.value.setStyle(getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#ECEDEA'); };
+  readBg(); const themeMo = new MutationObserver(() => [0, 400, 900].forEach((ms) => setTimeout(readBg, ms))); themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  // each card's average colour, used to tint the camera when the card passes close to it
+  const avgOf = (cv: HTMLCanvasElement, out: THREE.Color) => { const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!; g.canvas.width = g.canvas.height = 1; g.drawImage(cv, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; out.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); };
   cards.forEach((d, i) => {
     const land = i % 4 !== 2;
     const w = land ? 1.75 : 1.3, h = land ? 1.3 : 1.62;
     const tex = cardTexture(d, land ? 640 : 512, land ? 476 : 640);
-    const photo = photoOf(d.img); if (photo) { const im = new Image(); im.decoding = 'async'; im.onload = () => { paintPhoto(tex, im, d); }; im.src = photo.url(800); }
-    const u = { map: { value: tex }, uBlur: { value: 0 }, uAlpha: { value: 1 }, uGlitch: { value: 0 }, uTime: { value: 0 }, uHover: { value: 0 }, uBend: { value: .05 }, uFlutter: { value: 0 }, uAspect: { value: new THREE.Vector2(w / h, 1) } };
+    const col = new THREE.Color(); avgOf(tex.image as HTMLCanvasElement, col);
+    const photo = photoOf(d.img); if (photo) { const im = new Image(); im.decoding = 'async'; im.onload = () => { paintPhoto(tex, im, d); avgOf(tex.image as HTMLCanvasElement, col); }; im.src = photo.url(800); }
+    const u = { map: { value: tex }, uDepth: { value: 0 }, uAlpha: { value: 1 }, uGlitch: { value: 0 }, uTime: { value: 0 }, uHover: { value: 0 }, uH: { value: h }, uFlutter: { value: 0 }, uAspect: { value: new THREE.Vector2(w / h, 1) }, ...SU };
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: cardVert, fragmentShader: cardFrag, transparent: true, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 20, 20), mat); mesh.userData.i = i;
     const golden = i * 2.39996;
-    const c: C = { d, mesh, u, a: golden, h: (i + .5) / n, y: ((i + .5) / n) * 2 - 1, r: 1, s: .82 + ((i * 7) % 5) * .09, tilt: ((i * 13) % 7 - 3) * .06, pos: new THREE.Vector3(), vel: new THREE.Vector3(), spin: new THREE.Vector3(), focus: 0, match: 1, hover: 0, born: env.reduced ? 1 : 0, rad: .92 + .08 * ((i * .618034) % 1), fade: 1 };
+    const c: C = { d, mesh, u, col, a: golden, h: (i + .5) / n, y: ((i + .5) / n) * 2 - 1, r: 1, s: .82 + ((i * 7) % 5) * .09, tilt: ((i * 13) % 7 - 3) * .06, pos: new THREE.Vector3(), vel: new THREE.Vector3(), spin: new THREE.Vector3(), focus: 0, match: 1, hover: 0, born: env.reduced ? 1 : 0, rad: .92 + .08 * ((i * .618034) % 1), fade: 1 };
     mesh.scale.setScalar(.001);
     scene.add(mesh); list.push(c);
   });
 
-  // post pass (wide-lens distortion, edge smear, fringe)
+  // post pass (wide-lens bulge, light bands at the top and bottom edges)
   const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: Q.msaa });
-  const post = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: rt.texture }, uRes: { value: new THREE.Vector2(1, 1) }, uK: { value: -.05 }, uCA: { value: .006 }, uSmear: { value: .05 }, uFlash: { value: 0 }, uTaps: { value: Q.taps } }, vertexShader: postVert, fragmentShader: postFrag, depthTest: false, depthWrite: false });
+  const post = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: rt.texture }, uRes: { value: new THREE.Vector2(1, 1) }, uK: { value: -.05 }, uFlash: { value: 0 }, uBand: { value: 60 } }, vertexShader: postVert, fragmentShader: postFrag, depthTest: false, depthWrite: false });
+
+  // the cursor cut: the camera drawn alone, a field the cursor writes into, and a flat card at the camera's depth that shows one through the other
+  const CUT_ON = CURSOR_CUT && !env.reduced && env.finePointer;
+  const modelRT = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: Q.msaa });
+  const G = 240; const field = new Float32Array(G * G * 4);
+  const fieldTex = new THREE.DataTexture(field, G, G, THREE.RGBAFormat, THREE.FloatType); fieldTex.magFilter = fieldTex.minFilter = THREE.NearestFilter; fieldTex.needsUpdate = true;
+  const red = new THREE.Color(opts.accent);
+  const cutMat = new THREE.ShaderMaterial({
+    uniforms: { tModel: { value: modelRT.texture }, tField: { value: fieldTex }, uRes: { value: new THREE.Vector2(1, 1) }, uBox: { value: new THREE.Vector4(-1, -1, 1, 1) }, uZ: { value: 0 }, uWarp: { value: .3 },
+      uC0: { value: red.clone().offsetHSL(.012, 0, .1) }, uC1: { value: red.clone() }, uC2: { value: red.clone().offsetHSL(-.01, .05, -.08) } },
+    vertexShader: cutVert, fragmentShader: cutFrag, depthTest: true, depthWrite: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  });
+  const cutQuad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), cutMat); cutQuad.frustumCulled = false; cutQuad.renderOrder = -1000; cutQuad.visible = false; scene.add(cutQuad);
+  // the field's live area (a box of cells), its strongest value, and whether the cut is showing
+  let fx0 = G, fx1 = -1, fy0 = G, fy1 = -1, cutOn = false;
+  const stamp = (cx: number, cy: number, vx: number, vy: number, t: number) => {
+    const R = G * .03; const sp = Math.hypot(vx, vy); if (sp < 1e-5) return;
+    const force = Math.pow(sp * 101, .9); const nx = vx / sp, ny = vy / sp;
+    const dx = Math.sign(nx) * Math.pow(Math.abs(nx), .9), dy = Math.sign(ny) * Math.pow(Math.abs(ny), .9);
+    const p0 = .21 * force * t * .83;
+    const i0 = Math.max(0, Math.floor(cx - R)), i1 = Math.min(G - 1, Math.ceil(cx + R)), j0 = Math.max(0, Math.floor(cy - R)), j1 = Math.min(G - 1, Math.ceil(cy + R));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const ox = (i + .5 - cx) / R, oy = (j + .5 - cy) / R; const r = Math.hypot(ox, oy); if (r >= 1) continue;
+      // a plus-shaped gap through the middle of the brush, filled back only along the diagonals: the stroke comes out in strips
+      const gap = Math.abs(ox) <= .1 || Math.abs(oy) <= .1; const diag = Math.max(1 - Math.abs(ox + oy) / Math.SQRT2, 1 - Math.abs(ox - oy) / Math.SQRT2) >= .92;
+      if (gap && !diag) continue;
+      const p = p0 * Math.pow(1 - r, 2.6) * 2; const o = (j * G + i) * 4;
+      field[o] += -dx * p; field[o + 1] += dy * p; field[o + 2] = Math.min(1, field[o + 2] + p);
+    }
+    fx0 = Math.min(fx0, i0); fx1 = Math.max(fx1, i1); fy0 = Math.min(fy0, j0); fy1 = Math.max(fy1, j1); cutOn = true;
+  };
+  const decayField = (t: number) => {
+    const f = Math.pow(.83, t); let mx = 0;
+    for (let j = fy0; j <= fy1; j++) for (let i = fx0; i <= fx1; i++) { const o = (j * G + i) * 4; field[o] *= f; field[o + 1] *= f; const b = (field[o + 2] *= f); if (b > mx) mx = b; }
+    // three uploads each range as one row, so the live box goes up row by row
+    for (let j = fy0; j <= fy1; j++) { if (mx < .001) field.fill(0, (j * G + fx0) * 4, (j * G + fx1 + 1) * 4); fieldTex.addUpdateRange((j * G + fx0) * 4, (fx1 - fx0 + 1) * 4); }
+    fieldTex.needsUpdate = true;
+    if (mx < .001) { cutOn = false; fx0 = fy0 = G; fx1 = fy1 = -1; }
+  };
+  // the camera's box on screen (-1..1), from its bounding box
+  const mBox = new THREE.Box3(); const corner = new THREE.Vector3(); const sbox = { x0: 0, y0: 0, x1: 0, y1: 0 };
+  const screenBox = () => {
+    mBox.setFromObject(model); if (mBox.isEmpty()) return false;
+    sbox.x0 = sbox.y0 = 1e9; sbox.x1 = sbox.y1 = -1e9;
+    for (let q = 0; q < 8; q++) { corner.set(q & 1 ? mBox.max.x : mBox.min.x, q & 2 ? mBox.max.y : mBox.min.y, q & 4 ? mBox.max.z : mBox.min.z).project(cam); sbox.x0 = Math.min(sbox.x0, corner.x); sbox.x1 = Math.max(sbox.x1, corner.x); sbox.y0 = Math.min(sbox.y0, corner.y); sbox.y1 = Math.max(sbox.y1, corner.y); }
+    return true;
+  };
   const postScene = new THREE.Scene(); const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
 
@@ -281,6 +365,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   // The whole lattice turns and climbs as one piece, so the gap between neighbours stays the same; a card that leaves the top comes back in at the bottom.
   const BASE = env.reduced ? 0 : .154;   // turn speed, radians a second
   const RISE = env.reduced ? 0 : .34;    // climb speed, world units a second
+  const SLOT = (Math.PI * 2) / Math.max(1, n);   // one card step along the spiral, in radians of turn
   const ARC_N = 256; const arcT = new Float32Array(ARC_N + 1); let arcQ = -1, arcLen = 6.283;
   const buildArc = (q: number) => {
     arcQ = q; let s = 0, px = 1, pz = 0; arcT[0] = 0;
@@ -310,25 +395,25 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   };
   let spinV = BASE, slow = 1, drag = false, dragAng = 0, dragDelta = 0, hovered: C | null = null;
   const rot = { x: 0, y: -.45, vx: 0, vy: 0 }; const camP = { x: 0, y: 0 };
-  const dis = { burst: 0, move: 0 }; let overModel = false; const lastNdc = new THREE.Vector2(); const sp = { x: 0, y: 0 };
+  let overModel = false; const lastNdc = new THREE.Vector2(-9, -9); const sp = { x: 0, y: 0 };
   const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(-9, -9); let pointerIn = false;
 
   const resize = () => {
     const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
     const dpr = Math.max(.6, Math.min(devicePixelRatio || 1, Q.cap, Math.sqrt(Q.budget / (W * H)))); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     // on sharp screens the pixels are already small, so two samples smooth edges as well as four did; that halves the memory the scene is drawn into
-    const msaa = Q.msaa === 4 && dpr >= 1.4 ? 2 : Q.msaa; if (rt.samples !== msaa) { rt.samples = msaa; rt.dispose(); }
-    rt.setSize(Math.floor(W * dpr), Math.floor(H * dpr)); post.uniforms.uRes.value.set(W, H);
+    const msaa = Q.msaa === 4 && dpr >= 1.4 ? 2 : Q.msaa; if (rt.samples !== msaa) { rt.samples = msaa; rt.dispose(); modelRT.samples = msaa; modelRT.dispose(); }
+    rt.setSize(Math.floor(W * dpr), Math.floor(H * dpr)); modelRT.setSize(Math.floor(W * dpr), Math.floor(H * dpr)); post.uniforms.uRes.value.set(W, H);
+    cutMat.uniforms.uRes.value.set(Math.floor(W * dpr), Math.floor(H * dpr)); post.uniforms.uBand.value = clamp(.065 * H, 44, 76) * 1.2;
     cam.aspect = W / H; cam.updateProjectionMatrix();
     visH = 2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.z; visW = visH * cam.aspect;
     const sc = clamp(W / 1400, .62, 1.1); rig.scale.setScalar(sc * (W < 768 ? 1.05 : 1));
-    DU.uDPx.value = Math.max(3, Math.round(4.5 * dpr)); DU.uDRad.value = 3.3 * rig.scale.x * (H / visH) * dpr * .36;
   };
   const ro = new ResizeObserver(resize); ro.observe(canvas); resize(); layout();
   const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting)); io.observe(canvas);
   const offTier = onTier((t) => {
     const nq = TIERS[Math.min(2, t)]; if (nq === Q) return; Q = nq;
-    post.uniforms.uTaps.value = Q.taps; resize();
+    resize();
   });
   const onVis = () => (running = !document.hidden); document.addEventListener('visibilitychange', onVis);
 
@@ -354,6 +439,16 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   };
   canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('pointerdown', onDown); addEventListener('pointerup', onUp);
+  // The mouse wheel drives the spiral as on 6G (speeds in card steps a second): a capped push that dies away, a direct carry of the distance
+  // the page would have scrolled, idle motion switched off for 0.4 s after the last notch, and the bend the cards pick up from it.
+  let boost = 0, carry = 0, wheelAt = -9, bendLeft = 0, bendSpin = 0;
+  const onWheel = (e: WheelEvent) => {
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+    boost = clamp(boost + clamp(dy, -120, 120) * .012 * .45, -6.3, 6.3);
+    carry += dy * .00105 * visH; wheelAt = performance.now();
+    bendLeft -= dy * .005; bendSpin = clamp(bendSpin + dy * .004, -2, 2);
+  };
+  canvas.addEventListener('wheel', onWheel, { passive: true });
 
   const glitch = (c: C, amt = .7) => { gsap.fromTo(c.u.uGlitch, { value: amt }, { value: 0, duration: .6, ease: 'power3.out' }); };
   const screenRect = (c: C) => {
@@ -377,11 +472,23 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     time += dt; frame++;
     const k = (x: number) => 1 - Math.exp(-dt * x);
 
+    const t60 = dt * 60;
     slow += ((hovered && !drag ? .12 : 1) - slow) * k(2.6);
+    const wheeling = now - wheelAt < 400;
     if (drag) spinV += (clamp(dragDelta / Math.max(dt, .004), -9, 9) - spinV) * k(9);
-    else spinV += (BASE - spinV) * k(.6);
+    else spinV += ((wheeling ? 0 : BASE) - spinV) * k(wheeling ? 6 : .6);
+    // a drag bends the cards like the wheel does
+    if (drag && dragDelta) { const slots = dragDelta / SLOT; bendLeft -= slots * .55; bendSpin = clamp(bendSpin + slots * .44, -2, 2); }
     dragDelta = 0;
-    const step = spinV * slow * dt;
+    boost *= Math.exp(-dt * 1.4);
+    const carried = carry * k(6.32); carry -= carried;
+    // motion this frame, in card steps: spin (idle, drag) plus the wheel's push and carry
+    const steps = ((spinV / SLOT) * slow + boost) * dt + carried;
+    const step = steps * SLOT; const speed = steps / Math.max(dt, .004) * SLOT;
+    // the bend: the carry of each notch flexes the cards along their length, the spin cups them across, both relax on their own
+    const bStep = bendLeft * (1 - Math.pow(.9, t60)); bendLeft -= bStep; bendSpin *= Math.pow(.92, t60);
+    SU.uAcross.value += (clamp(bendSpin * .1, -.25, .25) - SU.uAcross.value) * (1 - Math.pow(.92, t60));
+    SU.uAlong.value += (clamp(bStep / Math.max(t60, .01) * 8, -.15, .15) - SU.uAlong.value) * (1 - Math.pow(.88, t60));
 
     // pointer in world on z=0 plane
     ray.setFromCamera(ndc, cam); const hasP = pointerIn && ray.ray.intersectPlane(zPlane, pw);
@@ -392,7 +499,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     if (nh !== hovered) { if (nh) glitch(nh, .45); hovered = nh; opts.onHover(nh ? nh.d : null); canvas.classList.toggle('is-hover', !!nh); }
 
     const { small, Rx, Rz, k: orbK } = orbit(); if (Math.abs(Rz / Rx - arcQ) > 1e-4) buildArc(Rz / Rx);
-    const Hr = loopH(); const rise = (RISE * slow * dt) / Hr;
+    const Hr = loopH(); const rise = (steps * (.34 / .154) * SLOT) / Hr;   // the spiral climbs as it turns, like a screw
     const spread = 1 + progress * 1.6;
     list.forEach((c, i) => {
       const match = filter === 'All' || c.d.kind === filter ? 1 : 0; c.match += (match - c.match) * k(4);
@@ -421,17 +528,12 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
         c.mesh.rotation.z += (c.tilt + Math.cos(a) * .3 * Math.sign(spinV || 1) - c.mesh.rotation.z) * k(4);
       }
       c.mesh.position.copy(c.pos);
-      // focus follows the pointer (rack focus), depth blurs far cards
       c.hover += ((hovered === c ? 1 : 0) - c.hover) * k(10);
       tmp.copy(c.pos).project(cam);
-      const pd = pointerIn ? Math.hypot((tmp.x - ndc.x) * cam.aspect, tmp.y - ndc.y) : 1.2;
-      const depth = clamp((-c.pos.z - .5) / 5, 0, 1);
-      const blur = perf.tier >= 2 ? 0 : clamp((pd - .35) * .55, 0, .7) + depth * .8 - c.hover;
-      c.u.uBlur.value += (clamp(blur, 0, 1.2) * (1 - progress) - c.u.uBlur.value) * k(6);
       const back = zeroG ? 0 : clamp(-c.pos.z / (Rz * .9), 0, 1);   // cards on the far side sink into the haze, so the near ring reads cleanly
       c.u.uAlpha.value = clamp(clamp((Math.min(c.h, 1 - c.h) * Hr) / .4, 0, 1) * (1 - back * back * .6) * c.born * (.2 + c.match * .8) * (1 - progress * .9), 0, 1);
       c.u.uHover.value = c.hover; c.u.uFlutter.value = c.hover; c.u.uTime.value = time;
-      c.u.uBend.value = .05 + Math.abs(tmp.x) * .1;
+      c.u.uDepth.value = back * (1 - c.hover);
       const sc = c.s * c.born * (.5 + .5 * c.fade) * (.55 + .45 * R) * (1 + c.hover * .14) * (small ? .62 : 1);
       c.mesh.scale.setScalar(Math.max(.001, sc));
       c.mesh.renderOrder = Math.round(c.pos.z * 10);
@@ -442,16 +544,10 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     sp.x += ((pointerIn ? ndc.x : 0) - sp.x) * k(4); sp.y += ((pointerIn ? ndc.y : 0) - sp.y) * k(4);
     const tx = -.38 + Math.sin(time * .32) * .22 + sp.x * .75 + progress * 1.4;
     const ty = Math.sin(time * .5) * .06 - sp.y * .38 + progress * .4;
-    // dither break-up: a burst as the cursor enters the camera, then a trail that follows fast movement and heals
     if (frame % 2 === 0) overNow = pointerIn && ray.intersectObject(proxy, false).length > 0;
     const over = !env.reduced && pointerIn && !nh && !drag && overNow;
-    const pv = Math.hypot((ndc.x - lastNdc.x) * cam.aspect, ndc.y - lastNdc.y) / Math.max(dt, .004); lastNdc.copy(ndc);
-    if (over && !overModel && HOVER_BREAKUP) { gsap.killTweensOf(dis); gsap.timeline().to(dis, { burst: 1, duration: .09, ease: 'power2.out' }).to(dis, { burst: 0, duration: .7, ease: 'power2.inOut' }); }
     if (over && !overModel) opts.onModel?.();
     overModel = over;
-    dis.move += ((over && HOVER_BREAKUP ? clamp(pv * .22, 0, .5) : 0) - dis.move) * k(over ? 9 : 5);
-    DU.uDis.value = Math.max(dis.burst, dis.move); DU.uDT.value = time;
-    const dprNow = renderer.getPixelRatio(); DU.uDMouse.value.set((ndc.x * .5 + .5) * W * dprNow, (ndc.y * .5 + .5) * H * dprNow);
     rot.vy += (tx - rot.y) * 26 * dt - rot.vy * 6.5 * dt; rot.vx += (ty - rot.x) * 26 * dt - rot.vx * 6.5 * dt;
     rot.y += rot.vy * dt; rot.x += rot.vx * dt;
     rig.rotation.set(rot.x, rot.y, Math.sin(time * .4) * .03);
@@ -459,9 +555,55 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     rig.position.z = progress * 3;
     camP.x += ((pointerIn ? ndc.x * .9 : 0) - camP.x) * k(2); camP.y += ((pointerIn ? ndc.y * .5 : 0) - camP.y) * k(2);
     cam.position.x = camP.x; cam.position.y = camP.y; cam.lookAt(0, 0, 0);
-    post.uniforms.uSmear.value = .05 + Math.min(.06, Math.abs(spinV * slow) * .05) + progress * .12;
+    cam.updateMatrixWorld(); void speed;
+    // card light on the camera: rank cards by how close and how visible they are, the two best lend their colour
+    let b0: C | null = null, b1: C | null = null, w0 = 0, w1 = 0;
+    for (const c of list) {
+      const dz = c.pos.z - rig.position.z; const d = Math.hypot(c.pos.x, c.pos.y - rig.position.y, dz);
+      const w = c.u.uAlpha.value * clamp(1 - d / 5.2, 0, 1) * (dz > -1.2 ? 1 : .3);
+      if (w > w0) { b1 = b0; w1 = w0; b0 = c; w0 = w; } else if (w > w1) { b1 = c; w1 = w; }
+    }
+    [[b0, w0], [b1, w1]].forEach(([c, w], j) => {
+      const s = spill[j]; s.w += ((w as number) - s.w) * k(5);
+      if (c) { s.l.position.lerp((c as C).pos, k(8)); s.l.color.lerp((c as C).col, k(5)); }
+      s.l.intensity = s.w * s.w * 14;
+    });
 
+    // the cursor cut: while the pointer moves over the camera's box (grown a little), two stamps a frame along its path
+    const hasBox = CUT_ON && (pointerIn || cutOn) && screenBox();
+    if (hasBox) {
+      const px = ndc.x + 1, py = ndc.y + 1; const lx = lastNdc.x + 1, ly = lastNdc.y + 1;
+      const inBox = px > sbox.x0 + 1 - .2 && px < sbox.x1 + 1 + .2 && py > sbox.y0 + 1 - .2 && py < sbox.y1 + 1 + .2;
+      if (pointerIn && lastNdc.x > -8 && inBox && !drag && (px !== lx || py !== ly)) {
+        const vx = (px - lx) / t60, vy = (py - ly) / t60;
+        stamp(((lx + px) / 2) / 2 * G, ((ly + py) / 2) / 2 * G, vx, vy, t60 / 2); stamp(px / 2 * G, py / 2 * G, vx, vy, t60 / 2);
+      }
+    }
+    lastNdc.copy(pointerIn ? ndc : lastNdc.set(-9, -9));
+    if (cutOn) decayField(t60);
+
+    // the cards as the camera sees them, for its reflections: the face toward the viewer every frame, one other face in turn
+    rig.updateMatrixWorld(); cubeCam.position.setFromMatrixPosition(rig.matrixWorld); CU.uCubePos.value.copy(cubeCam.position);
+    const modelWas = model.visible; model.visible = false; cutQuad.visible = false;
+    if (!cubeReady) { cubeCam.update(renderer, scene); cubeReady = true; }
+    else {
+      cubeCam.updateMatrixWorld(true); face = (face + 1) % 5; const other = face >= 4 ? 5 : face;
+      cubeRT.texture.mipmapsAutoUpdate = false; renderer.setRenderTarget(cubeRT, 4); renderer.render(scene, faceCams[4]);
+      cubeRT.texture.mipmapsAutoUpdate = true; renderer.setRenderTarget(cubeRT, other); renderer.render(scene, faceCams[other]);
+    }
+    model.visible = modelWas;
+
+    if (cutOn && hasBox) {
+      // the camera alone into its own picture, then the scene with that picture shown through the field at the camera's depth
+      list.forEach((c) => (c.mesh.visible = false)); renderer.setRenderTarget(modelRT); renderer.clear(); renderer.render(scene, cam);
+      list.forEach((c) => (c.mesh.visible = true)); model.visible = false;
+      const g = .2; cutMat.uniforms.uBox.value.set(sbox.x0 - g, sbox.y0 - g, sbox.x1 + g, sbox.y1 + g);
+      corner.setFromMatrixPosition(rig.matrixWorld).project(cam); cutMat.uniforms.uZ.value = corner.z;
+      cutMat.uniforms.uWarp.value = .3 * Math.max(sbox.x1 - sbox.x0, sbox.y1 - sbox.y0) * .5;
+      cutQuad.visible = true;
+    }
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam);
+    model.visible = true; cutQuad.visible = false;
     renderer.setRenderTarget(null); renderer.clear(); renderer.render(postScene, postCam);
   };
   let raf = requestAnimationFrame(loop);
@@ -491,8 +633,8 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
       rot.vy += 6;
     },
     destroy() {
-      dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); offTier(); document.removeEventListener('visibilitychange', onVis);
-      removeEventListener('pointerup', onUp); removeEventListener('pointermove', onDragMove);
+      dead = true; cancelAnimationFrame(raf); cubeRT.dispose(); modelRT.dispose(); fieldTex.dispose(); ro.disconnect(); io.disconnect(); offTier(); document.removeEventListener('visibilitychange', onVis);
+      removeEventListener('pointerup', onUp); removeEventListener('pointermove', onDragMove); canvas.removeEventListener('wheel', onWheel); themeMo.disconnect();
       scene.traverse((o: any) => { o.geometry?.dispose?.(); if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: any) => { m.map?.dispose?.(); m.uniforms?.map?.value?.dispose?.(); m.dispose(); }); } });
       rt.dispose(); envTex.dispose(); pmrem.dispose(); renderer.dispose();
     },
