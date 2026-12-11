@@ -76,7 +76,7 @@ export function initHeader() {
     if (!document.body.classList.contains('menu-open') && !document.body.classList.contains('panel-open')) h.classList.toggle('is-hidden', y > last + 6 && y > 300);
     if (y < last - 4) h.classList.remove('is-hidden');
     last = y;
-    if (bar) bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    if (bar) bar.style.transform = `scaleX(${max > 4 ? y / max : 0})`;   // a page only a pixel or two taller than the screen shows no progress
   };
   addEventListener('scroll', upd, { passive: true }); upd();
 }
