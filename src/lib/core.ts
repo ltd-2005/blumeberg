@@ -1,0 +1,68 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import { Flip } from 'gsap/Flip';
+import { CustomEase } from 'gsap/CustomEase';
+import Lenis from 'lenis';
+import type { Img } from '../data';
+
+gsap.registerPlugin(ScrollTrigger, SplitText, Flip, CustomEase);
+CustomEase.create('architect', '.76,0,.24,1');
+CustomEase.create('settle', '.16,1,.3,1');
+CustomEase.create('quiet', '.45,0,.55,1');
+ScrollTrigger.config({ ignoreMobileResize: true });
+gsap.config({ force3D: true });
+
+export { gsap, ScrollTrigger, SplitText, Flip };
+
+const nav: any = navigator;
+export const env = {
+  reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  finePointer: matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)').matches,
+  touch: matchMedia('(hover: none)').matches,
+  lowPower: (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4 || !!nav.connection?.saveData,
+  mobile: matchMedia('(max-width: 767px)').matches,
+};
+if (env.reduced) document.documentElement.classList.add('reduced');
+
+export const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
+export const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll(s)) as T[];
+export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+// Pointer, shared by everything that reacts to the mouse
+export const pointer = { x: innerWidth / 2, y: innerHeight / 2, nx: 0, ny: 0, vx: 0, vy: 0, moved: false };
+addEventListener('pointermove', (e) => {
+  pointer.vx = e.clientX - pointer.x; pointer.vy = e.clientY - pointer.y;
+  pointer.x = e.clientX; pointer.y = e.clientY;
+  pointer.nx = (e.clientX / innerWidth) * 2 - 1; pointer.ny = (e.clientY / innerHeight) * 2 - 1;
+  pointer.moved = true;
+}, { passive: true });
+
+// Smooth scroll
+export let lenis: Lenis | null = null;
+export function initScroll() {
+  if (env.reduced) { addEventListener('scroll', () => ScrollTrigger.update(), { passive: true }); return; }
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis!.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+export const stopScroll = () => { lenis?.stop(); document.documentElement.style.overflow = 'hidden'; };
+export const startScroll = () => { lenis?.start(); document.documentElement.style.overflow = ''; };
+export const scrollTop = () => { lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0); };
+
+// Placeholder image block. Caption doubles as the image-prompt heading.
+export function ph(img: Img, opts: { ratio?: string; cls?: string; eager?: boolean; zoom?: boolean } = {}) {
+  const r = opts.ratio || img.ratio || '4/5';
+  const pic = img.src ? `<img src="${img.src}" alt="${img.label}" loading="${opts.eager ? 'eager' : 'lazy'}" decoding="async" onload="this.classList.add('is-in')">` : '';
+  return `<div class="ph ${opts.cls || ''}" ${opts.zoom ? 'data-hoverzoom' : ''} style="--r:${r};--a:${img.tint[0]};--b:${img.tint[1]}" role="img" aria-label="${img.src ? img.label : 'Photo to come: ' + img.label}"><div class="ph-in">${pic}</div><span class="ph-cap" aria-hidden="true">${img.label}</span></div>`;
+}
+
+export const arrow = `<svg class="arr" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M7.5 2.5 12 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+export const gbp = (n: number) => '£' + n.toLocaleString('en-GB');
+
+export function announce(msg: string) { const a = $('#announcer'); if (a) a.textContent = msg; }
+
+// Fonts ready, capped
+export const fontsReady = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);

@@ -1,0 +1,79 @@
+import { gsap, env, $, $$, ph, gbp, arrow, stopScroll, startScroll } from './core';
+import { products, Product } from '../data';
+import { shutter, magnets, cursorLabel } from './fx';
+
+let current: Product | null = null; let returnFocus: HTMLElement | null = null; let origin: DOMRect | null = null;
+
+const closeSvg = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1 1 13" stroke="currentColor" stroke-width="1.6"/></svg>`;
+
+function html(p: Product) {
+  const i = products.indexOf(p); const next = products[(i + 1) % products.length];
+  const imgs = [p.img, ...p.gallery, { label: `${p.name}, serial plate and condition close-up`, tint: [p.img.tint[1], p.img.tint[0]] as [string, string], ratio: '16/10' }];
+  return `<div class="panel__scrim" data-close></div>
+  <div class="panel__sheet" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+    <div class="panel__info">
+      <button class="panel__close" type="button" data-close aria-label="Close">${closeSvg}</button>
+      <h2 class="panel__title" id="panel-title">${p.name}</h2>
+      <div class="panel__price">${gbp(p.price)}</div>
+      <p class="muted">${p.note}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#/contact" data-close-nav>Reserve at the counter ${arrow}</a><a class="btn btn--ghost" href="#/repairs" data-close-nav>How we test</a></div>
+      <dl class="panel__specs"><dt>Made</dt><dd>${p.year}</dd><dt>Condition</dt><dd>${p.condition}</dd>${p.specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+    </div>
+    <div class="panel__media" data-lenis-prevent>
+      ${imgs.map((im, k) => `<div class="pix" data-drift>${ph(im, { ratio: im.ratio || (k === 0 ? '4/3' : '4/3') })}</div>`).join('')}
+    </div>
+    <button class="btn btn--sm panel__next" type="button" data-next="${next.id}">Next: ${next.name} ${arrow}</button>
+  </div>`;
+}
+
+export function openProduct(id: string, from?: DOMRect) {
+  const p = products.find((x) => x.id === id); if (!p) return;
+  const el = $('#panel'); const firstOpen = el.hidden;
+  if (firstOpen) returnFocus = document.activeElement as HTMLElement;
+  current = p; origin = from || origin;
+  el.innerHTML = html(p); el.hidden = false; document.body.classList.add('panel-open'); stopScroll(); shutter(); cursorLabel(null);
+  magnets(el);
+  const sheet = $('.panel__sheet', el); const scrim = $('.panel__scrim', el);
+  if (env.reduced) gsap.from(sheet, { opacity: 0, duration: .2 });
+  else if (firstOpen) {
+    const r = sheet.getBoundingClientRect(); const o = from || new DOMRect(innerWidth / 2 - 40, innerHeight / 2 - 50, 80, 100);
+    const ins = `inset(${o.top - r.top}px ${r.right - o.right}px ${r.bottom - o.bottom}px ${o.left - r.left}px round 6px)`;
+    gsap.fromTo(sheet, { clipPath: ins }, { clipPath: 'inset(0px 0px 0px 0px round 18px)', duration: 1, ease: 'architect', clearProps: 'clipPath' });
+    gsap.from(scrim, { opacity: 0, duration: .6, ease: 'quiet' });
+    gsap.from($$('.panel__info > *', el), { y: 30, opacity: 0, duration: 1, ease: 'settle', stagger: .06, delay: .45 });
+  } else {
+    gsap.from($$('.panel__info > *', el), { y: 24, opacity: 0, duration: .8, ease: 'settle', stagger: .05 });
+  }
+  // pixelated images settle into focus one after another
+  const pix = $$('.pix', el); pix.forEach((x, i) => setTimeout(() => x.classList.add('is-in'), (env.reduced ? 0 : 500) + i * 220));
+  $$('[data-close]', el).forEach((b) => b.addEventListener('click', close));
+  $$('[data-close-nav]', el).forEach((b) => b.addEventListener('click', () => close()));
+  $('[data-next]', el).addEventListener('click', () => {
+    const nid = ($('[data-next]', el) as HTMLElement).dataset.next!;
+    if (env.reduced) return openProduct(nid);
+    gsap.to(sheet, { xPercent: -6, opacity: 0, duration: .45, ease: 'architect', onComplete: () => { openProduct(nid); gsap.from($('.panel__sheet'), { xPercent: 6, opacity: 0, duration: .7, ease: 'settle' }); } });
+  });
+  ($('.panel__close', el) as HTMLElement).focus({ preventScroll: true });
+}
+
+export function close() {
+  const el = $('#panel'); if (el.hidden) return;
+  const sheet = $('.panel__sheet', el); const scrim = $('.panel__scrim', el);
+  const done = () => { el.hidden = true; el.innerHTML = ''; document.body.classList.remove('panel-open'); startScroll(); returnFocus?.focus?.({ preventScroll: true }); current = null; };
+  if (env.reduced) return done();
+  gsap.to(sheet, { scale: .94, opacity: 0, filter: 'blur(10px)', duration: .55, ease: 'architect' });
+  gsap.to(scrim, { opacity: 0, duration: .55, ease: 'quiet', onComplete: done });
+}
+
+export function initPanel() {
+  addEventListener('keydown', (e) => {
+    const el = $('#panel'); if (el.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') { // trap focus
+      const f = $$<HTMLElement>('button, a, [tabindex]:not([tabindex="-1"])', el); const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+}
+export const panelOpen = () => !!current;

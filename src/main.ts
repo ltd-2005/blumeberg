@@ -1,0 +1,92 @@
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/geist/index.css';
+import './styles.css';
+import { gsap, ScrollTrigger, env, $, $$, lenis, initScroll, stopScroll, startScroll, scrollTop, announce, fontsReady, arrow } from './lib/core';
+import { initSound, initTheme, initClock, initHeader, initMenu, initCursor, initGrain, rollLabels, magnets, glints, tilts, drift, reveals, marquee, pans, kinetic, halftoneField, initHalftone } from './lib/fx';
+import { irisClose, irisOpen, introLoader } from './lib/iris';
+import { initPanel, close as closePanel, openProduct } from './lib/panel';
+import { shop } from './data';
+import home from './pages/home';
+import shopPage from './pages/shop';
+import rent from './pages/rent';
+import repairs from './pages/repairs';
+import about from './pages/about';
+import contact from './pages/contact';
+
+type Page = { title: string; label: string; render(): string; mount(root: HTMLElement, sub?: string): void | (() => void) };
+const routes: Record<string, Page> = { '': home, shop: shopPage, rent, repairs, about, contact };
+
+const main = $('#main');
+let current = ''; let ctx: gsap.Context | null = null; let cleanups: (() => void)[] = []; let navs = 0; let busy = false; let queued = false;
+
+const parse = () => { const h = location.hash; if (h && !h.startsWith('#/')) return null; const [name = '', sub] = h.replace(/^#\/?/, '').split('/'); return { name: routes[name] ? name : '', sub }; };
+
+function footer() {
+  const f = $('#ftr');
+  f.innerHTML = `<canvas class="dots ftr__dots" data-dots aria-hidden="true"></canvas><div class="ftr__top">
+    <div class="ftr__col"><h3>Visit</h3><p>${shop.street}<br>${shop.area}</p><p style="margin-top:10px"><span data-open-text></span></p><a class="btn btn--sm" style="margin-top:18px;--bg:var(--paper);--fg:var(--ink)" href="#/contact">Plan your visit ${arrow}</a></div>
+    <div class="ftr__col"><h3>Shop</h3><a href="#/shop" data-roll>Cameras for sale</a><a href="#/shop/sell" data-roll>Sell or trade in</a><a href="#/rent" data-roll>Rental kit</a><a href="#/repairs" data-roll>Repairs</a></div>
+    <div class="ftr__col"><h3>Contact</h3><a href="tel:+442079460381" data-roll>${shop.phone}</a><a href="mailto:${shop.email}" data-roll>Email the counter</a><a href="#/about" data-roll>About us</a></div>
+  </div>
+  <div class="ftr__big" aria-hidden="true" data-big data-pan="12">${'Blumeberg'.split('').map((c) => `<span>${c}</span>`).join('')}</div>
+  <div class="ftr__base"><span>© 2026 Blumeberg Camera Works Ltd. A fictional shop.</span><span>Company no. 09140221 · VAT GB 214 7781 06</span><button type="button" class="tool" data-top style="color:inherit">Back to top</button></div>`;
+  rollLabels(f); magnets(f); pans(f); halftoneField($('canvas[data-dots]', f) as HTMLCanvasElement);
+  $('[data-top]', f).addEventListener('click', () => { lenis ? lenis.scrollTo(0, { duration: 2.2 }) : scrollTo({ top: 0, behavior: 'smooth' }); });
+  const big = $('[data-big]', f);
+  const fit = () => {
+    big.style.fontSize = '100px'; const w = big.scrollWidth; const target = f.clientWidth - parseFloat(getComputedStyle(f).paddingLeft) * 2;
+    big.style.fontSize = (100 * (target * .99) / w) + 'px';
+    f.style.position = f.offsetHeight < innerHeight ? 'sticky' : 'relative';
+  };
+  new ResizeObserver(fit).observe(f); fontsReady.then(fit);
+}
+function footerAnim() {
+  if (env.reduced) return;
+  gsap.from($$('[data-big] span', document), { yPercent: 110, rotate: 8, transformOrigin: '0 100%', duration: 1.2, ease: 'settle', stagger: .035, scrollTrigger: { trigger: document.getElementById('ftr'), start: 'top 85%', toggleActions: 'play none none reverse' } });
+}
+
+function setNav(name: string) {
+  $$('.hdr__nav a, #menu a').forEach((a) => { const on = a.getAttribute('href') === `#/${name}` || (name === '' && a.getAttribute('href') === '#/'); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+}
+
+async function go(first = false) {
+  const r = parse(); if (!r) return;
+  if (busy) { queued = true; return; }
+  const page = routes[r.name];
+  // same page: only handle the sub-route
+  if (!first && r.name === current) {
+    if (r.name === 'shop' && r.sub && r.sub !== 'sell') return openProduct(r.sub);
+    if (r.sub === 'book' || r.sub === 'sell') { const t = $(r.sub === 'book' ? '#book' : '#sell'); lenis ? lenis.scrollTo(t, { offset: -60, duration: 1.8 }) : t?.scrollIntoView(); }
+    return;
+  }
+  busy = true; navs++;
+  if (!first) { closePanel(); stopScroll(); await irisClose(page.label); }
+  cleanups.forEach((f) => f()); cleanups = []; ctx?.revert(); ScrollTrigger.getAll().forEach((t) => t.kill());
+  main.innerHTML = page.render(); document.title = page.title; current = r.name;
+  scrollTop(); setNav(r.name); document.body.classList.toggle('is-home', r.name === '');
+  ctx = gsap.context(() => {
+    const c = page.mount(main, r.sub); if (c) cleanups.push(c);
+    reveals(main); footerAnim();
+  }, main);
+  rollLabels(main); magnets(main); glints(main); tilts(main); drift(main);
+  $$('[data-marquee]', main).forEach((m) => cleanups.push(marquee(m)));
+  cleanups.push(pans(main), kinetic(main));
+  $$('canvas[data-dots]', main).forEach((c) => cleanups.push(halftoneField(c as HTMLCanvasElement)));
+  ScrollTrigger.refresh();
+  if (!first) { await irisOpen(navs > 3); startScroll(); main.focus({ preventScroll: true }); announce(`${page.label} page`); }
+  busy = false;
+  if (queued) { queued = false; go(); }
+}
+
+async function boot() {
+  initGrain(); initHalftone(); document.documentElement.classList.toggle('low', env.lowPower); initScroll(); initTheme(); initSound(); initClock(); initHeader(); initMenu(); initCursor(); initPanel();
+  rollLabels(document); magnets($('#hdr'));
+  footer();
+  await fontsReady; document.documentElement.classList.add('ready');
+  await introLoader();
+  await go(true);
+  addEventListener('hashchange', () => go());
+  addEventListener('load', () => ScrollTrigger.refresh());
+  gsap.from('#hdr > *', { y: -30, opacity: 0, duration: 1, ease: 'settle', stagger: .06, delay: .3 });
+}
+boot();

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blumeberg Camera Works · Cameras bought, rented and repaired in Shoreditch</title>
+<meta name="claude:search" content="A website for a fictional camera shop in Shoreditch, London, that sells used cameras, rents cinema and stills kit, and repairs cameras. Visitors spin a 3D shelf of floating camera cards around a chrome rangefinder, open product panels, compare rental lenses, check a booking heatmap, and read repair prices and turnaround charts. Light grey and ink with a safelight red accent, wide display type, award-style motion.">
+<meta name="description" content="Used film and digital cameras, cinema kit rental and a repair bench on Redchurch Street, Shoreditch. Open Tuesday to Sunday.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ECEDEA">
+<meta property="og:title" content="Blumeberg Camera Works">
+<meta property="og:description" content="Cameras bought, rented and repaired in Shoreditch, London.">
+<meta property="og:image" content="./og.png">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('blumeberg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+<header class="hdr" id="hdr">
+  <a class="hdr__logo" href="#/" aria-label="Blumeberg Camera Works, home" data-magnet>
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 2 L27 18 M38 20 L22 27 M20 38 L13 22 M2 20 L18 13" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>
+    <span>Blumeberg</span>
+  </a>
+  <div class="hdr__time" aria-live="off"><span data-clock>London --:--</span><span class="hdr__status" data-status></span></div>
+  <nav class="hdr__nav" aria-label="Main">
+    <a href="#/shop" data-roll>Shop</a>
+    <a href="#/rent" data-roll>Rent</a>
+    <a href="#/repairs" data-roll>Repairs</a>
+    <a href="#/about" data-roll>About</a>
+    <a href="#/contact" data-roll>Contact</a>
+  </nav>
+  <div class="hdr__tools">
+    <button class="tool" type="button" data-sound aria-pressed="false">Sound off</button>
+    <button class="tool tool--theme" type="button" data-theme-toggle aria-label="Switch colour theme"><span></span></button>
+    <a class="btn btn--sm" href="#/rent/book" data-magnet>Book a rental</a>
+    <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="menu" data-burger><span></span><span></span><span class="sr">Menu</span></button>
+  </div>
+  <div class="hdr__progress" aria-hidden="true"></div>
+</header>
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Mobile">
+    <a href="#/">Home</a><a href="#/shop">Shop</a><a href="#/rent">Rent</a><a href="#/repairs">Repairs</a><a href="#/about">About</a><a href="#/contact">Contact</a>
+  </nav>
+  <p>14 Redchurch Street, London E2 7DJ<br>020 7946 0381</p>
+</div>
+<main id="main" tabindex="-1"></main>
+<footer class="ftr" id="ftr"></footer>
+<div class="panel" id="panel" hidden></div>
+<svg class="iris" id="iris" aria-hidden="true"><path class="iris__shade"/><g class="iris__blades"></g></svg>
+<div class="iris-label" id="iris-label" aria-hidden="true"></div>
+<div class="loader" id="loader" aria-hidden="true"><div class="loader__count">00</div><div class="loader__bar"><i></i></div></div>
+<div class="cursor" aria-hidden="true"><div class="cursor__frame"><i></i><i></i><i></i><i></i></div><div class="cursor__dot"></div><div class="cursor__label"></div></div>
+<p class="sr" aria-live="polite" id="announcer"></p>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
