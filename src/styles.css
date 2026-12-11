@@ -181,7 +181,7 @@ body.menu-open .hdr { color: var(--paper); background: transparent; border-color
 .loader.is-done { display: none; }
 
 /* Cursor: a small circle that stretches into a labelled pill over anything clickable. The system cursor is hidden on fine pointers. */
-.cursor { position: fixed; left: 0; top: 0; z-index: 250; pointer-events: none; display: none; opacity: 0; transition: opacity .25s var(--quiet); will-change: transform; }
+.cursor { position: fixed; left: 0; top: 0; z-index: 270; pointer-events: none; display: none; opacity: 0; transition: opacity .25s var(--quiet); will-change: transform; }
 .has-cursor .cursor { display: block; }
 .has-cursor, .has-cursor * { cursor: none !important; }
 .cursor__pill { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 99px; background: #fff; mix-blend-mode: difference; transform: translate(-50%, -50%); display: grid; place-items: center; overflow: hidden;
@@ -662,7 +662,7 @@ main, .ftr { overflow-x: clip; }
   --shift: .7s cubic-bezier(.45, 0, .55, 1);   /* every element is re-coloured on each frame of this glide, so it is kept short */
   transition: --paper var(--shift), --paper-2 var(--shift), --paper-3 var(--shift), --ink var(--shift), --ink-2 var(--shift), --graphite var(--shift), --line var(--shift),
     --accent var(--shift), --scrim var(--shift), --glass var(--shift), --glass-line var(--shift), --glass-hi var(--shift), --glass-shadow var(--shift);
-  --r-btn: 9px; --drop: #0B0C0D;
+  --r-btn: 9px;
 }
 
 /* ================= Page scrollbar =================
@@ -670,12 +670,14 @@ main, .ftr { overflow-x: clip; }
    so opening a window, the menu or a page change can never move the page sideways, and it stays put through all of them. */
 html { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar { width: 0; height: 0; display: none; }
-.sbar { position: fixed; top: 0; right: 0; bottom: 0; width: 18px; z-index: 240; mix-blend-mode: difference; touch-action: none; -webkit-user-select: none; user-select: none; }
-.sbar__track { position: absolute; top: 10px; bottom: 10px; right: 5px; width: 4px; border-radius: 4px; background: rgba(255, 255, 255, .2); transition: width .2s ease-out, right .2s ease-out, background-color .2s; }
-.sbar__thumb { position: absolute; left: 0; right: 0; top: 0; height: 60px; border-radius: inherit; background: rgba(255, 255, 255, .78); will-change: transform; }
-.sbar:hover .sbar__track, .sbar.is-drag .sbar__track { width: 8px; right: 4px; background: rgba(255, 255, 255, .28); }
-.sbar.is-drag .sbar__thumb, .sbar:hover .sbar__thumb { background: #fff; }
-.sbar.is-still .sbar__thumb { background: rgba(255, 255, 255, .42); }
+.sbar { position: fixed; top: 0; right: 0; bottom: 0; width: 18px; z-index: 260; touch-action: none; -webkit-user-select: none; user-select: none; contain: strict; }
+.sbar__track { position: absolute; top: 10px; bottom: 10px; right: 5px; width: 5px; border-radius: 5px; background: color-mix(in oklab, var(--ink) 10%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--paper) 40%, transparent); transition: width .2s ease-out, right .2s ease-out; }
+.sbar__thumb { position: absolute; left: 0; right: 0; top: 0; height: 60px; border-radius: inherit; background: color-mix(in oklab, var(--ink) 72%, transparent); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--paper) 85%, transparent); will-change: transform; }
+.sbar:hover .sbar__track, .sbar.is-drag .sbar__track { width: 8px; right: 4px; }
+.sbar.is-drag .sbar__thumb, .sbar:hover .sbar__thumb { background: var(--ink); }
+.sbar.is-still .sbar__thumb { background: color-mix(in oklab, var(--ink) 38%, transparent); }
+/* over the dark menu the bar flips to light so it stays visible */
+html.iris-on .sbar__thumb, body.menu-open .sbar__thumb { background: color-mix(in oklab, var(--paper) 80%, transparent); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--ink) 70%, transparent); }
 @media (hover: none), (pointer: coarse) { .sbar { width: 8px; pointer-events: none; } .sbar__track { right: 3px; width: 3px; top: 6px; bottom: 6px; } }
 /* scrolling areas inside windows keep a slim bar of their own */
 .panel__info, .panel__media, .menu { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--ink) 40%, transparent) transparent; }
@@ -693,39 +695,28 @@ strong { font-weight: 640; color: var(--ink); }
 .acc__more strong, .menu strong { color: inherit; }
 
 /* ================= Buttons =================
-   No following the pointer. On hover the colour dissolves quickly, the label rolls, and the face lifts a few pixels with a small bounce,
-   leaving a solid dark block where it stood. Subtle corners, never pills. */
+   Buttons stay completely still: no following the pointer, no lift, no press. On hover only the colour dissolves quickly and the label rolls.
+   Subtle corners, never pills (the header's booking button is the one exception, see below). */
 .btn {
   --bg: var(--ink); --fg: var(--paper); --bg-h: var(--accent); --fg-h: #fff;
-  position: relative; display: inline-flex; align-items: center; gap: 10px; isolation: isolate; overflow: visible;
-  padding: 16px 24px; border-radius: var(--r-btn); background: none; color: var(--fg);
+  position: relative; display: inline-flex; align-items: center; gap: 10px; isolation: isolate; overflow: hidden;
+  padding: 16px 24px; border-radius: var(--r-btn); background: var(--bg); color: var(--fg);
   font-weight: 500; font-size: 15px; letter-spacing: .01em; line-height: 1; white-space: nowrap;
-  transition: transform .36s cubic-bezier(.34, 1.8, .64, 1), color .14s ease-out;
+  transition: background-color .14s ease-out, color .14s ease-out, box-shadow .14s ease-out;
 }
-.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; left: 0; top: 0; width: auto; height: auto; margin: 0; border-radius: inherit; background: var(--bg); transform: none; transition: background-color .14s ease-out, box-shadow .14s ease-out; }
-.btn::after { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: var(--drop); opacity: 0; transition: transform .36s cubic-bezier(.34, 1.8, .64, 1), opacity .08s linear; }
-.btn:hover, .btn:focus-visible { color: var(--fg-h); transform: translate(-3px, -4px); }
-.btn:hover::before, .btn:focus-visible::before { background: var(--bg-h); transform: none; }
-.btn:hover::after, .btn:focus-visible::after { opacity: 1; transform: translate(3px, 4px); }
-.btn:active { transform: translate(0, 0); transition-duration: .08s; }
-.btn:active::after { transform: translate(0, 0); transition-duration: .08s; }
+.btn::before, .btn::after { content: none; }
+.btn:hover, .btn:focus-visible { background: var(--bg-h); color: var(--fg-h); }
 .btn[hidden] { display: none; }
 .btn--sm { padding: 11px 16px; font-size: 13.5px; --r-btn: 8px; }
-.btn--ghost { --bg: transparent; --fg: var(--ink); box-shadow: none; }
-.btn--ghost::before { box-shadow: inset 0 0 0 1px var(--line); }
-.btn--ghost:hover { --fg: var(--ink); }
-.btn--ghost:hover::before, .btn--ghost:focus-visible::before { box-shadow: inset 0 0 0 1px transparent; }
-.btn .arr { width: 14px; height: 14px; transition: transform .35s var(--settle); }
-.btn:hover .arr { transform: translateX(3px); }
+.btn--ghost { --bg: transparent; --fg: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.btn--ghost:hover, .btn--ghost:focus-visible { box-shadow: inset 0 0 0 1px transparent; }
+.btn .arr { width: 14px; height: 14px; }
 /* rolling label */
 .btn .lbl { position: relative; display: inline-block; overflow: hidden; line-height: 1.3; margin-block: -.15em; }
 .btn .lbl > span { display: block; transition: transform .42s var(--settle); }
 .btn .lbl > span + span { position: absolute; left: 0; top: 0; transform: translateY(110%); }
 .btn:hover .lbl > span:first-child, .btn:focus-visible .lbl > span:first-child { transform: translateY(-110%); }
 .btn:hover .lbl > span + span, .btn:focus-visible .lbl > span + span { transform: translateY(0); }
-:root[data-theme="dark"], :root.zone-dark { --drop: #000; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --drop: #000; } }
-@media (prefers-reduced-motion: reduce) { .btn:hover, .btn:focus-visible { transform: none; } .btn:hover::after, .btn:focus-visible::after { opacity: 0; } }
 .chip { border-radius: 8px; }
 .view-toggle { border-radius: 10px; } .view-toggle button, .view-toggle .pill-bg { border-radius: 7px; }
 .skip { border-radius: 8px; }
@@ -748,3 +739,7 @@ strong { font-weight: 640; color: var(--ink); }
 @media (max-width: 860px) { .panel__sheet { grid-template-rows: none; } .pmq { order: 3; } .panel .panel__next { position: relative; right: auto; bottom: auto; margin: 0 24px 24px; justify-self: start; } }
 @property --fixer { syntax: '<color>'; inherits: true; initial-value: #2E5B5F; }
 :root.low { --shift: .35s cubic-bezier(.45, 0, .55, 1); }
+
+/* The header's booking button is the one pill-shaped button: it sits 9px inside the round-ended navbar, so a full pill keeps the two curves parallel */
+.hdr__tools .btn { --r-btn: 999px; height: 36px; padding: 0 18px; }
+.hdr { padding-right: 8px; }   /* with the 1px border this leaves an even 9px ring around the pill, so the two curves are concentric */
