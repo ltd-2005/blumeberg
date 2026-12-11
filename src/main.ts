@@ -1,8 +1,8 @@
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/geist/index.css';
 import './styles.css';
-import { gsap, ScrollTrigger, env, $, $$, lenis, initScroll, stopScroll, startScroll, scrollTop, announce, fontsReady, arrow } from './lib/core';
-import { initSound, initTheme, initClock, initHeader, initMenu, initCursor, initGrain, rollLabels, magnets, glints, tilts, drift, reveals, marquee, pans, kinetic, halftoneField, initHalftone } from './lib/fx';
+import { gsap, ScrollTrigger, env, $, $$, lenis, initScroll, stopScroll, startScroll, scrollTop, announce, fontsReady, arrow, primeImages } from './lib/core';
+import { initSound, initTheme, initClock, initHeader, initMenu, initCursor, initGrain, rollLabels, magnets, glints, tilts, drift, reveals, marquee, pans, kinetic, ditherField, initHalftone } from './lib/fx';
 import { irisClose, irisOpen, introLoader } from './lib/iris';
 import { initPanel, close as closePanel, openProduct } from './lib/panel';
 import { shop } from './data';
@@ -30,7 +30,7 @@ function footer() {
   </div>
   <div class="ftr__big" aria-hidden="true" data-big data-pan="12">${'Blumeberg'.split('').map((c) => `<span>${c}</span>`).join('')}</div>
   <div class="ftr__base"><span>© 2026 Blumeberg Camera Works Ltd. A fictional shop.</span><span>Company no. 09140221 · VAT GB 214 7781 06</span><button type="button" class="tool" data-top style="color:inherit">Back to top</button></div>`;
-  rollLabels(f); magnets(f); pans(f); halftoneField($('canvas[data-dots]', f) as HTMLCanvasElement);
+  rollLabels(f); magnets(f); pans(f); ditherField($('canvas[data-dots]', f) as HTMLCanvasElement);
   $('[data-top]', f).addEventListener('click', () => { lenis ? lenis.scrollTo(0, { duration: 2.2 }) : scrollTo({ top: 0, behavior: 'smooth' }); });
   const big = $('[data-big]', f);
   const fit = () => {
@@ -70,8 +70,8 @@ async function go(first = false) {
   }, main);
   rollLabels(main); magnets(main); glints(main); tilts(main); drift(main);
   $$('[data-marquee]', main).forEach((m) => cleanups.push(marquee(m)));
-  cleanups.push(pans(main), kinetic(main));
-  $$('canvas[data-dots]', main).forEach((c) => cleanups.push(halftoneField(c as HTMLCanvasElement)));
+  cleanups.push(pans(main), kinetic(main)); primeImages(main);
+  $$('canvas[data-dots]', main).forEach((c) => cleanups.push(ditherField(c as HTMLCanvasElement)));
   ScrollTrigger.refresh();
   if (!first) { await irisOpen(navs > 3); startScroll(); main.focus({ preventScroll: true }); announce(`${page.label} page`); }
   busy = false;

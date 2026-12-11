@@ -1,6 +1,6 @@
 // All copy and data for the site lives here.
 // Image slots: label (also the image prompt heading), two tint colours (top, bottom), ratio.
-// To swap a placeholder for a real photo, add `src: 'images/<file>.jpg'` to that slot.
+// Real photos: name each file by its number in IMAGE-PROMPTS.md and run tools/make-photos.py (see README). Slots without a photo keep their tinted block.
 
 export type Img = { label: string; tint: [string, string]; ratio?: string; src?: string };
 

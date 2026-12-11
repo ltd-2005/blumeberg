@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { gsap, env, pointer, clamp } from './core';
+import { gsap, env, pointer, clamp, photoOf } from './core';
 import type { Img } from '../data';
 
 export type HeroCard = { id: string; name: string; kind: string; sub: string; img: Img; land?: boolean };
@@ -12,6 +11,16 @@ export type HeroApi = {
 };
 
 /* ---------- textures from placeholder tints ---------- */
+// draw a loaded photo over the tinted card (cover fit), keep the name and price on a soft scrim
+function paintPhoto(tex: THREE.CanvasTexture, im: HTMLImageElement, c: HeroCard) {
+  const cv = tex.image as HTMLCanvasElement; const g = cv.getContext('2d')!; const w = cv.width, h = cv.height;
+  const s = Math.max(w / im.naturalWidth, h / im.naturalHeight); const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+  g.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  const sc = g.createLinearGradient(0, 0, 0, h * .42); sc.addColorStop(0, 'rgba(10,12,14,.55)'); sc.addColorStop(1, 'rgba(10,12,14,0)'); g.fillStyle = sc; g.fillRect(0, 0, w, h * .42);
+  g.fillStyle = 'rgba(255,255,255,.95)'; g.font = `600 ${Math.round(w * .085)}px "Anybody Variable", sans-serif`; g.textBaseline = 'top'; g.fillText(c.name, w * .07, w * .07);
+  g.font = `500 ${Math.round(w * .042)}px "Geist Variable", sans-serif`; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(c.sub, w * .07, w * .07 + w * .1);
+  tex.needsUpdate = true;
+}
 function cardTexture(c: HeroCard, w: number, h: number) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d')!;
   const [a, b] = c.img.tint;
@@ -120,10 +129,10 @@ const DITHER_MAIN = /* glsl */`
   if (uDis > .001) {
     float tt = floor(uDT * 20.);
     float row = floor(gl_FragCoord.y / (uDPx * 3.));
-    float shift = (dHash(vec2(row, tt)) - .5) * 18. * uDis * uDis;
+    float shift = (dHash(vec2(row, tt)) - .5) * 18. * uDis * uDis * smoothstep(1.6, .2, distance(gl_FragCoord.xy, uDMouse) / uDRad);
     vec2 cell = floor((gl_FragCoord.xy + vec2(shift * uDPx, 0.)) / uDPx);
     float fall = smoothstep(1., 0., distance(gl_FragCoord.xy, uDMouse) / uDRad);
-    dAmt = uDis * mix(.18, 1.2, fall) + (dHash(vec2(row * 1.7, tt + 3.)) - .5) * .45 * uDis;
+    dAmt = uDis * mix(.03, 1.25, fall * fall) + (dHash(vec2(row * 1.7, tt + 3.)) - .5) * .45 * uDis * (.15 + .85 * fall);
     dTh = Bayer8(cell) * .82 + dHash(cell + tt) * .18;
     if (dTh < dAmt) discard;
   }
@@ -187,7 +196,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   let renderer: THREE.WebGLRenderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); }
   catch { document.documentElement.classList.add('no-webgl'); return { ok: false, intro() {}, setProgress() {}, setFilter() {}, setZeroG() {}, shutter() {}, destroy() {} }; }
-  const dprCap = env.lowPower ? 1.25 : 1.75;
+  const dprCap = env.lowPower ? 1.25 : 1.5; let quality = 1;   // quality drops a step when frames run long (see the loop)
   renderer.setClearColor(0x000000, 0); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -201,26 +210,28 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const rig = new THREE.Group(); scene.add(rig);
   const DU = { uDis: { value: 0 }, uDMouse: { value: new THREE.Vector2(-9999, -9999) }, uDPx: { value: 5 }, uDT: { value: 0 }, uDRad: { value: 300 }, uDTint: { value: new THREE.Color(opts.accent) } };
   let model: THREE.Object3D = buildCamera(new THREE.Color(opts.accent)); ditherize(model, DU); rig.add(model);
-  if (opts.model) {
+  if (opts.model) import('three/addons/loaders/GLTFLoader.js').then(({ GLTFLoader }) => {
     new GLTFLoader().load(opts.model, (gltf) => {
       const m = gltf.scene; const box = new THREE.Box3().setFromObject(m); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
       m.position.sub(c); const s = 3.3 / Math.max(size.x, size.y, size.z); const wrapG = new THREE.Group(); wrapG.add(m); wrapG.scale.setScalar(s);
       ditherize(wrapG, DU); rig.remove(model); model = wrapG; rig.add(wrapG);
     }, undefined, () => {});
-  }
+  });
 
   // cards
-  type C = { d: HeroCard; mesh: THREE.Mesh; u: any; a: number; y: number; r: number; s: number; tilt: number; pos: THREE.Vector3; vel: THREE.Vector3; spin: THREE.Vector3; focus: number; match: number; hover: number; born: number; rad: number; fade: number };
+  type C = { d: HeroCard; mesh: THREE.Mesh; u: any; a: number; h: number; y: number; r: number; s: number; tilt: number; pos: THREE.Vector3; vel: THREE.Vector3; spin: THREE.Vector3; focus: number; match: number; hover: number; born: number; rad: number; fade: number };
   const list: C[] = [];
   const n = cards.length;
   cards.forEach((d, i) => {
-    const w = d.land ? 1.75 : 1.3, h = d.land ? 1.3 : 1.62;
-    const tex = cardTexture(d, d.land ? 640 : 512, d.land ? 476 : 640);
+    const land = i % 4 !== 2;
+    const w = land ? 1.75 : 1.3, h = land ? 1.3 : 1.62;
+    const tex = cardTexture(d, land ? 640 : 512, land ? 476 : 640);
+    const photo = photoOf(d.img); if (photo) { const im = new Image(); im.decoding = 'async'; im.onload = () => { paintPhoto(tex, im, d); }; im.src = photo.url(800); }
     const u = { map: { value: tex }, uBlur: { value: 0 }, uAlpha: { value: 1 }, uGlitch: { value: 0 }, uTime: { value: 0 }, uHover: { value: 0 }, uBend: { value: .05 }, uFlutter: { value: 0 }, uAspect: { value: new THREE.Vector2(w / h, 1) } };
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: cardVert, fragmentShader: cardFrag, transparent: true, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 20, 20), mat); mesh.userData.i = i;
     const golden = i * 2.39996;
-    const c: C = { d, mesh, u, a: golden, y: ((i + .5) / n) * 2 - 1, r: 1, s: .82 + ((i * 7) % 5) * .09, tilt: ((i * 13) % 7 - 3) * .06, pos: new THREE.Vector3(), vel: new THREE.Vector3(), spin: new THREE.Vector3(), focus: 0, match: 1, hover: 0, born: env.reduced ? 1 : 0, rad: .36 + .64 * ((i * .618034) % 1), fade: 1 };
+    const c: C = { d, mesh, u, a: golden, h: (i + .5) / n, y: ((i + .5) / n) * 2 - 1, r: 1, s: .82 + ((i * 7) % 5) * .09, tilt: ((i * 13) % 7 - 3) * .06, pos: new THREE.Vector3(), vel: new THREE.Vector3(), spin: new THREE.Vector3(), focus: 0, match: 1, hover: 0, born: env.reduced ? 1 : 0, rad: .92 + .08 * ((i * .618034) % 1), fade: 1 };
     mesh.scale.setScalar(.001);
     scene.add(mesh); list.push(c);
   });
@@ -234,7 +245,37 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   // state
   let W = 1, H = 1, visW = 10, visH = 6, running = true, visible = true, progress = 0, filter = 'All', zeroG = false;
   // vortex: idle spin, slows on hover, follows the cursor while dragged, coasts with inertia after release
-  const BASE = env.reduced ? 0 : .22;
+  // The cards sit on a fixed lattice wrapped around the orbit: equal steps of distance along the ellipse and equal steps of height.
+  // The whole lattice turns and climbs as one piece, so the gap between neighbours stays the same; a card that leaves the top comes back in at the bottom.
+  const BASE = env.reduced ? 0 : .154;   // turn speed, radians a second
+  const RISE = env.reduced ? 0 : .34;    // climb speed, world units a second
+  const ARC_N = 256; const arcT = new Float32Array(ARC_N + 1); let arcQ = -1, arcLen = 6.283;
+  const buildArc = (q: number) => {
+    arcQ = q; let s = 0, px = 1, pz = 0; arcT[0] = 0;
+    for (let j = 1; j <= ARC_N; j++) { const a = (j / ARC_N) * Math.PI * 2; const x = Math.cos(a), z = Math.sin(a) * q; s += Math.hypot(x - px, z - pz); arcT[j] = s; px = x; pz = z; }
+    for (let j = 1; j <= ARC_N; j++) arcT[j] /= s; arcLen = s;
+  };
+  // phase (radians, 2 pi a lap, equal distance per radian) to the real angle on the ellipse
+  const angAt = (ph: number) => {
+    let u = ph / (Math.PI * 2); u -= Math.floor(u); let lo = 0, hi = ARC_N;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (arcT[mid] <= u) lo = mid; else hi = mid; }
+    return ((lo + (u - arcT[lo]) / ((arcT[hi] - arcT[lo]) || 1)) / ARC_N) * Math.PI * 2;
+  };
+  const orbit = () => { const small = W < 768; return { small, Rx: small ? visW * .43 : Math.min(visW * .4, 7.6), Rz: small ? 1.9 : 2.9, k: 1 }; };
+  // height of the loop: tall enough that even the farthest card is fully off screen when it wraps
+  const TILT = .5; const loopH = () => visH * 1.24 + 3.2;
+  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+  const layout = () => {
+    const o = orbit(); buildArc(o.Rz / o.Rx); const P = arcLen * o.Rx * o.k * .96, Hr = loopH();
+    // pick the lattice step that keeps the nearest neighbours as far apart as possible
+    let best = 1, bestD = -1;
+    for (let m = 1; m < n; m++) {
+      if (gcd(m, n) !== 1) continue; let dmin = 1e9;
+      for (let j = 1; j < n; j++) { let du = ((j * m) % n) / n; du = Math.min(du, 1 - du); let dv = j / n; dv = Math.min(dv, 1 - dv); dmin = Math.min(dmin, Math.hypot(du * P, dv * Hr)); }
+      if (dmin > bestD) { bestD = dmin; best = m; }
+    }
+    list.forEach((c, i) => { c.a = (((i * best) % n) / n) * Math.PI * 2; c.h = (i + .5) / n; });
+  };
   let spinV = BASE, slow = 1, drag = false, dragAng = 0, dragDelta = 0, hovered: C | null = null;
   const rot = { x: 0, y: -.45, vx: 0, vy: 0 }; const camP = { x: 0, y: 0 };
   const dis = { burst: 0, move: 0 }; let overModel = false; const lastNdc = new THREE.Vector2(); const sp = { x: 0, y: 0 };
@@ -242,14 +283,14 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
 
   const resize = () => {
     const r = canvas.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
-    const dpr = Math.min(devicePixelRatio, dprCap); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    const dpr = Math.max(.75, Math.min(devicePixelRatio, dprCap) * quality); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     rt.setSize(Math.floor(W * dpr), Math.floor(H * dpr)); post.uniforms.uRes.value.set(W, H);
     cam.aspect = W / H; cam.updateProjectionMatrix();
     visH = 2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.z; visW = visH * cam.aspect;
     const sc = clamp(W / 1400, .62, 1.1); rig.scale.setScalar(sc * (W < 768 ? 1.05 : 1));
-    DU.uDPx.value = Math.max(3, Math.round(4.5 * dpr)); DU.uDRad.value = 3.3 * rig.scale.x * (H / visH) * dpr * .62;
+    DU.uDPx.value = Math.max(3, Math.round(4.5 * dpr)); DU.uDRad.value = 3.3 * rig.scale.x * (H / visH) * dpr * .36;
   };
-  const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
+  const ro = new ResizeObserver(resize); ro.observe(canvas); resize(); layout();
   const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting)); io.observe(canvas);
   const onVis = () => (running = !document.hidden); document.addEventListener('visibilitychange', onVis);
 
@@ -269,9 +310,9 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const onUp = (e: PointerEvent) => {
     if (!drag) return; drag = false; canvas.classList.remove('is-drag'); if (performance.now() - downAt > 350 || Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
     local(e); ray.setFromCamera(ndc, cam);
-    const hit = ray.intersectObjects(list.map((c) => c.mesh))[0];
+    const hit = ray.intersectObjects(meshes, false)[0];
     if (hit) { const c = list[hit.object.userData.i]; glitch(c); opts.onOpen(c.d, screenRect(c)); return; }
-    if (ray.intersectObject(rig, true)[0]) api.shutter();
+    if (ray.intersectObject(proxy, false)[0]) api.shutter();
   };
   canvas.addEventListener('pointermove', onMove); canvas.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('pointerdown', onDown); addEventListener('pointerup', onUp);
@@ -285,13 +326,20 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   };
 
   const tmp = new THREE.Vector3(); const pw = new THREE.Vector3();
-  let last = performance.now(), time = 0, dragMix = 0; const mix1 = (a: number, b: number, t: number) => a + (b - a) * t;
+  const meshes = list.map((c) => c.mesh); const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  // an invisible box around the camera stands in for it when testing the cursor, so the test costs twelve triangles instead of thousands
+  const proxy = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.5, 2), new THREE.MeshBasicMaterial({ visible: false })); rig.add(proxy);
+  let frame = 0, slowFor = 0, fastFor = 0, ema = 1 / 60, overNow = false;
+  let last = performance.now(), time = 0;
   const loop = () => {
     raf = requestAnimationFrame(loop);
     const now = performance.now(); const dt = Math.min(.05, (now - last) / 1000); last = now;
     if (!running || !visible) return;
-    time += dt;
+    time += dt; frame++;
     const k = (x: number) => 1 - Math.exp(-dt * x);
+    // adaptive quality: if frames stay under about 45 a second, render fewer pixels; never below 0.75x
+    ema += (dt - ema) * .05;
+    if (frame > 90 && ema > 1 / 45) { slowFor += dt; if (slowFor > 1.2 && quality > .55) { quality = Math.max(.55, quality * .82); slowFor = 0; post.uniforms.uTaps.value = 3; if (quality < .7) document.documentElement.classList.add('low'); resize(); } } else slowFor = 0;
 
     slow += ((hovered && !drag ? .12 : 1) - slow) * k(2.6);
     if (drag) spinV += (clamp(dragDelta / Math.max(dt, .004), -9, 9) - spinV) * k(9);
@@ -300,26 +348,25 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const step = spinV * slow * dt;
 
     // pointer in world on z=0 plane
-    ray.setFromCamera(ndc, cam); const hasP = pointerIn && ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), pw);
+    ray.setFromCamera(ndc, cam); const hasP = pointerIn && ray.ray.intersectPlane(zPlane, pw);
 
     // hover
-    let nh: C | null = null;
-    if (pointerIn && !drag) { const hit = ray.intersectObjects(list.map((c) => c.mesh))[0]; if (hit) nh = list[hit.object.userData.i]; }
+    let nh: C | null = hovered;
+    if (!pointerIn || drag) nh = null; else if (frame % 2 === 0) { const hit = ray.intersectObjects(meshes, false)[0]; nh = hit ? list[hit.object.userData.i] : null; }
     if (nh !== hovered) { if (nh) glitch(nh, .45); hovered = nh; opts.onHover(nh ? nh.d : null); canvas.classList.toggle('is-hover', !!nh); }
 
-    const small = W < 768; const Rx = small ? visW * .6 : Math.min(visW * .4, 8.2), Rz = small ? 2.4 : 3.6, Ry = small ? visH * .36 : Math.min(visH * .4, 3.4);
-    const spread = 1 + progress * 1.6; dragMix += ((drag ? 1 : 0) - dragMix) * k(6);
+    const { small, Rx, Rz, k: orbK } = orbit(); if (Math.abs(Rz / Rx - arcQ) > 1e-4) buildArc(Rz / Rx);
+    const Hr = loopH(); const rise = (RISE * slow * dt) / Hr;
+    const spread = 1 + progress * 1.6;
     list.forEach((c, i) => {
       const match = filter === 'All' || c.d.kind === filter ? 1 : 0; c.match += (match - c.match) * k(4);
-      // inner cards turn faster and the whole swirl drains slowly toward the centre, then refills from the rim
-      c.a += step * mix1(Math.pow(.62 / c.rad, .75), 1, dragMix);
-      c.rad -= Math.min(Math.abs(step), .5 * dt) * .07;
+      // every card turns and climbs by the same amount, so they keep their distance from one another
+      c.a += step; c.h += rise;
       let snap = false;
-      if (c.rad < .36) { c.rad += .64; c.fade = 0; snap = true; }
-      c.fade += (1 - c.fade) * k(1.1);
-      const a = c.a, R = c.rad;
-      const rr = (c.match > .5 ? 1 : 1.25) * spread * (.78 + c.match * .22) * R * (small ? 1.12 : 1.32);
-      tmp.set(Math.cos(a) * Rx * rr, (c.y * .38 - Math.sin(a) * .78) * Ry * rr * (1 + progress * .4) + Math.sin(time * .45 + i) * .08, Math.sin(a) * Rz * rr + (c.match - 1) * 3);
+      if (c.h >= 1) { c.h -= 1; snap = true; } else if (c.h < 0) { c.h += 1; snap = true; }
+      const a = angAt(c.a), R = c.rad;
+      const rr = (c.match > .5 ? 1 : 1.25) * spread * (.78 + c.match * .22) * R * orbK;
+      tmp.set(Math.cos(a) * Rx * rr, (c.h - .5) * Hr * (1 + progress * .4) - Math.sin(a) * TILT + Math.sin(time * .45 + i) * .05, Math.sin(a) * Rz * rr + (c.match - 1) * 3);
       if (zeroG) {
         c.vel.multiplyScalar(Math.pow(.6, dt));
         if (hasP) { const dx = c.pos.x - pw.x, dy = c.pos.y - pw.y; const d2 = dx * dx + dy * dy; if (d2 < 9) { const f = (9 - d2) * .9 * dt; c.vel.x += dx * f; c.vel.y += dy * f; } }
@@ -345,7 +392,8 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
       const depth = clamp((-c.pos.z - .5) / 5, 0, 1);
       const blur = env.lowPower ? 0 : clamp((pd - .35) * .55, 0, .7) + depth * .8 - c.hover;
       c.u.uBlur.value += (clamp(blur, 0, 1.2) * (1 - progress) - c.u.uBlur.value) * k(6);
-      c.u.uAlpha.value = clamp(c.fade * clamp((R - .36) / .1, 0, 1) * c.born * (.2 + c.match * .8) * (1 - progress * .9), 0, 1);
+      const back = zeroG ? 0 : clamp(-c.pos.z / (Rz * .9), 0, 1);   // cards on the far side sink into the haze, so the near ring reads cleanly
+      c.u.uAlpha.value = clamp(clamp((Math.min(c.h, 1 - c.h) * Hr) / .4, 0, 1) * (1 - back * back * .6) * c.born * (.2 + c.match * .8) * (1 - progress * .9), 0, 1);
       c.u.uHover.value = c.hover; c.u.uFlutter.value = c.hover; c.u.uTime.value = time;
       c.u.uBend.value = .05 + Math.abs(tmp.x) * .1;
       const sc = c.s * c.born * (.5 + .5 * c.fade) * (.55 + .45 * R) * (1 + c.hover * .14) * (small ? .62 : 1);
@@ -359,7 +407,8 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const tx = -.38 + Math.sin(time * .32) * .22 + sp.x * .75 + progress * 1.4;
     const ty = Math.sin(time * .5) * .06 - sp.y * .38 + progress * .4;
     // dither break-up: a burst as the cursor enters the camera, then a trail that follows fast movement and heals
-    const over = !env.reduced && pointerIn && !nh && !drag && ray.intersectObject(rig, true).length > 0;
+    if (frame % 2 === 0) overNow = pointerIn && ray.intersectObject(proxy, false).length > 0;
+    const over = !env.reduced && pointerIn && !nh && !drag && overNow;
     const pv = Math.hypot((ndc.x - lastNdc.x) * cam.aspect, ndc.y - lastNdc.y) / Math.max(dt, .004); lastNdc.copy(ndc);
     if (over && !overModel) { gsap.killTweensOf(dis); gsap.timeline().to(dis, { burst: 1, duration: .09, ease: 'power2.out' }).to(dis, { burst: 0, duration: .7, ease: 'power2.inOut' }); opts.onModel?.(); }
     overModel = over;

@@ -1,6 +1,6 @@
 import { gsap, env, $, $$, ph, arrow, gbp, pointer, clamp } from '../lib/core';
 import { products, kit, kinds, brandsServiced, heroBg, shop } from '../data';
-import { createHero, HeroApi, HeroCard } from '../lib/hero3d';
+import type { HeroApi, HeroCard } from '../lib/hero3d';
 import { openProduct } from '../lib/panel';
 import { cursorLabel, tick, openState } from '../lib/fx';
 
@@ -50,18 +50,23 @@ export default {
 
     /* 3D hero */
     const cards: HeroCard[] = [
-      ...products.slice(0, env.mobile ? 7 : 10).map((p) => ({ id: p.id, name: p.name, kind: p.kind, sub: `${gbp(p.price)} · ${p.year}`, img: p.img })),
-      ...kit.slice(0, env.mobile ? 0 : 3).map((k) => ({ id: 'kit:' + k.id, name: k.name, kind: 'Rental', sub: `${gbp(k.day)} a day`, img: k.img, land: true })),
+      ...products.slice(0, env.mobile ? 8 : 12).map((p) => ({ id: p.id, name: p.name, kind: p.kind, sub: `${gbp(p.price)} · ${p.year}`, img: p.img })),
+      ...kit.slice(0, env.mobile ? 3 : 8).map((k) => ({ id: 'kit:' + k.id, name: k.name, kind: 'Rental', sub: `${gbp(k.day)} a day`, img: k.img, land: true })),
     ];
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#C9412F';
-    hero = createHero($('.hero__canvas', root) as HTMLCanvasElement, cards, {
-      model: shop.heroModel || undefined, accent,
-      onOpen: (c, rect) => { if (c.id.startsWith('kit:')) location.hash = '#/rent'; else openProduct(c.id, rect); },
-      onHover: (c) => { cursorLabel(c ? (c.id.startsWith('kit:') ? 'Rent' : 'View') : null); if (c) tick(); },
-      onModel: () => tick(),
-    });
-    cleanups.push(() => { hero?.destroy(); hero = null; cursorLabel(null); });
-    hero.intro();
+    // the 3D code is a separate download that only this page asks for
+    let gone = false;
+    import('../lib/hero3d').then(({ createHero }) => {
+      if (gone) return;
+      hero = createHero($('.hero__canvas', root) as HTMLCanvasElement, cards, {
+        model: shop.heroModel || undefined, accent,
+        onOpen: (c, rect) => { if (c.id.startsWith('kit:')) location.hash = '#/rent'; else openProduct(c.id, rect); },
+        onHover: (c) => { cursorLabel(c ? (c.id.startsWith('kit:') ? 'Rent' : 'View') : null); if (c) tick(); },
+        onModel: () => tick(),
+      });
+      hero.intro();
+    }).catch(() => document.documentElement.classList.add('no-webgl'));
+    cleanups.push(() => { gone = true; hero?.destroy(); hero = null; cursorLabel(null); });
 
 
     $$('[data-kind]', root).forEach((b) => b.addEventListener('click', () => {
@@ -92,7 +97,8 @@ export default {
         const r = heroEl.getBoundingClientRect(); if (r.bottom < 0) return;
         letters.forEach((l, i) => {
           const d = Math.abs(pointer.x - centres[i]) / innerWidth; const t = pointer.moved ? clamp(1 - d * 5, 0, 1) : 0;
-          st[i].v += (t - st[i].v) * .12; const v = st[i].v;
+          const pv = st[i].v; st[i].v += (t - st[i].v) * .12; const v = st[i].v;
+          if (Math.abs(v - pv) < .0004) return;
           l.style.setProperty('--wd', (108 + v * 34).toFixed(1) + '%'); l.style.setProperty('--wg', String(Math.round(640 + v * 260)));
           l.style.setProperty('--mix', (Math.min(1, v * 1.4) * 100).toFixed(0) + '%'); l.style.setProperty('--ly', (-v * 3).toFixed(2) + '%');
         });
