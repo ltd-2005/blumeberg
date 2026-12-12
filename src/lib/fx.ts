@@ -66,19 +66,16 @@ export function initClock() {
   run(); setInterval(run, 15000);
 }
 
-/* ---------- Header: hide on fast scroll down, frost, progress ---------- */
+/* ---------- Header: always pinned at the top (never hides), frost, progress ---------- */
 export function initHeader() {
   const h = $('#hdr'); const bar = $('.hdr__progress');
-  let last = 0, max = 0, lastP = '';
+  let max = 0, lastP = '';
   // the page height is measured when it changes, not on every scroll event (reading it after a style write forces a layout)
   const measure = () => { max = document.documentElement.scrollHeight - innerHeight; };
   new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure); measure();
   const upd = () => {
     const y = scrollPos();
     h.classList.toggle('is-frost', y > 60);
-    if (!document.body.classList.contains('menu-open') && !document.body.classList.contains('panel-open')) h.classList.toggle('is-hidden', y > last + 6 && y > 300);
-    if (y < last - 4) h.classList.remove('is-hidden');
-    last = y;
     const p = `scale3d(${max > 4 ? clamp(y / max, 0, 1).toFixed(4) : 0}, 1, 1)`;   // a page only a pixel or two taller than the screen shows no progress
     if (bar && p !== lastP) { bar.style.transform = p; lastP = p; }
   };

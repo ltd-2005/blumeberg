@@ -1,4 +1,4 @@
-import { gsap, Flip, env, $, $$, ph, arrow, gbp, lenis, announce } from '../lib/core';
+import { gsap, env, $, $$, ph, arrow, gbp, lenis, announce } from '../lib/core';
 import { kit, lensCompare, lensMetrics, heatWeeks, pagePhotos } from '../data';
 import { heatmap, mountCharts } from '../lib/charts';
 import { field, mountForms, check } from '../lib/forms';
@@ -9,7 +9,6 @@ export default {
   title: 'Rent cameras, lenses and lights · Blumeberg Camera Works',
   label: 'Rent',
   render() {
-    const groups = ['All', 'Cinema', 'Stills', 'Lenses', 'Light'];
     return `
 <header class="page-head">
   <canvas class="dots" data-dots aria-hidden="true"></canvas>
@@ -20,8 +19,7 @@ export default {
   </div>
 </header>
 <section class="wrap" aria-label="Rental kit">
-  <div class="shop-bar"><div class="chips" role="group" aria-label="Filter kit">${groups.map((g) => `<button class="chip" type="button" data-g="${g}" aria-pressed="${g === 'All'}">${g}</button>`).join('')}</div><span class="muted" style="font-size:14px" data-picked>Nothing added yet</span></div>
-  <div class="kit-grid" style="padding-top:40px" data-kit>
+  <div class="kit-grid" data-kit>
     ${kit.map((k, i) => `<article class="kcard" data-tilt data-group="${k.group}" data-r="${['up', 'dropTilt', 'growUp'][i % 3]}">
       <div class="kcard__tilt" style="position:relative">${ph(k.img)}<span class="glint"></span></div>
       <div class="kcard__meta"><h3>${k.name}</h3><div class="kcard__price"><b>${gbp(k.day)}</b> / day<br><span class="muted">${gbp(k.week)} / week</span></div></div>
@@ -90,17 +88,8 @@ ${stackBlock()}
 </section>`;
   },
   mount(root: HTMLElement, sub?: string) {
-    // filter
-    const cards = $$('.kcard', root);
-    $$('[data-g]', root).forEach((b) => b.addEventListener('click', () => {
-      $$('[data-g]', root).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); tick();
-      const g = b.dataset.g!; const st = Flip.getState(cards);
-      cards.forEach((c) => (c.style.display = g === 'All' || c.dataset.group === g ? '' : 'none'));
-      Flip.from(st, { duration: env.reduced ? 0 : .8, ease: 'settle', scale: true, onEnter: (e) => gsap.fromTo(e, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .7, ease: 'settle' }) });
-    }));
     // add to booking toggles the matching checkbox
-    const picked = $('[data-picked]', root);
-    const sync = () => { const n = $$<HTMLInputElement>('[data-checks] input:checked', root); picked.textContent = n.length ? `${n.length} item${n.length > 1 ? 's' : ''} in your booking` : 'Nothing added yet'; $$('[data-add]', root).forEach((b) => { const on = n.some((i) => i.value === b.dataset.add); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Added' : 'Add to booking'; }); };
+    const sync = () => { const n = $$<HTMLInputElement>('[data-checks] input:checked', root); $$('[data-add]', root).forEach((b) => { const on = n.some((i) => i.value === b.dataset.add); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Added' : 'Add to booking'; }); };
     $$('[data-add]', root).forEach((b) => b.addEventListener('click', () => { const i = $(`[data-checks] input[value="${b.dataset.add}"]`, root) as HTMLInputElement; i.checked = !i.checked; sync(); tick(); if (!env.reduced) gsap.fromTo(b, { scale: .9 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.4)' }); }));
     $$('[data-checks] input', root).forEach((i) => i.addEventListener('change', sync));
 
