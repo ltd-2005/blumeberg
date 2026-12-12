@@ -39,16 +39,16 @@ export function irisClose(label: string): Promise<void> {
   const lab = $('#iris-label'); lab.textContent = label;
   if (env.reduced) { set(SHUT, 0); root().style.opacity = '0'; on(); return fade(root(), [{ opacity: 0 }, { opacity: 1 }], .15).then(() => { root().style.opacity = ''; }); }
   set(OPEN(), 0); on();
-  const shut = run(OPEN(), 0, SHUT, .9, .7, EASE.architect);
-  fade(lab, [{ opacity: 0, transform: 'translateY(40%)' }, { opacity: 1, transform: 'none' }], .5, EASE.settle, .45);
+  const shut = run(OPEN(), 0, SHUT, .9, .5, EASE.architect);
+  fade(lab, [{ opacity: 0, transform: 'translateY(40%)' }, { opacity: 1, transform: 'none' }], .4, EASE.settle, .25);
   return shut;
 }
 
 export function irisOpen(fast = false): Promise<void> {
   const lab = $('#iris-label');
   if (env.reduced) return fade(root(), [{ opacity: 1 }, { opacity: 0 }], .15).then(() => { off(); fade(lab, [{ opacity: 0 }], 0); root().getAnimations().forEach((x) => x.cancel()); });
-  fade(lab, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-40%)' }], .35, EASE.architect, fast ? 0 : .15);
-  const opening = run(SHUT, .9, OPEN(), 1.9, fast ? .75 : .95, EASE.expoInOut, fast ? .05 : .3); return opening.then(offIf(gen));
+  fade(lab, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-40%)' }], .3, EASE.architect, fast ? 0 : .08);
+  const opening = run(SHUT, .9, OPEN(), 1.9, fast ? .6 : .75, EASE.expoInOut, fast ? 0 : .12); return opening.then(offIf(gen));
 }
 
 /* The welcome screen. Its markup and styles are inline in index.html, so it is the first thing the browser paints, before any

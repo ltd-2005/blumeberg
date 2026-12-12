@@ -55,7 +55,7 @@ ${servicesBlock()}
         .to(l, { xPercent: -140, ease: 'power2.in', duration: .8 }, 0)
         .to(r, { xPercent: 140, ease: 'power2.in', duration: .8 }, 0)
         .to(cap, { opacity: 1, duration: .15 }, .85);
-      gsap.from([l, r], { yPercent: 100, opacity: 0, duration: 1.3, ease: 'settle', stagger: .1, delay: .2 });
+      gsap.from([l, r], { yPercent: 100, opacity: 0, duration: .85, ease: 'settle', stagger: .08, delay: .1 });
     }
 
     // odometer year
@@ -64,12 +64,12 @@ ${servicesBlock()}
       if (y === shown) return; const dir = y > shown ? 1 : -1; shown = y;
       const old = yb.lastElementChild as HTMLElement; const nu = document.createElement('span'); nu.textContent = String(y); yb.appendChild(nu);
       if (env.reduced) { old.remove(); return; }
-      gsap.fromTo(nu, { yPercent: 100 * dir }, { yPercent: 0, duration: .9, ease: 'settle' });
-      gsap.to(old, { yPercent: -100 * dir, duration: .9, ease: 'settle', onComplete: () => old.remove() });
+      gsap.fromTo(nu, { yPercent: 100 * dir }, { yPercent: 0, duration: .6, ease: 'settle' });
+      gsap.to(old, { yPercent: -100 * dir, duration: .6, ease: 'settle', onComplete: () => old.remove() });
     };
     $$('.tl__item', root).forEach((it) => {
       gsap.timeline({ scrollTrigger: { trigger: it, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => { if (s.isActive) { setYear(+it.dataset.y!); tick(); } } } });
-      if (!env.reduced) gsap.from(it.children, { y: 40, opacity: 0, duration: 1, ease: 'settle', stagger: .08, scrollTrigger: { trigger: it, start: 'top 80%', once: true } });
+      if (!env.reduced) gsap.from(it.children, { y: 40, opacity: 0, duration: .6, ease: 'settle', stagger: .05, scrollTrigger: { trigger: it, start: 'top 95%', once: true } });
     });
 
     // quotes with directional swaps
@@ -77,7 +77,7 @@ ${servicesBlock()}
     const show = (dir: number) => {
       const from = qs[qi]; qi = (qi + dir + qs.length) % qs.length; const to = qs[qi]; qn.textContent = `${qi + 1} of ${qs.length}`; tick();
       if (env.reduced) { from.classList.remove('is-on'); to.classList.add('is-on'); return; }
-      gsap.to(from, { xPercent: -8 * dir, opacity: 0, filter: 'blur(8px)', duration: .5, ease: 'architect', onComplete: () => { from.classList.remove('is-on'); gsap.set(from, { clearProps: 'all' }); to.classList.add('is-on'); gsap.fromTo(to, { xPercent: 8 * dir, opacity: 0, filter: 'blur(8px)' }, { xPercent: 0, opacity: 1, filter: 'blur(0px)', duration: .9, ease: 'settle' }); } });
+      gsap.to(from, { xPercent: -8 * dir, opacity: 0, filter: 'blur(8px)', duration: .35, ease: 'architect', onComplete: () => { from.classList.remove('is-on'); gsap.set(from, { clearProps: 'all' }); to.classList.add('is-on'); gsap.fromTo(to, { xPercent: 8 * dir, opacity: 0, filter: 'blur(8px)' }, { xPercent: 0, opacity: 1, filter: 'blur(0px)', duration: .6, ease: 'settle' }); } });
     };
     $$('[data-q]', root).forEach((b) => b.addEventListener('click', () => show(+b.dataset.q!)));
   },

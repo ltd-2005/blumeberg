@@ -59,20 +59,20 @@ export function openProduct(id: string, from?: DOMRect) {
   else if (firstOpen) {
     const r = sheet.getBoundingClientRect(); const o = from || new DOMRect(innerWidth / 2 - 40, innerHeight / 2 - 50, 80, 100);
     const ins = `inset(${o.top - r.top}px ${r.right - o.right}px ${r.bottom - o.bottom}px ${o.left - r.left}px round 6px)`;
-    gsap.fromTo(sheet, { clipPath: ins }, { clipPath: 'inset(0px 0px 0px 0px round 18px)', duration: 1, ease: 'architect', clearProps: 'clipPath' });
-    gsap.from(scrim, { opacity: 0, duration: .6, ease: 'quiet' });
-    gsap.from($$('.panel__info > *', el), { y: 30, opacity: 0, duration: 1, ease: 'settle', stagger: .06, delay: .45 });
+    gsap.fromTo(sheet, { clipPath: ins }, { clipPath: 'inset(0px 0px 0px 0px round 18px)', duration: .65, ease: 'architect', clearProps: 'clipPath' });
+    gsap.from(scrim, { opacity: 0, duration: .4, ease: 'quiet' });
+    gsap.from($$('.panel__info > *', el), { y: 30, opacity: 0, duration: .6, ease: 'settle', stagger: .04, delay: .2 });
   } else {
-    gsap.from($$('.panel__info > *', el), { y: 24, opacity: 0, duration: .8, ease: 'settle', stagger: .05 });
+    gsap.from($$('.panel__info > *', el), { y: 24, opacity: 0, duration: .5, ease: 'settle', stagger: .035 });
   }
   // pixelated images settle into focus one after another
-  const pix = $$('.pix', el); pix.forEach((x, i) => setTimeout(() => x.classList.add('is-in'), (env.reduced ? 0 : 250) + i * 110));
+  const pix = $$('.pix', el); pix.forEach((x, i) => setTimeout(() => x.classList.add('is-in'), (env.reduced ? 0 : 120) + Math.min(i, 5) * 60));
   $$('[data-close]', el).forEach((b) => b.addEventListener('click', close));
   $$('[data-close-nav]', el).forEach((b) => b.addEventListener('click', () => close()));
   $('[data-next]', el).addEventListener('click', () => {
     const nid = ($('[data-next]', el) as HTMLElement).dataset.next!;
     if (env.reduced) return openProduct(nid);
-    gsap.to(sheet, { xPercent: -6, opacity: 0, duration: .45, ease: 'architect', onComplete: () => { openProduct(nid); gsap.from($('.panel__sheet'), { xPercent: 6, opacity: 0, duration: .7, ease: 'settle' }); } });
+    gsap.to(sheet, { xPercent: -6, opacity: 0, duration: .3, ease: 'architect', onComplete: () => { openProduct(nid); gsap.from($('.panel__sheet'), { xPercent: 6, opacity: 0, duration: .45, ease: 'settle' }); } });
   });
   ($('.panel__close', el) as HTMLElement).focus({ preventScroll: true });
 }
@@ -84,7 +84,7 @@ export function close() {
   const done = () => { stopMarquee?.(); stopMarquee = null; el.hidden = true; el.innerHTML = ''; document.body.classList.remove('panel-open'); startScroll(); returnFocus?.focus?.({ preventScroll: true }); current = null; };
   if (env.reduced) return done();
   gsap.to(sheet, { scale: .94, opacity: 0, duration: .55, ease: 'architect' });   // no blur filter here: blurring a full-screen sheet every frame cost more than it showed
-  gsap.to(scrim, { opacity: 0, duration: .55, ease: 'quiet', onComplete: done });
+  gsap.to(scrim, { opacity: 0, duration: .4, ease: 'quiet', onComplete: done });
 }
 
 export function initPanel() {

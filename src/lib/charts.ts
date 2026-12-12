@@ -1,7 +1,7 @@
 import { gsap, env, $$ } from './core';
 
 const NS = 'http://www.w3.org/2000/svg';
-const trig = (el: Element) => ({ trigger: el, start: 'top 80%', once: true });
+const trig = (el: Element) => ({ trigger: el, start: 'top 92%', once: true });
 
 /* Line chart with area, dots and hover tooltip */
 export function lineChart(values: number[], labels: string[], unit: string) {
@@ -77,7 +77,7 @@ export function mountCharts(root: HTMLElement) {
     if (!env.reduced) {
       gsap.set(ln, { strokeDasharray: 1, strokeDashoffset: 1 }); gsap.set(area, { opacity: 0 }); gsap.set(dots, { scale: 0, transformOrigin: 'center', transformBox: 'fill-box' } as any);
       const tl = gsap.timeline({ scrollTrigger: trig(c) });
-      tl.to(ln, { strokeDashoffset: 0, duration: 2, ease: 'architect' }).to(area, { opacity: 1, duration: 1, ease: 'quiet' }, '-=1').to(dots, { scale: 1, duration: .6, ease: 'back.out(2)', stagger: .06 }, '-=1.6');
+      tl.to(ln, { strokeDashoffset: 0, duration: 1.2, ease: 'architect' }).to(area, { opacity: 1, duration: .6, ease: 'quiet' }, '-=.6').to(dots, { scale: 1, duration: .4, ease: 'back.out(2)', stagger: .04 }, '-=1');
     }
     const tip = c.querySelector('.tip') as HTMLElement; const cur = c.querySelector('.cur') as SVGLineElement; const svg = c.querySelector('svg')!;
     $$('[data-tip]', c).forEach((r) => {
@@ -91,7 +91,7 @@ export function mountCharts(root: HTMLElement) {
   });
   $$('[data-chart="bars"]', root).forEach((c) => {
     const bars = $$('.bar', c); const tip = c.querySelector('.tip') as HTMLElement; const svg = c.querySelector('svg')!;
-    if (!env.reduced) gsap.fromTo(bars, { scaleY: 0 }, { scaleY: 1, duration: 1.3, ease: 'settle', stagger: .08, scrollTrigger: trig(c) });
+    if (!env.reduced) gsap.fromTo(bars, { scaleY: 0 }, { scaleY: 1, duration: .8, ease: 'settle', stagger: .05, scrollTrigger: trig(c) });
     $$('g[data-tip]', c).forEach((g, i) => {
       g.addEventListener('pointerenter', () => { bars.forEach((b, j) => gsap.to(b, { opacity: j === i ? 1 : .3, duration: .3 })); const r = (bars[i] as unknown as SVGGraphicsElement).getBBox(); const k = svg.getBoundingClientRect().width / 640; tip.textContent = g.getAttribute('data-tip'); tip.style.left = (r.x + r.width / 2) * k + 'px'; tip.style.top = r.y * k + 'px'; tip.classList.add('is-on'); });
       g.addEventListener('pointerleave', () => { bars.forEach((b) => gsap.to(b, { opacity: 1, duration: .3 })); tip.classList.remove('is-on'); });
@@ -101,7 +101,7 @@ export function mountCharts(root: HTMLElement) {
     const segs = $$<SVGCircleElement>('circle', c); const C = 2 * Math.PI * 120; const lis = $$('li', c);
     const dn = c.querySelector('[data-dn]')!; const dl = c.querySelector('[data-dl]')!; const total = dn.textContent!;
     segs.forEach((s) => s.setAttribute('stroke-dashoffset', s.dataset.off!));
-    const fill = () => segs.forEach((s, i) => gsap.to(s, { attr: { 'stroke-dasharray': `${s.dataset.len} ${C}` }, duration: 1.4, ease: 'architect', delay: i * .12 }));
+    const fill = () => segs.forEach((s, i) => gsap.to(s, { attr: { 'stroke-dasharray': `${s.dataset.len} ${C}` }, duration: .9, ease: 'architect', delay: i * .08 }));
     if (env.reduced) segs.forEach((s) => s.setAttribute('stroke-dasharray', `${s.dataset.len} ${C}`)); else gsap.timeline({ scrollTrigger: trig(c) }).call(fill);
     const hot = (i: number | null) => {
       segs.forEach((s, j) => { s.classList.toggle('is-hot', j === i); s.classList.toggle('is-dim', i !== null && j !== i); });
@@ -111,7 +111,7 @@ export function mountCharts(root: HTMLElement) {
   });
   $$('.heat', root).forEach((hm) => {
     const cells = $$('i', hm);
-    if (!env.reduced) gsap.fromTo(cells, { scale: 0, opacity: 0 }, { scale: 1, opacity: (_i: number, el: HTMLElement) => +el.style.getPropertyValue('--o'), duration: .7, ease: 'back.out(2)', stagger: { each: .012, grid: 'auto', from: 'start' }, scrollTrigger: trig(hm) });
+    if (!env.reduced) gsap.fromTo(cells, { scale: 0, opacity: 0 }, { scale: 1, opacity: (_i: number, el: HTMLElement) => +el.style.getPropertyValue('--o'), duration: .45, ease: 'back.out(2)', stagger: { amount: .35, grid: 'auto', from: 'start' }, scrollTrigger: trig(hm) });
     const tip = document.createElement('div'); tip.className = 'tip'; hm.style.position = 'relative'; hm.appendChild(tip);
     cells.forEach((cell) => {
       cell.addEventListener('pointerenter', () => { tip.textContent = cell.dataset.tip!; const r = cell.getBoundingClientRect(), p = hm.getBoundingClientRect(); tip.style.left = r.left - p.left + r.width / 2 + 'px'; tip.style.top = r.top - p.top + 'px'; tip.classList.add('is-on'); });
@@ -155,12 +155,12 @@ export function mountMap(root: HTMLElement) {
     const pulse = () => gsap.fromTo(ring, { attr: { r: 10 }, opacity: 1 }, { attr: { r: 34 }, opacity: 0, duration: 1.8, ease: 'quiet', repeat: -1 });
     if (env.reduced) { walker.setAttribute('cx', '520'); walker.setAttribute('cy', '236'); return; }
     roads.forEach((r) => { const l = r.getTotalLength(); r.style.strokeDasharray = r.classList.contains('rail') ? '10 6' : `${l}`; if (!r.classList.contains('rail')) r.style.strokeDashoffset = `${l}`; });
-    const tl = gsap.timeline({ scrollTrigger: { trigger: m, start: 'top 75%', once: true } });
-    tl.to(roads.filter((r) => !r.classList.contains('rail')), { strokeDashoffset: 0, duration: 1.8, ease: 'architect', stagger: .08 })
-      .from(m.querySelector('.rail'), { opacity: 0, duration: .8 }, .4)
-      .from(m.querySelector('.park'), { opacity: 0, scale: .8, transformOrigin: 'center', duration: 1, ease: 'settle' }, .6)
-      .from($$('text', m), { opacity: 0, y: 6, duration: .6, stagger: .05 }, 1)
-      .from(m.querySelector('.pin'), { scale: 0, transformOrigin: 'center', duration: .8, ease: 'back.out(2.2)' }, 1.4)
+    const tl = gsap.timeline({ scrollTrigger: { trigger: m, start: 'top 90%', once: true } });
+    tl.to(roads.filter((r) => !r.classList.contains('rail')), { strokeDashoffset: 0, duration: 1.1, ease: 'architect', stagger: .05 })
+      .from(m.querySelector('.rail'), { opacity: 0, duration: .5 }, .25)
+      .from(m.querySelector('.park'), { opacity: 0, scale: .8, transformOrigin: 'center', duration: .6, ease: 'settle' }, .35)
+      .from($$('text', m), { opacity: 0, y: 6, duration: .4, stagger: .03 }, .6)
+      .from(m.querySelector('.pin'), { scale: 0, transformOrigin: 'center', duration: .5, ease: 'back.out(2.2)' }, .85)
       .call(pulse);
     const len = walk.getTotalLength(); const o = { t: 0 };
     tl.to(o, { t: 1, duration: 3.2, ease: 'quiet', repeat: -1, repeatDelay: 1.2, onUpdate: () => { const p = walk.getPointAtLength(o.t * len); walker.setAttribute('cx', String(p.x)); walker.setAttribute('cy', String(p.y)); } }, 1.8);

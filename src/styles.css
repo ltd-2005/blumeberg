@@ -228,7 +228,7 @@ main { position: relative; z-index: 2; background: var(--paper); transition: bac
 
 /* Pixel reveal used in the panel and elsewhere */
 .pix .ph-in { filter: blur(22px) saturate(.4) contrast(1.4); transform: scale(1.18); }
-.pix.is-in .ph-in { filter: none; transform: scale(1); transition: filter .5s steps(5, end), transform .7s var(--settle); }
+.pix.is-in .ph-in { filter: none; transform: scale(1); transition: filter .35s steps(5, end), transform .45s var(--settle); }
 
 /* ============ HOME: one screen, hero only ============ */
 body.is-home .ftr { display: none; }
@@ -489,7 +489,7 @@ body.is-home .ftr { display: none; }
 .cmp-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
 .hbar { display: grid; grid-template-columns: 170px 1fr 44px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .hbar__track { height: 10px; border-radius: 99px; background: var(--paper-2); overflow: hidden; }
-.hbar__fill { height: 100%; border-radius: 99px; background: var(--ink); transform-origin: 0 50%; transition: transform 1.1s var(--settle); }
+.hbar__fill { height: 100%; border-radius: 99px; background: var(--ink); transform-origin: 0 50%; transition: transform .7s var(--settle); }
 .hbar b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .hbar { grid-template-columns: 1fr 44px; } .hbar__track { grid-column: 1 / -1; grid-row: 2; } }
 

@@ -88,8 +88,8 @@ export function initMenu() {
   let open = false, coverT = 0;
   const set = (v: boolean) => {
     open = v; clearTimeout(coverT); if (v) coverT = window.setTimeout(() => open && setCovered(true), env.reduced ? 250 : 950); else setCovered(false); b.setAttribute('aria-expanded', String(v)); document.body.classList.toggle('menu-open', v);
-    if (v) { m.hidden = false; lenis?.stop(); gsap.fromTo(m, { clipPath: 'circle(0% at calc(100% - 36px) 36px)' }, { clipPath: 'circle(150% at calc(100% - 36px) 36px)', duration: env.reduced ? .2 : .9, ease: 'architect' }); gsap.from($$('#menu nav a'), { yPercent: 60, opacity: 0, duration: .9, ease: 'settle', stagger: .06, delay: .2 }); }
-    else { lenis?.start(); gsap.to(m, { clipPath: 'circle(0% at calc(100% - 36px) 36px)', duration: env.reduced ? .2 : .7, ease: 'architect', onComplete: () => { m.hidden = true; } }); }
+    if (v) { m.hidden = false; lenis?.stop(); gsap.fromTo(m, { clipPath: 'circle(0% at calc(100% - 36px) 36px)' }, { clipPath: 'circle(150% at calc(100% - 36px) 36px)', duration: env.reduced ? .2 : .6, ease: 'architect' }); gsap.from($$('#menu nav a'), { yPercent: 60, opacity: 0, duration: .6, ease: 'settle', stagger: .04, delay: .1 }); }
+    else { lenis?.start(); gsap.to(m, { clipPath: 'circle(0% at calc(100% - 36px) 36px)', duration: env.reduced ? .2 : .5, ease: 'architect', onComplete: () => { m.hidden = true; } }); }
   };
   b.addEventListener('click', () => set(!open));
   m.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
@@ -312,7 +312,34 @@ const kinds: Record<string, gsap.TweenVars> = {
 };
 const clips: Record<string, string> = { clipL: 'inset(0 100% 0 0)', clipR: 'inset(0 0 0 100%)', clipB: 'inset(100% 0 0 0)', clipUp: 'inset(0 0 100% 0)', circle: 'circle(0% at 50% 60%)' };
 
+// Reveal timing. Everything that enters on scroll starts a little before it reaches the screen, so nothing is caught waiting,
+// and a list never staggers for longer than MAX_STAGGER in total however many items it has.
+const EARLY = 'top bottom+=80';    // blocks, cards and photos: 80px before they scroll into view
+const EARLY_TEXT = 'top 98%';      // headings and paragraphs: just as they appear, so the rise is still seen
+const MAX_STAGGER = .3;
+const each = (n: number, step: number) => n > 1 ? Math.min(step, MAX_STAGGER / (n - 1)) : 0;
+// Safety net: any reveal whose trigger was missed (a jump, a resize, a refresh mid-scroll) but whose element is already on or
+// above the screen plays straight away, so nothing is ever left hidden.
+let pending: gsap.core.Tween[] = [];
+function sweep() {
+  if (!pending.length) return;
+  const h = innerHeight;
+  pending = pending.filter((t) => {
+    if (t.progress() > 0 || t.isActive()) return false;
+    const st = t.scrollTrigger; const el = st?.trigger as Element | undefined;
+    if (!st || !el || !el.isConnected) return false;
+    if (el.getBoundingClientRect().top > h) return true;
+    st.kill(false, true); t.play(); return false;
+  });
+}
+let swept = false;
+function track(t: gsap.core.Tween) {
+  pending.push(t);
+  if (!swept) { swept = true; ScrollTrigger.addEventListener('scrollEnd', sweep); ScrollTrigger.addEventListener('refresh', () => requestAnimationFrame(sweep)); }
+}
+
 export function reveals(root: HTMLElement) {
+  pending = [];
   // Split headings: masked lines rise. Accent words (<em>) sit inside the same lines and are moved by the same tween,
   // and keep their accent colour from CSS the whole time (no colour fade after the reveal).
   $$('[data-split]', root).forEach((el) => {
@@ -321,17 +348,18 @@ export function reveals(root: HTMLElement) {
     const st = SplitText.create(el, { type: mode === 'chars' ? 'lines,chars' : 'lines', mask: 'lines', linesClass: 'line', charsClass: 'char', aria: 'auto' } as any);
     // Whole lines rise flat (no tilt, no per-letter stagger), so the first and last word of a line, black or red, land on the same frame.
     // Page titles are still split into letters for the cursor-driven kinetic type.
-    gsap.from(st.lines, {
-      yPercent: 135, duration: 1.15, ease: 'settle', stagger: .09,
-      scrollTrigger: el.hasAttribute('data-now') ? undefined : { trigger: el, start: 'top 88%', once: true },
+    const t = gsap.from(st.lines, {
+      yPercent: 135, duration: .75, ease: 'settle', stagger: each(st.lines.length, .06),
+      scrollTrigger: el.hasAttribute('data-now') ? undefined : { trigger: el, start: EARLY_TEXT, once: true },
       delay: el.hasAttribute('data-now') ? +(el.dataset.delay || .1) : 0,
     });
+    if (t.scrollTrigger) track(t);
   });
   // Words surface from blur
   $$('[data-words]', root).forEach((el) => {
     if (env.reduced) return;
     const st = SplitText.create(el, { type: 'words', aria: 'auto' } as any);
-    gsap.from(st.words, { opacity: 0, y: 14, filter: env.lowPower ? 'none' : 'blur(6px)', duration: .9, ease: 'settle', stagger: .025, scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+    track(gsap.from(st.words, { opacity: 0, y: 14, filter: env.lowPower ? 'none' : 'blur(6px)', duration: .55, ease: 'settle', stagger: each(st.words.length, .02), scrollTrigger: { trigger: el, start: EARLY_TEXT, once: true } }));
   });
   // Named-direction reveals, siblings staggered
   const groups = new Map<Element, HTMLElement[]>();
@@ -340,23 +368,23 @@ export function reveals(root: HTMLElement) {
     els.forEach((el, i) => {
       const k = el.dataset.r!;
       if (env.reduced) { gsap.set(el, { opacity: 1 }); return; }
-      const delay = (i % 6) * .05;
-      const trig = { trigger: el, start: 'top 90%', once: true };
+      const delay = Math.min(i, 5) * .04;   // at most .2 s behind the first sibling
+      const trig = { trigger: el, start: EARLY, once: true };
       if (k === 'dots') {
         // halftone reveal: the block arrives as a field of dots that swell until they join up
         gsap.set(el, { opacity: 1 }); el.classList.add('dotmask');
-        gsap.fromTo(el, { '--d': 0 }, { '--d': 1, duration: .8, ease: 'quiet', delay, scrollTrigger: trig, onComplete: () => { el.classList.remove('dotmask'); el.style.removeProperty('--d'); } });
+        track(gsap.fromTo(el, { '--d': 0 }, { '--d': 1, duration: .5, ease: 'quiet', delay, scrollTrigger: trig, onComplete: () => { el.classList.remove('dotmask'); el.style.removeProperty('--d'); } }));
       } else if (clips[k]) {
         gsap.set(el, { opacity: 1 });
         const inner = el.querySelector('.ph-in');
-        gsap.fromTo(el, { clipPath: clips[k] }, { clipPath: k === 'circle' ? 'circle(75% at 50% 50%)' : 'inset(0 0% 0 0%)', duration: .7, ease: 'architect', delay, scrollTrigger: trig, clearProps: 'clipPath' });
+        track(gsap.fromTo(el, { clipPath: clips[k] }, { clipPath: k === 'circle' ? 'circle(75% at 50% 50%)' : 'inset(0 0% 0 0%)', duration: .5, ease: 'architect', delay, scrollTrigger: trig, clearProps: 'clipPath' }));
         // the settle is a plain transform; the photo's own hover transition is switched off while it runs so the two do not fight
-        if (inner) gsap.fromTo(inner, { scale: 1.3 }, { scale: 1, duration: .95, ease: 'settle', delay, scrollTrigger: trig, onStart: () => inner.classList.add('is-settling'), onComplete: () => { gsap.set(inner, { clearProps: 'transform' }); inner.classList.remove('is-settling'); } });
+        if (inner) track(gsap.fromTo(inner, { scale: 1.3 }, { scale: 1, duration: .65, ease: 'settle', delay, scrollTrigger: trig, onStart: () => inner.classList.add('is-settling'), onComplete: () => { gsap.set(inner, { clearProps: 'transform' }); inner.classList.remove('is-settling'); } }));
       } else {
         const ease = k === 'dropTilt' ? 'back.out(1.4)' : 'settle';
-        const to: gsap.TweenVars = { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0, rotateX: 0, duration: .7, ease, delay, scrollTrigger: trig, clearProps: 'transform,willChange' };
+        const to: gsap.TweenVars = { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0, rotateX: 0, duration: .5, ease, delay, scrollTrigger: trig, clearProps: 'transform,willChange' };
         if (k === 'blur') { to.filter = 'blur(0px)'; to.clearProps = 'filter,transform,willChange'; }
-        gsap.fromTo(el, { opacity: 0, ...kinds[k] }, to);
+        track(gsap.fromTo(el, { opacity: 0, ...kinds[k] }, to));
       }
     });
   });
@@ -375,13 +403,13 @@ export function reveals(root: HTMLElement) {
     gsap.fromTo(el, { xPercent: 0, y: 0 }, { xPercent: -18, y: 240, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top top', end: 'bottom top', scrub: true } });
   });
   // Hairlines
-  $$('[data-line]', root).forEach((el) => { gsap.fromTo(el, { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: 1.4, ease: 'architect', scrollTrigger: { trigger: el, start: 'top 92%', once: true } }); });
+  $$('[data-line]', root).forEach((el) => { gsap.fromTo(el, { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: .8, ease: 'architect', scrollTrigger: { trigger: el, start: EARLY_TEXT, once: true } }); });
   // Count-ups (final value stays in the HTML)
   $$('[data-count]', root).forEach((el) => {
     const end = +el.dataset.count!; const dec = +(el.dataset.dec || 0); const suf = el.dataset.suffix || ''; const o = { v: 0 };
     if (env.reduced) return;
     el.textContent = (0).toFixed(dec) + suf;
-    gsap.to(o, { v: end, duration: 2, ease: 'settle', scrollTrigger: { trigger: el, start: 'top 90%', once: true }, onUpdate: () => (el.textContent = o.v.toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf) });
+    gsap.to(o, { v: end, duration: 1.2, ease: 'settle', scrollTrigger: { trigger: el, start: EARLY_TEXT, once: true }, onUpdate: () => (el.textContent = o.v.toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf) });
   });
   // Soft filter bands: images sharpen as they reach centre
   if (!env.reduced && !env.lowPower) $$('[data-soft]', root).forEach((el) => {
