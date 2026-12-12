@@ -41,6 +41,7 @@ export function initTheme() {
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('blumeberg-theme', root.dataset.theme); } catch {}
+    const meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]'); if (meta) meta.content = dark ? '#ECEDEA' : '#121416';
     tick();
     dispatchEvent(new Event('themechange'));
   });

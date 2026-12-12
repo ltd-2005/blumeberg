@@ -172,6 +172,9 @@ body.menu-open .hdr { color: var(--paper); background: transparent; border-color
 /* one blade: everything beyond one side of the octagon. It reaches from the centre past the farthest corner of the screen. */
 .iris__blade { position: absolute; left: 50%; top: 50%; width: 80vmax; height: 160vmax; margin-top: -80vmax; transform-origin: 0 50%; background: var(--ink); border-left: 1.2px solid color-mix(in oklab, var(--paper) 22%, var(--ink)); will-change: transform; backface-visibility: hidden; }
 .iris-label { position: fixed; z-index: 151; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--paper); font-family: var(--f-display); font-size: clamp(40px, 8vw, 120px); font-weight: 640; font-stretch: 125%; letter-spacing: -.04em; opacity: 0; }
+/* Dark theme: the aperture stays dark (the same #17191B as the welcome screen it takes over from), so there is no light flash between pages. */
+:root[data-theme="dark"] .iris__blade { background: #17191B; border-left-color: rgba(232, 233, 229, .16); }
+:root[data-theme="dark"] .iris-label { color: var(--ink); }
 
 /* The welcome screen's styles are inline in index.html. index.html also hides the page (in a cascade layer) until this file has arrived; this unlayered rule shows it again. */
 body > * { visibility: visible; }
