@@ -57,22 +57,31 @@ export function statsBlock() {
 // A wide photo between two sections: 21:9 on computers, 4:3 on phones
 export const photoBand = (img: Img) => `<figure class="pband wrap" data-r="clipB"><div class="pband__f" data-drift>${ph(img, { ratio: 'auto', sizes: '114vw' })}</div></figure>`;
 
+// Renting for the first time: each step is a full-screen sheet. On scroll the next one rises from the bottom at a slant
+// and settles flat over the screen while the one under it fades and sinks a little. Transform and opacity only.
 export function stackBlock() {
-  return `<section class="sec wrap" aria-labelledby="first-h" style="padding-top:0" data-zone="dark">
-  <h2 class="h2" id="first-h" data-split data-kin style="margin-bottom:56px;max-width:16ch">Renting for the <em>first time</em></h2>
-  <div class="stack" data-stack>
-    ${rentalSteps.map((s, i) => `<article class="stack__card">
-      <div class="stack__txt"><div class="stack__num" aria-hidden="true">${i + 1}</div><div><h3 class="h3" style="margin-bottom:14px">${s.t}</h3><p class="muted" style="max-width:38ch">${rich(s.b)}</p></div></div>
-      <div data-drift>${ph(s.img, { ratio: 'auto' })}</div><div class="stack__veil"></div>
-    </article>`).join('')}
+  return `<section class="fstack" aria-labelledby="first-h" data-zone="dark">
+  <div class="wrap fstack__head"><h2 class="h2" id="first-h" data-split data-kin style="max-width:16ch">Renting for the <em>first time</em></h2></div>
+  <div class="fstack__run" data-fstack style="--steps:${rentalSteps.length}">
+    <div class="fstack__stage">
+      ${rentalSteps.map((s, i) => `<article class="fstack__panel" aria-label="Step ${i + 1} of ${rentalSteps.length}">
+        <div class="fstack__txt"><div class="stack__num" aria-hidden="true">${i + 1}</div><div><h3 class="h3" style="margin-bottom:14px">${s.t}</h3><p class="muted" style="max-width:38ch">${rich(s.b)}</p></div></div>
+        <div class="fstack__pic" data-drift>${ph(s.img, { ratio: 'auto' })}</div>
+      </article>`).join('')}
+    </div>
   </div>
 </section>`;
 }
 export function mountStack(root: HTMLElement) {
-  if (env.reduced || env.mobile) return;
-  const sc = $$('.stack__card', root);
-  sc.forEach((c, i) => { if (i === sc.length - 1) return;
-    gsap.to(c, { scale: .9, ease: 'none', scrollTrigger: { trigger: sc[i + 1], start: 'top bottom', end: 'top 12%', scrub: true } });
-    gsap.to(c.querySelector('.stack__veil'), { opacity: .4, ease: 'none', scrollTrigger: { trigger: sc[i + 1], start: 'top bottom', end: 'top 12%', scrub: true } });
+  const run = $('[data-fstack]', root); if (!run || env.reduced) return;
+  const ps = $$('.fstack__panel', run); if (ps.length < 2) return;
+  run.classList.add('is-live');
+  gsap.set(ps.slice(1), { yPercent: 104, rotation: -7, transformOrigin: '50% 0%' });
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: run, start: 'top top', end: 'bottom bottom', scrub: true } });
+  ps.forEach((p, i) => { if (!i) return;
+    tl.to(p, { yPercent: 0, duration: 1, ease: 'power2.out' }, i - 1)
+      .to(p, { rotation: 0, duration: 1, ease: 'power3.out' }, i - 1)
+      .to(ps[i - 1], { yPercent: 7, scale: .94, opacity: .15, duration: 1, ease: 'power1.in' }, i - 1);
   });
+  tl.to({}, { duration: .3 });   // a short hold on the last step before the section scrolls away
 }
