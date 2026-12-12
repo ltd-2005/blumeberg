@@ -2,48 +2,35 @@ import { setCovered, onCovered, perf, onTier } from './perf';
 import { gsap, ScrollTrigger, SplitText, env, $, $$, pointer, clamp, lenis, fontsReady, scrollPos, place, spot, mainBottom, footerSeen } from './core';
 import { shop } from '../data';
 
-/* ---------- Sound (synthesised, on by default) ----------
-   Browsers only let audio start after a real gesture (click, tap or key), so the AudioContext is created and resumed
-   on the visitor's first one. Until then sounds are skipped silently, never queued. A visitor who turns sound off
-   keeps that choice (localStorage). */
-let ctx: AudioContext | null = null, out: GainNode | null = null;
-const SOUND_KEY = 'blumeberg-sound';
-export const sound = { on: (() => { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch { return true; } })() };
-function unlock() {
-  if (!ctx) {
-    try { ctx = new (window.AudioContext || (window as any).webkitAudioContext)(); } catch { return; }
-    out = ctx.createGain(); out.gain.value = .6; out.connect(ctx.destination);
-  }
-  if (ctx.state !== 'running') ctx.resume().catch(() => {});
-}
-/* null until the first gesture has started audio */
-function ac() { return ctx && out && ctx.state === 'running' ? ctx : null; }
-function noise(c: AudioContext, t0: number, dur: number, freq: number, gain: number) {
-  const len = Math.floor(c.sampleRate * dur); const buf = c.createBuffer(1, len, c.sampleRate);
+/* ---------- Sound (synthesised, on by default; the visitor's choice is remembered) ---------- */
+let ctx: AudioContext | null = null;
+let savedSound: string | null = null; try { savedSound = localStorage.getItem('blumeberg-sound'); } catch {}
+export const sound = { on: savedSound !== 'off' };
+// browsers only let a page make sound after the visitor has clicked or pressed a key on it, so nothing plays before that
+const mayPlay = () => sound.on && ((navigator as any).userActivation ? (navigator as any).userActivation.hasBeenActive : true);
+function ac() { if (!ctx) ctx = new (window.AudioContext || (window as any).webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+function noise(t0: number, dur: number, freq: number, gain: number) {
+  const c = ac(); const len = Math.floor(c.sampleRate * dur); const buf = c.createBuffer(1, len, c.sampleRate);
   const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
   const src = c.createBufferSource(); src.buffer = buf;
   const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2;
   const g = c.createGain(); g.gain.value = gain;
-  src.connect(f).connect(g).connect(out!); src.start(t0);
+  src.connect(f).connect(g).connect(c.destination); src.start(t0);
 }
-export function shutter() { const c = sound.on && ac(); if (!c) return; const t = c.currentTime; noise(c, t, .05, 2400, .5); noise(c, t + .07, .07, 1500, .4); }
+export function shutter() { if (!mayPlay()) return; const c = ac(); const t = c.currentTime; noise(t, .05, 2400, .5); noise(t + .07, .07, 1500, .4); }
 export function tick() {
-  const c = sound.on && ac(); if (!c) return; const o = c.createOscillator(); const g = c.createGain();
+  if (!mayPlay()) return; const c = ac(); const o = c.createOscillator(); const g = c.createGain();
   o.frequency.value = 1900; o.type = 'sine'; g.gain.setValueAtTime(.05, c.currentTime); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + .05);
-  o.connect(g).connect(out!); o.start(); o.stop(c.currentTime + .06);
+  o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + .06);
 }
 export function initSound() {
-  const b = $('[data-sound]');
-  const show = () => { if (!b) return; b.textContent = sound.on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(sound.on)); };
+  const b = $('[data-sound]'); if (!b) return;
+  const show = () => { b.textContent = sound.on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(sound.on)); };
   show();
-  /* first gesture anywhere starts audio (capture phase, so it runs before the click's own sound) */
-  const gestures = ['pointerdown', 'keydown', 'touchend', 'click'] as const;
-  const first = () => { if (!sound.on) return; unlock(); if (ctx?.state === 'running') gestures.forEach((e) => removeEventListener(e, first, true)); };
-  gestures.forEach((e) => addEventListener(e, first, { capture: true, passive: true }));
-  b?.addEventListener('click', () => {
+  b.addEventListener('click', () => {
     sound.on = !sound.on; show();
-    try { localStorage.setItem(SOUND_KEY, sound.on ? 'on' : 'off'); } catch {}
-    if (sound.on) { unlock(); ctx?.resume().then(() => shutter()).catch(() => {}); }
+    try { localStorage.setItem('blumeberg-sound', sound.on ? 'on' : 'off'); } catch {}
+    if (sound.on) shutter();
   });
 }
 
@@ -587,20 +574,28 @@ void main(){
 // older WebGL falls back to a float version at the highest precision the chip offers.
 const HASH_INT = 'float hash(vec2 p){ uvec2 v = uvec2(ivec2(p) + 4096) * 1664525u + 1013904223u; v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u; v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u; return float((v.x ^ v.y) >> 8u) * (1. / 16777216.); }';
 const HASH_FLOAT = 'float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }';
-export function ditherField(cv: HTMLCanvasElement) {
-  const opts = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' as const };
-  const gl2 = cv.getContext('webgl2', opts) as WebGL2RenderingContext | null;
-  const gl = (gl2 || cv.getContext('webgl', opts)) as WebGLRenderingContext | null;
-  if (!gl) return halftoneField(cv);
-  const VERT = gl2 ? '#version 300 es\nin vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }' : 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }';
-  const FRAG = gl2
-    ? '#version 300 es\nprecision highp float;\nout vec4 outC;\n' + DITHER_FRAG.replace('HASH', HASH_INT).replace('gl_FragColor', 'outC')
-    : '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' + DITHER_FRAG.replace('HASH', HASH_FLOAT);
-  const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const prog = gl.createProgram()!; gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn('dither', gl.getProgramInfoLog(prog)); return () => {}; }
-  gl.useProgram(prog); const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+// A field's WebGL context and program, kept with its canvas: the page's own field canvas is reused from page to page (see main.ts),
+// because creating a WebGL context makes the page wait for the graphics card (up to 150 ms on a page change).
+const glOf = new WeakMap<HTMLCanvasElement, { gl: WebGLRenderingContext; prog: WebGLProgram }>();
+export function ditherField(cv: HTMLCanvasElement, keep = false) {
+  let kept = glOf.get(cv);
+  if (!kept) {
+    const opts = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' as const };
+    const gl2 = cv.getContext('webgl2', opts) as WebGL2RenderingContext | null;
+    const gl = (gl2 || cv.getContext('webgl', opts)) as WebGLRenderingContext | null;
+    if (!gl) return halftoneField(cv);
+    const VERT = gl2 ? '#version 300 es\nin vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }' : 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }';
+    const FRAG = gl2
+      ? '#version 300 es\nprecision highp float;\nout vec4 outC;\n' + DITHER_FRAG.replace('HASH', HASH_INT).replace('gl_FragColor', 'outC')
+      : '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' + DITHER_FRAG.replace('HASH', HASH_FLOAT);
+    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = gl.createProgram()!; gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn('dither', gl.getProgramInfoLog(prog)); return () => {}; }
+    gl.useProgram(prog); const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    kept = { gl, prog }; if (keep) glOf.set(cv, kept);
+  }
+  const { gl, prog } = kept;
   const U = (n: string) => gl.getUniformLocation(prog, n);
   const uRes = U('uRes'), uT = U('uT'), uM = U('uM'), uMv = U('uMv'), uHi = U('uHi'), uLo = U('uLo'), uHiA = U('uHiA'), uLoA = U('uLoA');
   cv.classList.add('is-dither');
@@ -629,7 +624,7 @@ export function ditherField(cv: HTMLCanvasElement) {
   let lastZone = document.documentElement.classList.contains('zone-dark'), lastTheme = document.documentElement.dataset.theme;
   const mo = new MutationObserver(() => { const z = document.documentElement.classList.contains('zone-dark'), th = document.documentElement.dataset.theme; if (z === lastZone && th === lastTheme) return; lastZone = z; lastTheme = th; [0, 250, 500, 950].forEach((ms) => setTimeout(() => { colours(); draw(0); }, ms)); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
   const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { rect = e.boundingClientRect; pl = { left: rect.left, top: rect.top + scrollPos(), width: rect.width, height: rect.height }; } }); io.observe(cv);
-  const off = () => { ro.disconnect(); io.disconnect(); mo.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+  const off = () => { ro.disconnect(); io.disconnect(); mo.disconnect(); if (!keep) gl.getExtension('WEBGL_lose_context')?.loseContext(); };
   if (env.reduced) return off;
   let acc = 0;
   // about 30 redraws a second; 20 on slower machines. Paused while a window covers the page.

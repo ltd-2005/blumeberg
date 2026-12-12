@@ -18,7 +18,8 @@ type Page = { title: string; label: string; render(): string; mount(root: HTMLEl
 const routes: Record<string, Page> = { '': home, shop: shopPage, rent, repairs, about, contact };
 
 const main = $('#main');
-let current = ''; let ctx: gsap.Context | null = null; let cleanups: (() => void)[] = []; let navs = 0; let busy = false; let queued = false;
+let fieldCv: HTMLCanvasElement | null = null;
+let current = ''; let ctx: gsap.Context | null = null; let ftrCtx: gsap.Context | null = null; let cleanups: (() => void)[] = []; let navs = 0; let busy = false; let queued = false;
 
 const parse = () => { const h = location.hash; if (h && !h.startsWith('#/')) return null; const [name = '', sub] = h.replace(/^#\/?/, '').split('/'); return { name: routes[name] ? name : '', sub }; };
 
@@ -68,7 +69,9 @@ async function go(first = false) {
   // once it opens instead of running unseen while the page builds. The aperture itself runs on the compositor, not on GSAP.
   const hold = !first || welcomeShown();
   if (hold) gsap.globalTimeline.pause();
-  cleanups.forEach((f) => f()); cleanups = []; ctx?.revert(); ScrollTrigger.getAll().forEach((t) => t.kill());
+  // the old page's animations are stopped, not rewound: rewinding restored the inline styles of hundreds of elements that are thrown
+  // away on the next line (up to 140 ms on a page change). The footer's letters live outside the page, so their entrance is rewound.
+  cleanups.forEach((f) => f()); cleanups = []; ctx?.kill(false); ftrCtx?.revert(); ScrollTrigger.getAll().forEach((t) => t.kill());
   main.innerHTML = page.render(); document.title = page.title; current = r.name;
   scrollTop(); setNav(r.name); document.body.classList.toggle('is-home', r.name === '');
   // the new page's first style and layout get a frame of their own, so building the page comes in a few shorter pieces
@@ -77,13 +80,18 @@ async function go(first = false) {
   if (hold) await frame();
   ctx = gsap.context(() => {
     const c = page.mount(main, r.sub); if (c) cleanups.push(c);
-    reveals(main); footerAnim();
+    reveals(main);
   }, main);
+  ftrCtx = gsap.context(footerAnim);
   if (hold) await frame();
   rollLabels(main); magnets(main); glints(main); tilts(main); drift(main);
   $$('[data-marquee]', main).forEach((m) => cleanups.push(marquee(m)));
   cleanups.push(pans(main), kinetic(main), zones(main)); primeImages(main);
-  $$('canvas[data-dots]', main).forEach((c) => cleanups.push(ditherField(c as HTMLCanvasElement)));
+  // the page's dither field reuses the last page's canvas and its WebGL context (a new context makes the page wait for the graphics card)
+  $$<HTMLCanvasElement>('canvas[data-dots]', main).forEach((c) => {
+    if (fieldCv) { fieldCv.className = c.className; c.replaceWith(fieldCv); c = fieldCv; } else fieldCv = c;
+    cleanups.push(ditherField(c, true));
+  });
   ScrollTrigger.refresh();
   // a page that builds something heavy (the home page's 3D scene) gets time to do it while it is covered, so the opening does not stutter:
   // up to 1.2 s behind the aperture, up to 4 s behind the welcome screen (which is counting anyway)
