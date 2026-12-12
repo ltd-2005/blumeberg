@@ -259,7 +259,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const spill = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 0, 2); scene.add(l); return { l, w: 0 }; });
   // ...and the cards seen from the camera's centre, for the reflections in its glass and chrome (6G: 128 px cube, one face a frame plus the one facing the viewer)
   const cubeRT = new THREE.WebGLCubeRenderTarget(perf.tier >= 2 ? 64 : 128, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-  const cubeCam = new THREE.CubeCamera(.1, 60, cubeRT); const faceCams = cubeCam.children as THREE.PerspectiveCamera[]; let cubeReady = false, face = 0;
+  const cubeCam = new THREE.CubeCamera(.1, 60, cubeRT); const faceCams = cubeCam.children as THREE.PerspectiveCamera[]; let cubeReady = false, face = 0, cubeTick = 0;
   const CU = { uCardCube: { value: cubeRT.texture }, uCubePos: { value: new THREE.Vector3() }, uCardLight: { value: 2 } };
 
   // centrepiece
@@ -610,9 +610,12 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const modelWas = model.visible; model.visible = false; cutQuad.visible = false;
     if (!cubeReady) { cubeCam.update(renderer, scene); cubeReady = true; }
     else {
-      cubeCam.updateMatrixWorld(true); face = (face + 1) % 5; const other = face >= 4 ? 5 : face;
-      cubeRT.texture.mipmapsAutoUpdate = false; renderer.setRenderTarget(cubeRT, 4); renderer.render(scene, faceCams[4]);
-      cubeRT.texture.mipmapsAutoUpdate = true; renderer.setRenderTarget(cubeRT, other); renderer.render(scene, faceCams[other]);
+      // every other frame: the reflection trails the cards by one frame, which cannot be seen, and saves two scene renders a frame
+      if ((cubeTick = (cubeTick + 1) % 2) === 0) {
+        cubeCam.updateMatrixWorld(true); face = (face + 1) % 5; const other = face >= 4 ? 5 : face;
+        cubeRT.texture.mipmapsAutoUpdate = false; renderer.setRenderTarget(cubeRT, 4); renderer.render(scene, faceCams[4]);
+        cubeRT.texture.mipmapsAutoUpdate = true; renderer.setRenderTarget(cubeRT, other); renderer.render(scene, faceCams[other]);
+      }
     }
     model.visible = modelWas;
 

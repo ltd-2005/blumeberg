@@ -9,11 +9,21 @@ let coverTimer = 0;
 let stopMarquee: (() => void) | null = null;
 let current: Product | null = null; let returnFocus: HTMLElement | null = null; let origin: DOMRect | null = null;
 
+const BENCH: [string, [string, string]][] = [
+  ['Repair bench, loupe and screwdrivers', ['#B4B8B6', '#373B3B']],
+  ['Open shutter assembly under a lamp', ['#C2BDB3', '#3B362F']],
+  ['Tomasz at the bench, head down over a shutter', ['#B3B6B5', '#2E3231']],
+  ['Repair room downstairs, bench lamp on', ['#8F8A80', '#2A2824']],
+];
+
 const closeSvg = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1 1 13" stroke="currentColor" stroke-width="1.6"/></svg>`;
 
 function html(p: Product) {
   const i = products.indexOf(p); const next = products[(i + 1) % products.length];
-  const imgs = [p.img, ...p.gallery, { label: `${p.name}, serial plate and condition close-up`, tint: [p.img.tint[1], p.img.tint[0]] as [string, string], ratio: '16/10' }];
+  // the camera's own photos, then one of the workshop photos (how it was checked). Every label must be one of the 50 real photos:
+  // an invented label has no file and stays a halftone placeholder (it did: "<name>, serial plate and condition close-up").
+  const bench = BENCH[i % BENCH.length];
+  const imgs = [p.img, ...p.gallery, { label: bench[0], tint: bench[1], ratio: '16/10' }];
   // the marquee: what this camera is and what we did to it, with its own photos as pills between the words
   const word = (t: string) => `<span class="pmq__w">${t}</span>`; const pill = (im: typeof p.img) => `<span class="pmq__p">${ph(im, { ratio: 'auto' })}</span>`;
   const mq = [word(p.name), pill(p.img), word(p.year), word(p.condition), pill(imgs[1] || p.img), word('Opened'), word('Cleaned'), word('Timed'), pill(imgs[imgs.length - 1]), word('Test-rolled'), word(gbp(p.price)), pill(p.img), word('On Redchurch Street')];
