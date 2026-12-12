@@ -1,5 +1,5 @@
 import { setCovered, onCovered, perf, onTier } from './perf';
-import { gsap, ScrollTrigger, SplitText, env, $, $$, pointer, clamp, lenis, fontsReady, scrollPos, place, spot } from './core';
+import { gsap, ScrollTrigger, SplitText, env, $, $$, pointer, clamp, lenis, fontsReady, scrollPos, place, spot, mainBottom, footerSeen } from './core';
 import { shop } from '../data';
 
 /* ---------- Sound (synthesised, off by default) ---------- */
@@ -134,15 +134,20 @@ export function initCursor() {
   if (!env.finePointer) return;
   document.documentElement.classList.add('has-cursor');
   const c = $('.cursor'); const pill = $('.cursor__pill'); const txt = $('.cursor__text');
-  let word: string | null = null, under: Element | null = null, held = false, shown = false;
+  let word: string | null = null, under: Element | null = null, held = false, shown = false, lastHost: HTMLElement | null = null, small = false; const widths: Record<string, number> = {}; fontsReady.then(() => { for (const k in widths) delete widths[k]; word = null; });
   const apply = () => {
     const w = held ? 'Drag' : cursorForced || cursorWord(under);
+    // pointerover fires on every element the pointer crosses: the label is only rewritten (and measured) when the word changes,
+    // because writing it and reading its width forced a full layout of the page on each crossing
+    if (w !== word) {
+      if (w) { txt.textContent = w; pill.style.setProperty('--w', (widths[w] ??= Math.ceil(txt.scrollWidth) + 30) + 'px'); c.classList.add('is-label'); }
+      else c.classList.remove('is-label');
+    }
     word = w;
-    if (w) { txt.textContent = w; pill.style.setProperty('--w', Math.ceil(txt.scrollWidth) + 30 + 'px'); c.classList.add('is-label'); }
-    else c.classList.remove('is-label');
     // over small targets (links, chips, fields) the pill hangs just below the pointer so it never covers what you are about to press
-    const host = !held && !cursorForced && under ? (under.closest('[data-cursor], a[href], button, input, select, textarea, label, .acc__item, .kcard, [data-ba]') as HTMLElement | null) : null;
-    c.classList.toggle('is-small', !!w && !!host && host.getBoundingClientRect().height < 120);
+    const host = w && !held && !cursorForced && under ? (under.closest('[data-cursor], a[href], button, input, select, textarea, label, .acc__item, .kcard, [data-ba]') as HTMLElement | null) : null;
+    if (host !== lastHost) { lastHost = host; small = !!host && host.offsetHeight < 120; }
+    c.classList.toggle('is-small', !!w && !!host && small);
   };
   cursorSync = apply;
   // The cursor sits exactly on the pointer: its position is written straight from each mouse event, with no easing and no catch-up.
@@ -410,14 +415,14 @@ export function refreshSoon() { requestAnimationFrame(() => ScrollTrigger.refres
 /* ---------- Cursor parallax: anything with data-pan shifts by that many pixels with (or against) the cursor ---------- */
 export function pans(root: ParentNode) {
   if (!env.finePointer || env.reduced) return () => {};
-  const els = $$('[data-pan]', root).map((el) => ({ el, d: +el.dataset.pan!, x: 0, y: 0, on: true }));
+  const els = $$('[data-pan]', root).map((el) => ({ el, d: +el.dataset.pan!, x: 0, y: 0, on: true, ftr: !!el.closest('.ftr') }));
   if (!els.length) return () => {};
   // elements that are off screen are left alone
   const io = new IntersectionObserver((es) => es.forEach((e) => { const o = els.find((x) => x.el === e.target); if (o) o.on = e.isIntersecting; }), { rootMargin: '10%' });
   els.forEach((o) => io.observe(o.el));
   const fn = () => {
     els.forEach((o) => {
-      if (!o.on) return;
+      if (!o.on || perf.covered || (o.ftr && !footerSeen())) return;
       const tx = pointer.moved ? pointer.nx * o.d : 0, ty = pointer.moved ? pointer.ny * o.d * .7 : 0;
       if (Math.abs(tx - o.x) < .01 && Math.abs(ty - o.y) < .01) return;
       // follows the pointer with no delay; only the very first jump (pointer arriving on the page) is eased in
@@ -448,7 +453,7 @@ export function kinetic(root: ParentNode) {
     const k = 1 - Math.pow(1 - .16, Math.min(dms, 100) / 16.67);
     const s = scrollPos(); const still = pointer.x === px && pointer.y === py && s === ps; px = pointer.x; py = pointer.y; ps = s;
     heads.forEach((o) => {
-      if (!o.on || !o.chars.length || (still && !o.busy)) return;
+      if (!o.on || !o.chars.length || (still && !o.busy) || perf.covered) return;   // nothing under a product window or the menu
       const sp = spot(o.pl); const hr = { left: sp.left, top: sp.top, bottom: sp.top + sp.height };   // from the measured place, no layout read
       let busy = false;
       const near = pointer.moved && pointer.y > hr.top - 160 && pointer.y < hr.bottom + 160;
@@ -554,7 +559,9 @@ export function ditherField(cv: HTMLCanvasElement) {
   const uRes = U('uRes'), uT = U('uT'), uM = U('uM'), uMv = U('uMv'), uHi = U('uHi'), uLo = U('uLo'), uHiA = U('uHiA'), uLoA = U('uLoA');
   cv.classList.add('is-dither');
   const CELL = env.lowPower || env.mobile ? 4 : 3;   // one dither pixel is this many screen pixels
-  let W = 1, H = 1, vis = true, t = Math.random() * 40, mx = .5, my = .5, mv = 0, lx = 0, ly = 0, rect: { left: number; top: number; width: number; height: number } = cv.getBoundingClientRect(), pl = place(cv); const stuck = !!cv.closest('.ftr');
+  let W = 1, H = 1, vis = true, t = Math.random() * 40, mx = .5, my = .5, mv = 0, lx = 0, ly = 0, rect: { left: number; top: number; width: number; height: number } = cv.getBoundingClientRect(), pl = place(cv); const ftr = cv.closest('.ftr') as HTMLElement | null; const stuck = !!ftr;
+  // footer canvas: its offset inside the footer and the footer's height, measured on resize; its screen position then comes from main's bottom edge
+  let cOff = 0, fh = 0;
   // any CSS colour to 0..1 rgb, by painting one pixel (build tools rewrite colours, so the text form cannot be trusted)
   const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!; probe.canvas.width = probe.canvas.height = 1;
   const rgb = (s: string) => { probe.clearRect(0, 0, 1, 1); probe.fillStyle = '#000'; probe.fillStyle = s.trim(); probe.fillRect(0, 0, 1, 1); const d = probe.getImageData(0, 0, 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255]; };
@@ -565,13 +572,13 @@ export function ditherField(cv: HTMLCanvasElement) {
   };
   const draw = (dt: number) => {
     // the sticky footer moves against the page while it is revealed, so its field is measured; every other field follows the scroll position
-    t += dt; if (stuck) rect = cv.getBoundingClientRect(); const top = stuck ? rect.top : pl.top - scrollPos();
+    t += dt; const top = stuck ? (ftr!.style.position === 'relative' ? mainBottom() : innerHeight - fh) + cOff : pl.top - scrollPos();
     const tx = pointer.moved ? (pointer.x - rect.left) / rect.width : .5, ty = pointer.moved ? 1 - (pointer.y - top) / rect.height : .5;
     const sp = Math.hypot(pointer.x - lx, pointer.y - ly) / Math.max(dt, .016) / 1400; lx = pointer.x; ly = pointer.y;
     mx = tx; my = ty; mv += (Math.min(1, sp) - mv) * Math.min(1, dt * 6);
     gl.uniform1f(uT, t); gl.uniform2f(uM, mx, my); gl.uniform1f(uMv, mv); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  const size = () => { rect = cv.getBoundingClientRect(); pl = place(cv); W = Math.max(2, Math.round(rect.width / CELL)); H = Math.max(2, Math.round(rect.height / CELL)); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); gl.uniform2f(uRes, W, H); colours(); draw(0); };
+  const size = () => { rect = cv.getBoundingClientRect(); pl = place(cv); if (ftr) { const fr = ftr.getBoundingClientRect(); cOff = rect.top - fr.top; fh = fr.height; } W = Math.max(2, Math.round(rect.width / CELL)); H = Math.max(2, Math.round(rect.height / CELL)); cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); gl.uniform2f(uRes, W, H); colours(); draw(0); };
   const ro = new ResizeObserver(size); ro.observe(cv);
   let lastZone = document.documentElement.classList.contains('zone-dark'), lastTheme = document.documentElement.dataset.theme;
   const mo = new MutationObserver(() => { const z = document.documentElement.classList.contains('zone-dark'), th = document.documentElement.dataset.theme; if (z === lastZone && th === lastTheme) return; lastZone = z; lastTheme = th; [0, 250, 500, 950].forEach((ms) => setTimeout(() => { colours(); draw(0); }, ms)); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
@@ -583,7 +590,7 @@ export function ditherField(cv: HTMLCanvasElement) {
   // While the pointer moves over a field it is redrawn every frame, so the glow never trails the pointer.
   let lpx = -1, lpy = -1;
   const fn = (_t: number, dms: number) => {
-    if (!vis || document.hidden || perf.covered) return; acc += dms;
+    if (!vis || document.hidden || perf.covered || (stuck && !footerSeen())) return; acc += dms;
     const moved = pointer.x !== lpx || pointer.y !== lpy; lpx = pointer.x; lpy = pointer.y;
     if (acc < (moved && perf.tier < 2 ? 0 : perf.tier >= 1 ? 50 : 33)) return; draw(Math.min(acc, 100) / 1000); acc = 0;
   };

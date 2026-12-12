@@ -55,6 +55,16 @@ export const scrollPos = () => (lenis ? lenis.scroll : scrollY);
 // Where an element sits on the page, measured once; spot() gives its live screen box from the scroll position alone.
 export function place(el: Element) { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top + scrollPos(), width: r.width, height: r.height }; }
 export const spot = (pl: { left: number; top: number; width: number; height: number }) => ({ left: pl.left, top: pl.top - scrollPos(), width: pl.width, height: pl.height });
+// The footer waits behind the page (sticky at the bottom, z-index under main) and is uncovered as main scrolls away, so an
+// IntersectionObserver always reports it as on screen. It is really seen only once main's bottom edge is above the bottom of the window.
+// Worked out from main's measured place and the scroll position, with no layout read per frame.
+let mainPl: ReturnType<typeof place> | null = null;
+export function mainBottom() {
+  const m = document.querySelector('main'); if (!m) return 0;
+  if (!mainPl) { mainPl = place(m); new ResizeObserver(() => { mainPl = place(m); }).observe(m); }
+  return mainPl.top + mainPl.height - scrollPos();
+}
+export const footerSeen = () => mainBottom() < innerHeight + 1;
 export const stopScroll = () => { lenis?.stop(); document.documentElement.style.overflow = 'hidden'; };
 export const startScroll = () => { lenis?.start(); document.documentElement.style.overflow = ''; };
 export const scrollTop = () => { lenis ? lenis.scrollTo(0, { immediate: true, force: true }) : scrollTo(0, 0); };
@@ -174,7 +184,8 @@ async function warmOtherPages() {
 // Placeholder image block. Caption doubles as the image-prompt heading.
 export function ph(img: Img, opts: { ratio?: string; cls?: string; eager?: boolean; zoom?: boolean; sizes?: string } = {}) {
   const r = opts.ratio || img.ratio || '4/5';
-  const p = photoOf(img); const up = opts.eager && !!opts.sizes && /^\d+vw$/.test(opts.sizes); const attrs = `alt="" loading="${opts.eager ? 'eager' : 'lazy'}" ${opts.eager ? 'fetchpriority="high"' : ''} ${up ? 'data-up' : ''} decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"`;
+  const p = photoOf(img); if (import.meta.env.DEV && !p && !img.src) console.warn("No photo file for", img.label);
+  const up = opts.eager && !!opts.sizes && /^\d+vw$/.test(opts.sizes); const attrs = `alt="" loading="${opts.eager ? 'eager' : 'lazy'}" ${opts.eager ? 'fetchpriority="high"' : ''} ${up ? 'data-up' : ''} decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"`;
   // sizes: lazy photos let the browser use their real laid-out width ("auto"); the rest give a best guess. Photos sit 24% larger than their frame.
   // an eager photo given in vw is turned into pixels here, with the 2x cap (the home page preload in index.html works out the same number)
   // It starts at half that (400 px at most), so the first screen is not held up by one big file, and is brought up to full size once the first screen is in

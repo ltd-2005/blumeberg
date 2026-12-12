@@ -1,7 +1,7 @@
 import { gsap, env } from './core';
 
 /* ---------- Frame monitor ----------
-   Watches how long real frames take. When frames keep running long (more than 3 in 10 slower than 25 ms over two seconds, after the first 3 seconds of a page),
+   Watches how long real frames take. When frames keep running long (more than 2 in 10 slower than 25 ms over two seconds, after the first 3 seconds of a page),
    the site drops one quality step and remembers it for the rest of the visit:
      tier 0  everything on
      tier 1  "lite": grain stops moving, background dither redraws less often, the 3D hero renders fewer pixels with lighter smoothing
@@ -44,7 +44,7 @@ export function initFrameMonitor() {
     if (dt > 1000) return;                       // a one-off stall (tab switch, debugger), not a slow machine
     n++; span += dt; if (dt > 25) slow++;
     if (span < 2000) return;
-    if (n >= 4 && slow / n > .3 && perf.tier < 2) { setTier(perf.tier + 1); settleFrames(1500); }
+    if (n >= 4 && slow / n > .2 && perf.tier < 2) { setTier(perf.tier + 1); settleFrames(1500); }
     n = slow = span = 0;
   });
 }
