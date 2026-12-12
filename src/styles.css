@@ -342,16 +342,27 @@ body.is-home .ftr { display: none; }
 .tip.is-on { opacity: 1; }
 @media (max-width: 860px) { .stats__nums, .stats__chart { grid-column: 1 / -1; } .stats__chart { margin-top: 64px; } }
 
-/* Sticky stack */
-.stack { display: grid; gap: 0; }
-.stack__card { position: sticky; top: calc(var(--hdr) + 3vh); height: min(78vh, 680px); margin-bottom: 4vh; border-radius: var(--r-panel); background: var(--paper-2); overflow: hidden; display: grid; grid-template-columns: 5fr 7fr; transform-origin: 50% 0; }
-.stack__card:nth-child(even) { background: var(--paper-3); }
-.stack__txt { padding: clamp(24px, 3.4vw, 56px); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+/* Full-screen step stack (Rent, first-time steps). Without motion it is a plain list of sheets; .is-live makes it a sticky stage. */
+.fstack { padding-top: clamp(96px, 16vh, 200px); }
+.fstack__head { margin-bottom: 56px; }
 .stack__num { font-family: var(--f-display); font-size: clamp(80px, 11vw, 180px); font-weight: 700; font-stretch: 150%; line-height: .8; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.4px var(--ink); }
-.stack__card .ph { height: 100%; aspect-ratio: auto; border-radius: 0; }
-.stack__veil { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
-@media (min-width: 768px) { .stack__card { will-change: transform; } .stack__veil { will-change: opacity; } }   /* scrubbed every frame while the next card arrives */
-@media (max-width: 767px) { .stack__card { grid-template-columns: 1fr; height: auto; position: relative; top: 0; } .stack__card .ph { aspect-ratio: 4/3; height: auto; } }
+.fstack__panel { position: relative; display: grid; grid-template-columns: 5fr 7fr; gap: clamp(20px, 3vw, 56px); min-height: 100vh; min-height: 100svh;
+  padding: calc(var(--hdr) + 3vh) var(--m) 5vh; background: var(--paper-2); }
+.fstack__panel:nth-child(even) { background: var(--paper-3); }
+.fstack__txt { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding-block: clamp(8px, 2vh, 32px); }
+.fstack__pic { min-height: 0; display: flex; }
+.fstack__pic .ph { flex: 1; height: 100%; aspect-ratio: auto; }
+.fstack__run.is-live { height: calc(100vh * (var(--steps) - 1) + 130vh); height: calc(100svh * (var(--steps) - 1) + 130svh); }
+.fstack__run.is-live .fstack__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.fstack__run.is-live .fstack__panel { position: absolute; inset: 0; min-height: 0; will-change: transform, opacity; backface-visibility: hidden;
+  box-shadow: 0 -30px 60px -30px rgba(0, 0, 0, .55); }
+.fstack__run.is-live .fstack__panel:first-child { box-shadow: none; }
+@media (max-width: 767px) {
+  .fstack__panel { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding-bottom: 4vh; }
+  .fstack__panel .stack__num { font-size: clamp(64px, 20vw, 110px); }
+  .fstack__txt { gap: 20px; padding-block: 0; }
+  .fstack__run:not(.is-live) .fstack__pic { aspect-ratio: 4 / 3; }
+}
 
 /* Marquee */
 .marquee { overflow: hidden; padding-block: 36px; border-block: 1px solid var(--line); }
