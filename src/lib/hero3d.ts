@@ -16,23 +16,49 @@ export type HeroApi = {
 // Every card is a polaroid: a warm white frame, slightly thicker at the bottom, with the name written in the bottom strip.
 const PAPER = '#F4F2EC', INK = '#1E2023';
 export const frameOf = (w: number, h: number) => { const m = Math.round(w * .055), b = Math.round(w * .2); return { x: m, y: m, w: w - m * 2, h: h - m - b, b }; };
-function paintPhoto(tex: THREE.CanvasTexture, im: HTMLImageElement, _c: HeroCard) {
+// The photo arrives as an ImageBitmap that was decoded and scaled to the frame off the main thread (see loadCardPhoto), so drawing it is a plain copy.
+function paintPhoto(tex: THREE.CanvasTexture, bm: ImageBitmap) {
   const cv = tex.image as HTMLCanvasElement; const g = cv.getContext('2d')!; const f = frameOf(cv.width, cv.height);
-  const s = Math.max(f.w / im.naturalWidth, f.h / im.naturalHeight); const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+  const s = Math.max(f.w / bm.width, f.h / bm.height); const dw = bm.width * s, dh = bm.height * s;
   g.save(); g.beginPath(); g.rect(f.x, f.y, f.w, f.h); g.clip();
-  g.drawImage(im, f.x + (f.w - dw) / 2, f.y + (f.h - dh) / 2, dw, dh);
+  g.drawImage(bm, f.x + (f.w - dw) / 2, f.y + (f.h - dh) / 2, dw, dh);
   innerShade(g, f); g.restore();
   tex.needsUpdate = true;
 }
+// Fetches a card photo and decodes it off the main thread (createImageBitmap from a blob decodes on a worker), along with its
+// average colour from a second, 4 x 4 decode. Drawing a freshly loaded <img> into a canvas decodes it on the main thread instead:
+// 30-50 ms a photo on a laptop, and the sixteen card photos used to land together, which froze the page for up to a second.
+const avgCtx = () => { const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!; g.canvas.width = g.canvas.height = 4; return g; };
+let avgG: CanvasRenderingContext2D | null = null;
+async function loadCardPhoto(url: string): Promise<{ bm: ImageBitmap; avg: THREE.Color } | null> {
+  try {
+    const res = await fetch(url); if (!res.ok) return null; const blob = await res.blob();
+    const [bm, tiny] = await Promise.all([createImageBitmap(blob), createImageBitmap(blob, { resizeWidth: 4, resizeHeight: 4, resizeQuality: 'medium' })]);
+    const g = (avgG ||= avgCtx()); g.clearRect(0, 0, 4, 4); g.drawImage(tiny, 0, 0); tiny.close();
+    const d = g.getImageData(0, 0, 4, 4).data; let r = 0, gr = 0, bl = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; gr += d[i + 1]; bl += d[i + 2]; }
+    return { bm, avg: new THREE.Color().setRGB(r / 4080, gr / 4080, bl / 4080, THREE.SRGBColorSpace) };
+  } catch { return null; }
+}
+// Card pictures survive a page change: coming back to the home page rebuilds the 3D scene, but not the sixteen polaroids or their photos.
+const cardCache = new Map<string, { cv: HTMLCanvasElement; col: THREE.Color; done: boolean }>();
 // a faint shadow just inside the photo's edge, as on a real print
 function innerShade(g: CanvasRenderingContext2D, f: ReturnType<typeof frameOf>) {
   g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 2; g.strokeRect(f.x + 1, f.y + 1, f.w - 2, f.h - 2);
 }
-function cardTexture(c: HeroCard, w: number, h: number) {
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d')!;
-  // the frame: warm white paper with a little grain
-  g.fillStyle = PAPER; g.fillRect(0, 0, w, h);
+let grainCv: HTMLCanvasElement | null = null;
+function paperGrain() {
+  if (grainCv) return grainCv;
+  const w = 640, h = 640; grainCv = document.createElement('canvas'); grainCv.width = w; grainCv.height = h; const g = grainCv.getContext('2d')!;
   for (let i = 0; i < w * h / 90; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,255,255'},${(Math.random() * .05).toFixed(3)})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+  return grainCv;
+}
+function cardTexture(c: HeroCard, w: number, h: number) {
+  // a canvas kept in ordinary memory, not on the graphics card: it is only ever copied into a texture, and sixteen card-side canvases
+  // would hold graphics memory for nothing
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true })!;
+  // the frame: warm white paper with a little grain (one grain sheet, drawn once and shared by every card)
+  g.fillStyle = PAPER; g.fillRect(0, 0, w, h);
+  g.drawImage(paperGrain(), 0, 0, w, h, 0, 0, w, h);
   const f = frameOf(w, h);
   // the tinted stand-in picture, shown until the photo arrives
   g.save(); g.beginPath(); g.rect(f.x, f.y, f.w, f.h); g.clip(); g.translate(f.x, f.y);
@@ -336,24 +362,29 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   // cards
   type C = { d: HeroCard; mesh: THREE.Mesh; u: any; col: THREE.Color; a: number; h: number; y: number; r: number; s: number; tilt: number; pos: THREE.Vector3; vel: THREE.Vector3; spin: THREE.Vector3; focus: number; match: number; hover: number; born: number; rad: number; fade: number; fly: number };
   const list: C[] = [];
+  const paintQ: (() => void)[] = [];   // card photos waiting to be painted, one per frame
   const n = cards.length;
   // shared by every card: the page colour far cards fade toward, and the two bend amounts (across and along the card)
   const SU = { uBg: { value: new THREE.Color() }, uAcross: { value: 0 }, uAlong: { value: 0 } };
   const readBg = () => { SU.uBg.value.setStyle(getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#ECEDEA'); };
   readBg(); const themeMo = new MutationObserver(() => [0, 400, 900].forEach((ms) => setTimeout(readBg, ms))); themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  // each card's average colour, used to tint the camera when the card passes close to it
-  const avgOf = (cv: HTMLCanvasElement, out: THREE.Color) => { const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!; g.canvas.width = g.canvas.height = 1; const f = frameOf(cv.width, cv.height); g.drawImage(cv, f.x, f.y, f.w, f.h, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; out.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); };
+  // each card's average colour, used to tint the camera when the card passes close to it: the stand-in's tint until the photo is in
   cards.forEach((d, i) => {
     const land = i % 4 !== 2;
     // a polaroid's proportions, about 15% bigger than the plain cards were
     const w = land ? 2.0 : 1.5, h = land ? 1.6 : 1.86;
-    const tex = cardTexture(d, land ? 640 : 512, land ? 512 : 635);
-    const col = new THREE.Color(); avgOf(tex.image as HTMLCanvasElement, col);
-    // card photos come as AVIF where the browser has it (a <picture> picks the format), 800 wide, or 480 on a slow connection: a third of the old WebP weight
-    const photo = photoOf(d.img); if (photo) {
-      const w = slowNet ? 480 : 800; const pic = document.createElement('picture'); const im = new Image(); im.decoding = 'async';
-      if (photo.hasAvif) { const so = document.createElement('source'); so.type = 'image/avif'; so.srcset = photo.url(w, 'avif'); pic.append(so); }
-      im.onload = () => { paintPhoto(tex, im, d); avgOf(tex.image as HTMLCanvasElement, col); }; pic.append(im); im.src = photo.url(w);
+    const key = `${d.id}|${land}|${slowNet}`; let cached = cardCache.get(key);
+    if (!cached) { const t0 = cardTexture(d, land ? 640 : 512, land ? 512 : 635); cached = { cv: t0.image as HTMLCanvasElement, col: new THREE.Color(mix(d.img.tint[0], d.img.tint[1], .55)), done: false }; t0.dispose(); cardCache.set(key, cached); }
+    const tex = new THREE.CanvasTexture(cached.cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const col = cached.col.clone(); const entry = cached;
+    // card photos come as AVIF where the browser has it (WebP otherwise), 800 wide, or 480 on a slow connection: a third of the old WebP weight.
+    // They are decoded off the main thread and painted into the cards one per frame (see paintQ in the loop), so each texture upload gets a frame of its own.
+    const photo = photoOf(d.img); if (photo && !entry.done) {
+      const w = slowNet ? 480 : 800;
+      (photo.hasAvif ? loadCardPhoto(photo.url(w, 'avif')) : Promise.resolve(null))
+        .then((r) => r || loadCardPhoto(photo.url(w)))
+        .then((r) => { if (!r) return; if (dead) { r.bm.close(); return; }
+          paintQ.push(() => { if (!entry.done) { paintPhoto(tex, r.bm); entry.done = true; entry.col.copy(r.avg); } else tex.needsUpdate = true; col.copy(entry.col); r.bm.close(); }); });
     }
     const u = { map: { value: tex }, uDepth: { value: 0 }, uAlpha: { value: 1 }, uGlitch: { value: 0 }, uTime: { value: 0 }, uHover: { value: 0 }, uH: { value: h }, uFlutter: { value: 0 }, uAspect: { value: new THREE.Vector2(w / h, 1) }, ...SU };
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: cardVert, fragmentShader: cardFrag, transparent: true, side: THREE.DoubleSide });
@@ -543,6 +574,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const now = performance.now(); const dt = Math.min(.05, (now - last) / 1000); last = now;
     // nothing is drawn while the tab is hidden, the hero is scrolled away, or a window covers it
     if (!running || !visible || perf.covered) return;
+    paintQ.shift()?.();
     time += dt; frame++;
     const k = (x: number) => 1 - Math.exp(-dt * x);
 

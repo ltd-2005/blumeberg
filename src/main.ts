@@ -50,6 +50,8 @@ function setNav(name: string) {
   $$('.hdr__nav a, #menu a').forEach((a) => { const on = a.getAttribute('href') === `#/${name}` || (name === '' && a.getAttribute('href') === '#/'); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
 }
 
+// the next frame (or 100 ms, for a tab opened in the background, where frames do not run)
+const frame = () => new Promise<void>((r) => { requestAnimationFrame(() => r()); setTimeout(r, 100); });
 async function go(first = false) {
   const r = parse(); if (!r) return;
   if (busy) { queued = true; return; }
@@ -69,10 +71,15 @@ async function go(first = false) {
   cleanups.forEach((f) => f()); cleanups = []; ctx?.revert(); ScrollTrigger.getAll().forEach((t) => t.kill());
   main.innerHTML = page.render(); document.title = page.title; current = r.name;
   scrollTop(); setNav(r.name); document.body.classList.toggle('is-home', r.name === '');
+  // the new page's first style and layout get a frame of their own, so building the page comes in a few shorter pieces
+  // instead of one long block (the pointer and anything else on the main thread keep moving in between).
+  // Only while the page is covered: on a visible first load the entrance states must be set before anything paints.
+  if (hold) await frame();
   ctx = gsap.context(() => {
     const c = page.mount(main, r.sub); if (c) cleanups.push(c);
     reveals(main); footerAnim();
   }, main);
+  if (hold) await frame();
   rollLabels(main); magnets(main); glints(main); tilts(main); drift(main);
   $$('[data-marquee]', main).forEach((m) => cleanups.push(marquee(m)));
   cleanups.push(pans(main), kinetic(main), zones(main)); primeImages(main);
