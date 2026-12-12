@@ -154,16 +154,48 @@ const CARD_LIGHT = /* glsl */`
   }
 }
 `;
+/* ---------- the lens glass on the supplied .glb (Đạt, 2026-12-12: glossy black, not muted grey) ----------
+   The model is one mesh with one texture atlas, so the front element has no material of its own. Its island in the atlas is the only
+   green-tinted patch inside the box below (x 780-972, y 280-460 of 1024), so the shader finds it by that tint and makes it nearly black,
+   smooth, non-metal and clear-coated: the room and the passing photos reflect in it, with no grey wash. */
+const LENS_MASK = /* glsl */`
+float lensGlass = 0.;
+#ifdef USE_MAP
+{
+  vec2 lu = vMapUv; vec3 lc = texture2D(map, lu).rgb;
+  float inBox = step(.762, lu.x) * step(lu.x, .95) * step(.273, lu.y) * step(lu.y, .45);
+  lensGlass = inBox * smoothstep(.003, .009, lc.g - max(lc.r, lc.b));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.0035, .0037, .0042), lensGlass);
+}
+#endif
+`;
+const LENS_SURFACE = /* glsl */`
+roughnessFactor = mix(roughnessFactor, .045, lensGlass);
+metalnessFactor = mix(metalnessFactor, 0., lensGlass);
+`;
+/* swaps the .glb's standard material for a physical one with the same maps, so the lens glass can carry a clear coat */
+function lensGlassMaterial(mat: any) {
+  const p = new THREE.MeshPhysicalMaterial();
+  ['name', 'map', 'normalMap', 'normalMapType', 'normalScale', 'roughnessMap', 'metalnessMap', 'aoMap', 'aoMapIntensity', 'emissive', 'emissiveMap', 'emissiveIntensity', 'color', 'roughness', 'metalness', 'side', 'alphaTest', 'transparent', 'opacity', 'depthWrite', 'vertexColors', 'envMapIntensity']
+    .forEach((k) => { const v = mat[k]; if (v === undefined || v === null) return; (p as any)[k] = v && v.isColor || v && v.isVector2 ? v.clone() : v; });
+  p.clearcoat = 1; p.clearcoatRoughness = .03; p.specularIntensity = 1; p.ior = 1.6;
+  p.userData.lensGlass = true; mat.dispose(); return p;
+}
 function cardLight(root: THREE.Object3D, U: Record<string, { value: any }>) {
   root.traverse((o: any) => {
     if (!o.isMesh) return;
     (Array.isArray(o.material) ? o.material : [o.material]).forEach((m: any) => {
       if (!m.isMeshStandardMaterial) return;
+      const lens = !!m.userData.lensGlass;
       m.onBeforeCompile = (sh: any) => {
         Object.assign(sh.uniforms, U);
-        sh.fragmentShader = 'uniform samplerCube uCardCube; uniform vec3 uCubePos; uniform float uCardLight;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', CARD_LIGHT + '#include <opaque_fragment>');
+        let f = sh.fragmentShader.replace('#include <opaque_fragment>', CARD_LIGHT + '#include <opaque_fragment>');
+        if (lens) f = f.replace('#include <map_fragment>', '#include <map_fragment>\n' + LENS_MASK)
+          .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + LENS_SURFACE)
+          .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= lensGlass;');
+        sh.fragmentShader = 'uniform samplerCube uCardCube; uniform vec3 uCubePos; uniform float uCardLight;\n' + f;
       };
-      m.customProgramCacheKey = () => 'cardlight';
+      m.customProgramCacheKey = () => (lens ? 'cardlight-lens' : 'cardlight');
       m.needsUpdate = true;
     });
   });
@@ -198,7 +230,10 @@ void main(){
 // The cursor cut on the camera (Đạt, 2026-12-11, after 6G). Set to false to switch it off; the camera still turns with the cursor.
 const CURSOR_CUT = true;
 
-const MODEL = { size: 4.375, turn: [0, 0, 0] as [number, number, number], shine: 1.15 };
+// GROW: the camera's size against the first fitted version (Đạt: +25% on 2026-12-11, +20% more on 2026-12-12). The hit box, the card clearance
+// and the cursor brush scale with it.
+const GROW = 1.25 * 1.2;
+const MODEL = { size: 3.5 * GROW, turn: [0, 0, 0] as [number, number, number], shine: 1.15 };
 
 /* ---------- stand-in camera, replaced by a .glb when one is supplied ---------- */
 function buildCamera(accent: THREE.Color) {
@@ -266,7 +301,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const rig = new THREE.Group(); scene.add(rig);
   // The camera. With a .glb set, the scene waits for it (fading it in when it arrives) and only falls back to the built-in stand-in if the file fails to load.
   let model: THREE.Object3D = new THREE.Group(); rig.add(model); let dead = false;
-  const useStandIn = () => { rig.remove(model); model = buildCamera(new THREE.Color(opts.accent)); cardLight(model, CU); rig.add(model); };
+  const useStandIn = () => { rig.remove(model); model = buildCamera(new THREE.Color(opts.accent)); model.scale.setScalar(GROW / 1.25); cardLight(model, CU); rig.add(model); };
   if (!opts.model) useStandIn();
   // the model is packed (meshopt geometry, WebP textures: 557 KB instead of 1.4 MB), so the loader gets the small meshopt decoder
   else Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]).then(([{ GLTFLoader }, { MeshoptDecoder }]) => {
@@ -277,9 +312,11 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
       const m = gltf.scene; const box = new THREE.Box3().setFromObject(m); const size = box.getSize(new THREE.Vector3()); const c = box.getCenter(new THREE.Vector3());
       m.position.sub(c); const s = MODEL.size / Math.max(size.x, size.y, size.z); const wrapG = new THREE.Group(); wrapG.add(m); wrapG.scale.setScalar(s);
       wrapG.rotation.set(MODEL.turn[0], MODEL.turn[1], MODEL.turn[2]);
-      const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy()); const glassSwap = new Map<any, any>();
       m.traverse((o: any) => {
         if (!o.isMesh) return;
+        // the meshes that use the atlas with the lens glass on it get the physical material (all of them share one material)
+        if (o.material?.map && !Array.isArray(o.material)) o.material = glassSwap.get(o.material) || glassSwap.set(o.material, lensGlassMaterial(o.material)).get(o.material);
         (Array.isArray(o.material) ? o.material : [o.material]).forEach((mat: any) => {
           // solid surfaces: no blending (it breaks depth sorting and the cursor cut), crisp textures at glancing angles
           if (!mat.alphaTest && mat.opacity === 1) { mat.transparent = false; mat.depthWrite = true; }
@@ -346,7 +383,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   // the field's live area (a box of cells), its strongest value, and whether the cut is showing
   let fx0 = G, fx1 = -1, fy0 = G, fy1 = -1, cutOn = false;
   const stamp = (cx: number, cy: number, vx: number, vy: number, t: number) => {
-    const R = G * .03; const sp = Math.hypot(vx, vy); if (sp < 1e-5) return;
+    const R = G * .03 * Math.sqrt(GROW / 1.25); const sp = Math.hypot(vx, vy); if (sp < 1e-5) return;
     const force = Math.pow(sp * 101, .9); const nx = vx / sp, ny = vy / sp;
     const dx = Math.sign(nx) * Math.pow(Math.abs(nx), .9), dy = Math.sign(ny) * Math.pow(Math.abs(ny), .9);
     const p0 = .21 * force * t * .83;
@@ -485,14 +522,14 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const tmp = new THREE.Vector3(); const pw = new THREE.Vector3();
   const meshes = list.map((c) => c.mesh); const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   // an invisible box around the camera stands in for it when testing the cursor, so the test costs twelve triangles instead of thousands
-  const proxy = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.1, 2.5), new THREE.MeshBasicMaterial({ visible: false })); rig.add(proxy);
+  const proxy = new THREE.Mesh(new THREE.BoxGeometry(3.52 * GROW, 2.48 * GROW, 2 * GROW), new THREE.MeshBasicMaterial({ visible: false })); rig.add(proxy);
   // Keeps a card clear of the camera: inside a cylinder around it (as wide as the camera's farthest corner, plus the card's own depth
   // when it turns), the card is moved straight out from the middle, smoothly, by just enough. Only where the card and camera overlap in height.
   const pushOut = (p: THREE.Vector3, cs: number) => {
     const sc = rig.scale.x; const dx = p.x, dz = p.z - rig.position.z; const d = Math.hypot(dx, dz) || 1e-4;
-    const need = 2.6 * sc + .45 * cs + .25;
+    const need = 2.08 * GROW * sc + .45 * cs + .25;
     if (d >= need) return;
-    const hc = 1.6 * sc + .15, hh = .95 * cs; const dy = Math.abs(p.y - rig.position.y);
+    const hc = 1.28 * GROW * sc + .15, hh = .95 * cs; const dy = Math.abs(p.y - rig.position.y);
     const v = 1 - smooth(hc + hh - .35, hc + hh + .15, dy); if (v <= 0) return;
     const nd = d + (need - d) * v; p.x = (dx / d) * nd; p.z = rig.position.z + (dz / d) * nd;
   };
@@ -604,7 +641,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     let b0: C | null = null, b1: C | null = null, w0 = 0, w1 = 0;
     for (const c of list) {
       const dz = c.pos.z - rig.position.z; const d = Math.hypot(c.pos.x, c.pos.y - rig.position.y, dz);
-      const w = c.u.uAlpha.value * clamp(1 - d / 5.2, 0, 1) * (dz > -1.2 ? 1 : .3);
+      const w = c.u.uAlpha.value * clamp(1 - d / (4.16 * GROW), 0, 1) * (dz > -1.2 ? 1 : .3);
       if (w > w0) { b1 = b0; w1 = w0; b0 = c; w0 = w; } else if (w > w1) { b1 = c; w1 = w; }
     }
     [[b0, w0], [b1, w1]].forEach(([c, w], j) => {
