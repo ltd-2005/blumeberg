@@ -3,7 +3,7 @@ import '@fontsource-variable/geist/index.css';
 import './styles.css';
 import { gsap, ScrollTrigger, env, $, $$, lenis, initScroll, stopScroll, startScroll, scrollTop, announce, fontsReady, arrow, primeImages, pageReady } from './lib/core';
 import { initSound, initTheme, initClock, initHeader, initMenu, initCursor, initGrain, initTexture, initScrollbar, zones, rollLabels, magnets, glints, tilts, drift, reveals, marquee, pans, kinetic, ditherField, initHalftone } from './lib/fx';
-import { irisClose, irisOpen, introLoader } from './lib/iris';
+import { irisClose, irisOpen, welcomeShown, welcomeCount, welcomeLift } from './lib/iris';
 import { initFrameMonitor, settleFrames } from './lib/perf';
 import { initPanel, close as closePanel, openProduct } from './lib/panel';
 import { shop } from './data';
@@ -62,6 +62,10 @@ async function go(first = false) {
   }
   busy = true; navs++; settleFrames(4000);
   if (!first) { closePanel(); stopScroll(); await irisClose(page.label); }
+  // Behind a closed aperture (or the welcome screen) the page's entrance animations are held at their first frame, so they play
+  // once it opens instead of running unseen while the page builds. The aperture itself runs on the compositor, not on GSAP.
+  const hold = !first || welcomeShown();
+  if (hold) gsap.globalTimeline.pause();
   cleanups.forEach((f) => f()); cleanups = []; ctx?.revert(); ScrollTrigger.getAll().forEach((t) => t.kill());
   main.innerHTML = page.render(); document.title = page.title; current = r.name;
   scrollTop(); setNav(r.name); document.body.classList.toggle('is-home', r.name === '');
@@ -74,10 +78,11 @@ async function go(first = false) {
   cleanups.push(pans(main), kinetic(main), zones(main)); primeImages(main);
   $$('canvas[data-dots]', main).forEach((c) => cleanups.push(ditherField(c as HTMLCanvasElement)));
   ScrollTrigger.refresh();
-  // a page that builds something heavy (the home page's 3D scene) gets up to 1.2 s to do it while the aperture is closed, so the opening does not stutter
-  if (!first && pageReady.p) await Promise.race([pageReady.p, new Promise((r) => setTimeout(r, 1200))]);
+  // a page that builds something heavy (the home page's 3D scene) gets time to do it while it is covered, so the opening does not stutter:
+  // up to 1.2 s behind the aperture, up to 4 s behind the welcome screen (which is counting anyway)
+  if (hold && pageReady.p) await Promise.race([pageReady.p, new Promise((r) => setTimeout(r, first ? 4000 : 1200))]);
   pageReady.p = null;
-  if (!first) { await irisOpen(navs > 3); startScroll(); main.focus({ preventScroll: true }); announce(`${page.label} page`); }
+  if (!first) { gsap.globalTimeline.resume(); await irisOpen(navs > 3); startScroll(); main.focus({ preventScroll: true }); announce(`${page.label} page`); }
   busy = false;
   if (queued) { queued = false; go(); }
 }
@@ -86,12 +91,20 @@ async function boot() {
   initGrain(); initTexture(); initHalftone(); initScroll(); initTheme(); initSound(); initClock(); initHeader(); initMenu(); initCursor(); initScrollbar(); initPanel(); initFrameMonitor();
   rollLabels(document); magnets($('#hdr'));
   footer();
+  const intro = welcomeShown();
+  // the header's entrance is set up before anything can paint it, so it never shows for a frame first (index.html keeps it hidden until here)
+  if (intro) gsap.globalTimeline.pause();
+  gsap.from('#hdr > *', { y: -30, opacity: 0, duration: 1, ease: 'settle', stagger: .06, delay: intro ? .5 : .3 });
+  document.documentElement.classList.add('booted');
   await fontsReady; document.documentElement.classList.add('ready');
-  await introLoader();
-  await go(true);
+  // first visit: the welcome screen (already on screen from index.html) counts while the page and the 3D scene are built behind it
+  let built = () => {}; const builtP = new Promise<void>((r) => (built = r));
+  const counted = welcomeCount(builtP);
+  await go(true); built();
+  if (intro) { await counted; welcomeLift(() => gsap.globalTimeline.resume()); }
+  else gsap.globalTimeline.resume();
   addEventListener('hashchange', () => go());
   addEventListener('load', () => ScrollTrigger.refresh());
-  gsap.from('#hdr > *', { y: -30, opacity: 0, duration: 1, ease: 'settle', stagger: .06, delay: .3 });
 }
 boot();
 

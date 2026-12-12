@@ -297,7 +297,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   }).catch((e) => { console.error('hero model loader failed', e); useStandIn(); heroModelDone(); });
 
   // cards
-  type C = { d: HeroCard; mesh: THREE.Mesh; u: any; col: THREE.Color; a: number; h: number; y: number; r: number; s: number; tilt: number; pos: THREE.Vector3; vel: THREE.Vector3; spin: THREE.Vector3; focus: number; match: number; hover: number; born: number; rad: number; fade: number };
+  type C = { d: HeroCard; mesh: THREE.Mesh; u: any; col: THREE.Color; a: number; h: number; y: number; r: number; s: number; tilt: number; pos: THREE.Vector3; vel: THREE.Vector3; spin: THREE.Vector3; focus: number; match: number; hover: number; born: number; rad: number; fade: number; fly: number };
   const list: C[] = [];
   const n = cards.length;
   // shared by every card: the page colour far cards fade toward, and the two bend amounts (across and along the card)
@@ -322,7 +322,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: cardVert, fragmentShader: cardFrag, transparent: true, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 20, 20), mat); mesh.userData.i = i;
     const golden = i * 2.39996;
-    const c: C = { d, mesh, u, col, a: golden, h: (i + .5) / n, y: ((i + .5) / n) * 2 - 1, r: 1, s: .82 + ((i * 7) % 5) * .09, tilt: ((i * 13) % 7 - 3) * .06, pos: new THREE.Vector3(), vel: new THREE.Vector3(), spin: new THREE.Vector3(), focus: 0, match: 1, hover: 0, born: env.reduced ? 1 : 0, rad: .92 + .08 * ((i * .618034) % 1), fade: 1 };
+    const c: C = { d, mesh, u, col, a: golden, h: (i + .5) / n, y: ((i + .5) / n) * 2 - 1, r: 1, s: .82 + ((i * 7) % 5) * .09, tilt: ((i * 13) % 7 - 3) * .06, pos: new THREE.Vector3(), vel: new THREE.Vector3(), spin: new THREE.Vector3(), focus: 0, match: 1, hover: 0, born: env.reduced ? 1 : 0, rad: .92 + .08 * ((i * .618034) % 1), fade: 1, fly: 0 };
     mesh.scale.setScalar(.001);
     scene.add(mesh); list.push(c);
   });
@@ -388,6 +388,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const BASE = env.reduced ? 0 : .154;   // turn speed, radians a second
   const RISE = env.reduced ? 0 : .34;    // climb speed, world units a second
   const SLOT = (Math.PI * 2) / Math.max(1, n);   // one card step along the spiral, in radians of turn
+  const MAXV = 4.5;   // top speed of the spiral, in card steps a second
   const ARC_N = 256; const arcT = new Float32Array(ARC_N + 1); let arcQ = -1, arcLen = 6.283;
   const buildArc = (q: number) => {
     arcQ = q; let s = 0, px = 1, pz = 0; arcT[0] = 0;
@@ -485,7 +486,20 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const meshes = list.map((c) => c.mesh); const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   // an invisible box around the camera stands in for it when testing the cursor, so the test costs twelve triangles instead of thousands
   const proxy = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.1, 2.5), new THREE.MeshBasicMaterial({ visible: false })); rig.add(proxy);
+  // Keeps a card clear of the camera: inside a cylinder around it (as wide as the camera's farthest corner, plus the card's own depth
+  // when it turns), the card is moved straight out from the middle, smoothly, by just enough. Only where the card and camera overlap in height.
+  const pushOut = (p: THREE.Vector3, cs: number) => {
+    const sc = rig.scale.x; const dx = p.x, dz = p.z - rig.position.z; const d = Math.hypot(dx, dz) || 1e-4;
+    const need = 2.6 * sc + .45 * cs + .25;
+    if (d >= need) return;
+    const hc = 1.6 * sc + .15, hh = .95 * cs; const dy = Math.abs(p.y - rig.position.y);
+    const v = 1 - smooth(hc + hh - .35, hc + hh + .15, dy); if (v <= 0) return;
+    const nd = d + (need - d) * v; p.x = (dx / d) * nd; p.z = rig.position.z + (dz / d) * nd;
+  };
+  const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   let frame = 0, overNow = false;
+  // test hook (?heroDebug): card and camera positions, used to check spacing and clearance from a script
+  if (location.search.includes('heroDebug')) (window as any).__hero = () => ({ rig: { y: rig.position.y, z: rig.position.z, s: rig.scale.x }, cards: list.map((c) => ({ x: c.pos.x, y: c.pos.y, z: c.pos.z, cs: c.s * c.born, a: c.a, h: c.h })) });
   let last = performance.now(), time = 0;
   const loop = () => {
     raf = requestAnimationFrame(loop);
@@ -500,13 +514,16 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const wheeling = now - wheelAt < 400;
     if (drag) spinV += (clamp(dragDelta / Math.max(dt, .004), -9, 9) - spinV) * k(9);
     else spinV += ((wheeling ? 0 : BASE) - spinV) * k(wheeling ? 6 : .6);
+    // a speed limit for the whole spiral, so a hard flick or a fast wheel can never outrun the eye (cards strobing into clumps)
+    spinV = clamp(spinV, -MAXV * SLOT, MAXV * SLOT); boost = clamp(boost, -MAXV, MAXV);
     // a drag bends the cards like the wheel does
     if (drag && dragDelta) { const slots = dragDelta / SLOT; bendLeft -= slots * .55; bendSpin = clamp(bendSpin + slots * .44, -2, 2); }
     dragDelta = 0;
     boost *= Math.exp(-dt * 1.4);
     const carried = carry * k(6.32); carry -= carried;
     // motion this frame, in card steps: spin (idle, drag) plus the wheel's push and carry
-    const steps = ((spinV / SLOT) * slow + boost) * dt + carried;
+    // capped per second and per frame (a long frame after a stall does not jump the cards either); motion past the cap is dropped
+    const steps = clamp(((spinV / SLOT) * slow + boost) * dt + carried, -MAXV * Math.min(dt, 1 / 30), MAXV * Math.min(dt, 1 / 30));
     const step = steps * SLOT; const speed = steps / Math.max(dt, .004) * SLOT;
     // the bend: the carry of each notch flexes the cards along their length, the spin cups them across, both relax on their own
     const bStep = bendLeft * (1 - Math.pow(.9, t60)); bendLeft -= bStep; bendSpin *= Math.pow(.92, t60);
@@ -531,7 +548,8 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
       let snap = false;
       if (c.h >= 1) { c.h -= 1; snap = true; } else if (c.h < 0) { c.h += 1; snap = true; }
       const a = angAt(c.a), R = c.rad;
-      const rr = (c.match > .5 ? 1 : 1.25) * spread * (.78 + c.match * .22) * R * orbK;
+      // the intro grows the ring out from near the camera (the push-out below keeps cards outside the camera itself)
+      const rr = (c.match > .5 ? 1 : 1.25) * spread * (.78 + c.match * .22) * R * orbK * (.55 + .45 * Math.min(1.2, c.born));
       tmp.set(Math.cos(a) * Rx * rr, (c.h - .5) * Hr * (1 + progress * .4) - Math.sin(a) * TILT + Math.sin(time * .45 + i) * .05, Math.sin(a) * Rz * rr + (c.match - 1) * 3);
       if (zeroG) {
         c.vel.multiplyScalar(Math.pow(.6, dt));
@@ -544,7 +562,10 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
         if (c.pos.z > 5 || c.pos.z < -6) { c.vel.z *= -1; c.pos.z = clamp(c.pos.z, -6, 5); }
         c.mesh.rotation.x += c.spin.x * dt; c.mesh.rotation.y += c.spin.y * dt; c.mesh.rotation.z += c.spin.z * dt;
       } else {
-        if (snap) c.pos.copy(tmp); else c.pos.lerp(tmp, k(7));
+        // Each card sits exactly on its lattice point. Chasing the point instead (as before) made fast cards cut across the ring
+        // toward the middle, bunch up and pass through the camera. Only after zero gravity do cards glide back to their places.
+        if (c.fly > 0 && !snap) { c.pos.lerp(tmp, k(5)); c.fly = Math.max(0, c.fly - dt * .9); } else c.pos.copy(tmp);
+        pushOut(c.pos, c.s * c.born * (small ? .62 : 1));
         const ry = Math.atan2(c.pos.x, 17 - c.pos.z) * .9 + Math.sin(a) * .35;
         c.mesh.rotation.y += (ry - c.mesh.rotation.y) * k(4);
         c.mesh.rotation.x += (-c.pos.y * .04 - c.mesh.rotation.x) * k(4);
@@ -643,12 +664,13 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
       rig.scale.multiplyScalar(1); const s0 = rig.scale.x;
       gsap.fromTo(rig.scale, { x: s0 * .4, y: s0 * .4, z: s0 * .4 }, { x: s0, y: s0, z: s0, duration: 1.8, ease: 'expo.out' });
       gsap.fromTo(rot, { y: -3.2 }, { y: -.45, duration: 2, ease: 'expo.out' });
-      list.forEach((c, i) => { c.pos.set(0, 0, 0); gsap.to(c, { born: 1, duration: 1.4, ease: 'back.out(1.3)', delay: .25 + i * .045 }); });
+      list.forEach((c, i) => { gsap.to(c, { born: 1, duration: .8, ease: 'back.out(1.3)', delay: .1 + i * .025 }); });
       spinV = 2.4;
     },
     setProgress(p) { progress = p; },
     setFilter(kf) { filter = kf; list.forEach((c) => glitch(c)); spinV += .9; },
     setZeroG(v) {
+      if (zeroG && !v) list.forEach((c) => (c.fly = 1));
       zeroG = v;
       if (v) list.forEach((c) => { c.vel.set((Math.random() - .5) * 2.4, (Math.random() - .5) * 2.4, (Math.random() - .5) * 1.2); c.spin.set((Math.random() - .5) * .8, (Math.random() - .5) * 1.2, (Math.random() - .5) * .6); });
     },

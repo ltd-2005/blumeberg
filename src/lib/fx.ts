@@ -339,21 +339,21 @@ export function reveals(root: HTMLElement) {
     els.forEach((el, i) => {
       const k = el.dataset.r!;
       if (env.reduced) { gsap.set(el, { opacity: 1 }); return; }
-      const delay = (i % 6) * .09;
+      const delay = (i % 6) * .05;
       const trig = { trigger: el, start: 'top 90%', once: true };
       if (k === 'dots') {
         // halftone reveal: the block arrives as a field of dots that swell until they join up
         gsap.set(el, { opacity: 1 }); el.classList.add('dotmask');
-        gsap.fromTo(el, { '--d': 0 }, { '--d': 1, duration: 1.5, ease: 'quiet', delay, scrollTrigger: trig, onComplete: () => { el.classList.remove('dotmask'); el.style.removeProperty('--d'); } });
+        gsap.fromTo(el, { '--d': 0 }, { '--d': 1, duration: .8, ease: 'quiet', delay, scrollTrigger: trig, onComplete: () => { el.classList.remove('dotmask'); el.style.removeProperty('--d'); } });
       } else if (clips[k]) {
         gsap.set(el, { opacity: 1 });
         const inner = el.querySelector('.ph-in');
-        gsap.fromTo(el, { clipPath: clips[k] }, { clipPath: k === 'circle' ? 'circle(75% at 50% 50%)' : 'inset(0 0% 0 0%)', duration: 1.25, ease: 'architect', delay, scrollTrigger: trig, clearProps: 'clipPath' });
+        gsap.fromTo(el, { clipPath: clips[k] }, { clipPath: k === 'circle' ? 'circle(75% at 50% 50%)' : 'inset(0 0% 0 0%)', duration: .7, ease: 'architect', delay, scrollTrigger: trig, clearProps: 'clipPath' });
         // the settle is a plain transform; the photo's own hover transition is switched off while it runs so the two do not fight
-        if (inner) gsap.fromTo(inner, { scale: 1.3 }, { scale: 1, duration: 1.7, ease: 'settle', delay, scrollTrigger: trig, onStart: () => inner.classList.add('is-settling'), onComplete: () => { gsap.set(inner, { clearProps: 'transform' }); inner.classList.remove('is-settling'); } });
+        if (inner) gsap.fromTo(inner, { scale: 1.3 }, { scale: 1, duration: .95, ease: 'settle', delay, scrollTrigger: trig, onStart: () => inner.classList.add('is-settling'), onComplete: () => { gsap.set(inner, { clearProps: 'transform' }); inner.classList.remove('is-settling'); } });
       } else {
         const ease = k === 'dropTilt' ? 'back.out(1.4)' : 'settle';
-        const to: gsap.TweenVars = { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0, rotateX: 0, duration: 1.1, ease, delay, scrollTrigger: trig, clearProps: 'transform,willChange' };
+        const to: gsap.TweenVars = { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0, rotateX: 0, duration: .7, ease, delay, scrollTrigger: trig, clearProps: 'transform,willChange' };
         if (k === 'blur') { to.filter = 'blur(0px)'; to.clearProps = 'filter,transform,willChange'; }
         gsap.fromTo(el, { opacity: 0, ...kinds[k] }, to);
       }

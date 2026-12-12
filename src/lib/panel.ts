@@ -66,7 +66,7 @@ export function openProduct(id: string, from?: DOMRect) {
     gsap.from($$('.panel__info > *', el), { y: 24, opacity: 0, duration: .8, ease: 'settle', stagger: .05 });
   }
   // pixelated images settle into focus one after another
-  const pix = $$('.pix', el); pix.forEach((x, i) => setTimeout(() => x.classList.add('is-in'), (env.reduced ? 0 : 500) + i * 220));
+  const pix = $$('.pix', el); pix.forEach((x, i) => setTimeout(() => x.classList.add('is-in'), (env.reduced ? 0 : 250) + i * 110));
   $$('[data-close]', el).forEach((b) => b.addEventListener('click', close));
   $$('[data-close-nav]', el).forEach((b) => b.addEventListener('click', () => close()));
   $('[data-next]', el).addEventListener('click', () => {
