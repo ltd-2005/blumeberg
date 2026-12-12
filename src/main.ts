@@ -43,7 +43,7 @@ function footer() {
 }
 function footerAnim() {
   if (env.reduced) return;
-  gsap.from($$('[data-big] span', document), { yPercent: 110, rotate: 8, transformOrigin: '0 100%', duration: 1.2, ease: 'settle', stagger: .035, scrollTrigger: { trigger: document.getElementById('ftr'), start: 'top 85%', toggleActions: 'play none none reverse' } });
+  gsap.from($$('[data-big] span', document), { yPercent: 110, rotate: 8, transformOrigin: '0 100%', duration: .8, ease: 'settle', stagger: .025, scrollTrigger: { trigger: document.getElementById('ftr'), start: 'top 92%', toggleActions: 'play none none reverse' } });
 }
 
 function setNav(name: string) {
@@ -94,7 +94,7 @@ async function boot() {
   const intro = welcomeShown();
   // the header's entrance is set up before anything can paint it, so it never shows for a frame first (index.html keeps it hidden until here)
   if (intro) gsap.globalTimeline.pause();
-  gsap.from('#hdr > *', { y: -30, opacity: 0, duration: 1, ease: 'settle', stagger: .06, delay: intro ? .5 : .3 });
+  gsap.from('#hdr > *', { y: -30, opacity: 0, duration: .7, ease: 'settle', stagger: .04, delay: intro ? .4 : .2 });
   document.documentElement.classList.add('booted');
   await fontsReady; document.documentElement.classList.add('ready');
   // first visit: the welcome screen (already on screen from index.html) counts while the page and the 3D scene are built behind it

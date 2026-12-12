@@ -69,7 +69,7 @@ export default {
       const k = b.dataset.f!; $$('[data-f]', root).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); tick();
       const st = Flip.getState(cards); const grid = cards[0].parentElement as HTMLElement; grid.style.minHeight = grid.offsetHeight + 'px';
       cards.forEach((c) => c.classList.toggle('is-hidden', k !== 'All' && c.dataset.kind !== k));
-      Flip.from(st, { duration: env.reduced ? 0 : .9, ease: 'settle', absolute: true, scale: true, onComplete: () => { grid.style.minHeight = ''; ScrollTrigger.refresh(); }, onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .7, ease: 'settle' }), onLeave: (els) => gsap.to(els, { opacity: 0, scale: .8, duration: .4 }) });
+      Flip.from(st, { duration: env.reduced ? 0 : .6, ease: 'settle', absolute: true, scale: true, onComplete: () => { grid.style.minHeight = ''; ScrollTrigger.refresh(); }, onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .45, ease: 'settle' }), onLeave: (els) => gsap.to(els, { opacity: 0, scale: .8, duration: .25 }) });
       const n = cards.filter((c) => !c.classList.contains('is-hidden')).length; msg.textContent = `${n} items shown`;
     }));
 
@@ -81,14 +81,14 @@ export default {
       vb.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); place(b); tick();
       const st = Flip.getState(cards.map((c) => c.querySelector('.pcard__meta')!));
       grid.classList.toggle('is-list', b.dataset.v === 'list');
-      Flip.from(st, { duration: env.reduced ? 0 : .8, ease: 'settle', stagger: .02 });
+      Flip.from(st, { duration: env.reduced ? 0 : .55, ease: 'settle', stagger: Math.min(.02, .3 / Math.max(1, cards.length - 1)) });
       dispatchEvent(new Event('resize'));
     }));
 
     // floating preview in list view, lagging and tilting after the pointer
     const pv = $('[data-preview]', root); let on = false, x = 0, y = 0, rot = 0;
     cards.forEach((c) => {
-      c.addEventListener('pointerenter', () => { if (!grid.classList.contains('is-list') || !env.finePointer) return; const p = products.find((q) => q.id === c.dataset.id)!; pv.innerHTML = ph(p.img); pv.classList.add('is-on'); on = true; gsap.fromTo(pv, { scale: .7 }, { scale: 1, duration: .6, ease: 'settle' }); });
+      c.addEventListener('pointerenter', () => { if (!grid.classList.contains('is-list') || !env.finePointer) return; const p = products.find((q) => q.id === c.dataset.id)!; pv.innerHTML = ph(p.img); pv.classList.add('is-on'); on = true; gsap.fromTo(pv, { scale: .7 }, { scale: 1, duration: .4, ease: 'settle' }); });
       c.addEventListener('pointerleave', () => { pv.classList.remove('is-on'); on = false; });
     });
     const fn = () => { if (!on) return; const tx = pointer.x + 30, ty = pointer.y - 160; rot += ((tx - x) * .08 - rot) * .2; x += (tx - x) * .14; y += (ty - y) * .14; pv.style.translate = `${x}px ${y}px`; pv.style.rotate = `${Math.max(-12, Math.min(12, rot))}deg`; };

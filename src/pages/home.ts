@@ -100,9 +100,9 @@ export default {
         });
       };
       gsap.ticker.add(fn); cleanups.push(() => gsap.ticker.remove(fn));
-      gsap.from(letters, { yPercent: 70, opacity: 0, rotate: 6, duration: 1.6, ease: 'settle', stagger: .05, delay: .1, onComplete: measure });
-      gsap.from($$('.hero__ui > .glass', root), { y: 28, opacity: 0, scale: .96, duration: 1.2, ease: 'settle', stagger: .08, delay: .7, clearProps: 'scale,opacity' });
-      gsap.fromTo($('.hero__bg .ph-in', root), { '--zoom': 1.3 }, { '--zoom': 1.08, duration: 2.4, ease: 'settle' });
+      gsap.from(letters, { yPercent: 70, opacity: 0, rotate: 6, duration: 1.1, ease: 'settle', stagger: .04, delay: .1, onComplete: measure });
+      gsap.from($$('.hero__ui > .glass', root), { y: 28, opacity: 0, scale: .96, duration: .8, ease: 'settle', stagger: .06, delay: .45, clearProps: 'scale,opacity' });
+      gsap.fromTo($('.hero__bg .ph-in', root), { '--zoom': 1.3 }, { '--zoom': 1.08, duration: 1.6, ease: 'settle' });
     }
     return () => cleanups.forEach((f) => f());
   },

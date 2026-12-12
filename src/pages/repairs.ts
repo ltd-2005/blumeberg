@@ -84,13 +84,13 @@ ${statsBlock()}
     else gsap.to(line, { [vertical ? 'scaleY' : 'scaleX']: 1, ease: 'none', scrollTrigger: { trigger: '[data-proc]', start: 'top 60%', end: vertical ? 'bottom 70%' : 'bottom 55%', scrub: .6,
       onUpdate: (s) => lis.forEach((l, i) => { const on = s.progress >= i / (lis.length - 1) - .02; if (on !== l.classList.contains('is-lit')) { l.classList.toggle('is-lit', on); if (on) tick(); } }) } });
     if (vertical) gsap.set(line, { scaleX: 1, scaleY: 0 });
-    if (!env.reduced) gsap.from(lis, { y: 50, opacity: 0, duration: 1, ease: 'settle', stagger: .1, scrollTrigger: { trigger: '[data-proc]', start: 'top 70%', once: true } });
+    if (!env.reduced) gsap.from(lis, { y: 50, opacity: 0, duration: .6, ease: 'settle', stagger: Math.min(.07, .3 / Math.max(1, lis.length - 1)), scrollTrigger: { trigger: '[data-proc]', start: 'top 88%', once: true } });
 
     // before / after
     const ba = $('[data-ba]', root); const rng = $('input', ba) as HTMLInputElement;
     const setCut = (v: number) => ba.style.setProperty('--cut', v + '%');
     rng.addEventListener('input', () => setCut(+rng.value));
-    if (!env.reduced) { const o = { v: 85 }; gsap.to(o, { v: 50, duration: 1.6, ease: 'elastic.out(1,.5)', delay: .4, scrollTrigger: { trigger: ba, start: 'top 70%', once: true }, onUpdate: () => { setCut(o.v); rng.value = String(o.v); } }); }
+    if (!env.reduced) { const o = { v: 85 }; gsap.to(o, { v: 50, duration: 1.1, ease: 'elastic.out(1,.5)', delay: .2, scrollTrigger: { trigger: ba, start: 'top 85%', once: true }, onUpdate: () => { setCut(o.v); rng.value = String(o.v); } }); }
 
     // price accordion
     $$('.price', root).forEach((p) => p.querySelector('button')!.addEventListener('click', () => {
