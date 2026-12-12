@@ -92,7 +92,9 @@ section { position: relative; }
 .h3 { font-size: var(--t-h3); font-weight: 600; font-stretch: 100%; letter-spacing: -.02em; line-height: 1.05; }
 
 /* Masked lines (split text) */
-.line-mask { display: block; overflow: clip; padding-bottom: .1em; margin-bottom: -.1em; }
+/* The display face sits at line-height .9, so ascenders, accents and descenders reach past the line box. The mask is padded
+   on every side (and pulled back with equal negative margins, so nothing moves) to give the letters room. */
+.line-mask { display: block; overflow: clip; padding: .22em .14em .14em; margin: -.22em -.14em -.14em; }
 .js:not(.ready) [data-split] { visibility: hidden; }
 
 /* Buttons and chips: the button rules live in the "Buttons" block near the end of this file */
