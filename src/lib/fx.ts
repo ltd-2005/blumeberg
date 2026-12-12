@@ -2,29 +2,48 @@ import { setCovered, onCovered, perf, onTier } from './perf';
 import { gsap, ScrollTrigger, SplitText, env, $, $$, pointer, clamp, lenis, fontsReady, scrollPos, place, spot, mainBottom, footerSeen } from './core';
 import { shop } from '../data';
 
-/* ---------- Sound (synthesised, off by default) ---------- */
-let ctx: AudioContext | null = null;
-export const sound = { on: false };
-function ac() { if (!ctx) ctx = new (window.AudioContext || (window as any).webkitAudioContext)(); return ctx; }
-function noise(t0: number, dur: number, freq: number, gain: number) {
-  const c = ac(); const len = Math.floor(c.sampleRate * dur); const buf = c.createBuffer(1, len, c.sampleRate);
+/* ---------- Sound (synthesised, on by default) ----------
+   Browsers only let audio start after a real gesture (click, tap or key), so the AudioContext is created and resumed
+   on the visitor's first one. Until then sounds are skipped silently, never queued. A visitor who turns sound off
+   keeps that choice (localStorage). */
+let ctx: AudioContext | null = null, out: GainNode | null = null;
+const SOUND_KEY = 'blumeberg-sound';
+export const sound = { on: (() => { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch { return true; } })() };
+function unlock() {
+  if (!ctx) {
+    try { ctx = new (window.AudioContext || (window as any).webkitAudioContext)(); } catch { return; }
+    out = ctx.createGain(); out.gain.value = .6; out.connect(ctx.destination);
+  }
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+}
+/* null until the first gesture has started audio */
+function ac() { return ctx && out && ctx.state === 'running' ? ctx : null; }
+function noise(c: AudioContext, t0: number, dur: number, freq: number, gain: number) {
+  const len = Math.floor(c.sampleRate * dur); const buf = c.createBuffer(1, len, c.sampleRate);
   const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
   const src = c.createBufferSource(); src.buffer = buf;
   const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2;
   const g = c.createGain(); g.gain.value = gain;
-  src.connect(f).connect(g).connect(c.destination); src.start(t0);
+  src.connect(f).connect(g).connect(out!); src.start(t0);
 }
-export function shutter() { if (!sound.on) return; const c = ac(); const t = c.currentTime; noise(t, .05, 2400, .5); noise(t + .07, .07, 1500, .4); }
+export function shutter() { const c = sound.on && ac(); if (!c) return; const t = c.currentTime; noise(c, t, .05, 2400, .5); noise(c, t + .07, .07, 1500, .4); }
 export function tick() {
-  if (!sound.on) return; const c = ac(); const o = c.createOscillator(); const g = c.createGain();
+  const c = sound.on && ac(); if (!c) return; const o = c.createOscillator(); const g = c.createGain();
   o.frequency.value = 1900; o.type = 'sine'; g.gain.setValueAtTime(.05, c.currentTime); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + .05);
-  o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + .06);
+  o.connect(g).connect(out!); o.start(); o.stop(c.currentTime + .06);
 }
 export function initSound() {
-  const b = $('[data-sound]'); if (!b) return;
-  b.addEventListener('click', () => {
-    sound.on = !sound.on; b.textContent = sound.on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(sound.on));
-    if (sound.on) { ac().resume(); shutter(); }
+  const b = $('[data-sound]');
+  const show = () => { if (!b) return; b.textContent = sound.on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(sound.on)); };
+  show();
+  /* first gesture anywhere starts audio (capture phase, so it runs before the click's own sound) */
+  const gestures = ['pointerdown', 'keydown', 'touchend', 'click'] as const;
+  const first = () => { if (!sound.on) return; unlock(); if (ctx?.state === 'running') gestures.forEach((e) => removeEventListener(e, first, true)); };
+  gestures.forEach((e) => addEventListener(e, first, { capture: true, passive: true }));
+  b?.addEventListener('click', () => {
+    sound.on = !sound.on; show();
+    try { localStorage.setItem(SOUND_KEY, sound.on ? 'on' : 'off'); } catch {}
+    if (sound.on) { unlock(); ctx?.resume().then(() => shutter()).catch(() => {}); }
   });
 }
 
@@ -35,6 +54,7 @@ export function initTheme() {
     const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('blumeberg-theme', root.dataset.theme); } catch {}
+    const meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]'); if (meta) meta.content = dark ? '#ECEDEA' : '#121416';
     tick();
     dispatchEvent(new Event('themechange'));
   });

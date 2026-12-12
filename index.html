@@ -7,18 +7,17 @@
 <meta name="claude:search" content="A website for a fictional camera shop in Shoreditch, London, that sells used cameras, rents cinema and stills kit, and repairs cameras. Visitors spin a 3D shelf of floating camera cards around a chrome rangefinder, open product panels, compare rental lenses, check a booking heatmap, and read repair prices and turnaround charts. Light grey and ink with a safelight red accent, wide display type, award-style motion.">
 <meta name="description" content="Used film and digital cameras, cinema kit rental and a repair bench on Redchurch Street, Shoreditch. Open Tuesday to Sunday.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ECEDEA">
+<meta name="theme-color" content="#121416">
 <meta property="og:title" content="Blumeberg Camera Works">
 <meta property="og:description" content="Cameras bought, rented and repaired in Shoreditch, London.">
 <meta property="og:image" content="./og.jpg">
+<script>/* dark is the default theme; a saved choice (from the toggle) wins. Set here, before anything paints, so there is no light flash. */document.documentElement.classList.add('js');var t='dark';try{t=localStorage.getItem('blumeberg-theme')||'dark'}catch(e){}document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='dark'?'#121416':'#ECEDEA'</script>
 <style>/* Welcome screen: inline so it is the first thing painted. Until it lifts, html.intro keeps everything else hidden;
    the page's own stylesheet is linked after it in the body, so the browser paints this screen without waiting for that file. */
 html{background:#ECEDEA}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]){background:#121416}}
 html[data-theme=dark]{background:#121416}
 html.intro{--wel-bg:#17191B;--wel-fg:#ECEDEA;background:var(--wel-bg)}
-@media (prefers-color-scheme:dark){html.intro:not([data-theme=light]){--wel-bg:#E8E9E5;--wel-fg:#121416}}
-html.intro[data-theme=dark]{--wel-bg:#E8E9E5;--wel-fg:#121416}
 html.intro body{overflow:hidden}
 html.intro body>:not(#loader):not(.cursor){visibility:hidden!important}
 #loader{display:none}
@@ -41,7 +40,6 @@ html.intro #loader{display:block;position:fixed;inset:0;z-index:160;background:v
 <script>/* the welcome screen plays once a visit, and not for reduced motion */try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&sessionStorage.getItem('blumeberg-intro')!=='1')document.documentElement.classList.add('intro')}catch(e){}</script>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <script>/* on the home page, start the background photo and the 3D camera before the scripts load */if(!location.hash||location.hash==='#/'){var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.setAttribute('fetchpriority','high');var b='images/shop-floor-at-dusk-counter-and-glass-cabinets-';l.setAttribute('imagesrcset',b+'800.avif 800w, '+b+'1280.avif 1280w, '+b+'1920.avif 1920w');l.setAttribute('imagesizes','400px');document.head.appendChild(l);var m=document.createElement('link');m.rel='preload';m.as='fetch';m.crossOrigin='anonymous';m.href='%HERO_MODEL%';document.head.appendChild(m)}</script>
-<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('blumeberg-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <div class="loader" id="loader" aria-hidden="true">
@@ -68,7 +66,7 @@ html.intro #loader{display:block;position:fixed;inset:0;z-index:160;background:v
     <a href="#/contact" data-roll>Contact</a>
   </nav>
   <div class="hdr__tools">
-    <button class="tool" type="button" data-sound aria-pressed="false">Sound off</button>
+    <button class="tool" type="button" data-sound aria-pressed="true">Sound on</button>
     <button class="tool tool--theme" type="button" data-theme-toggle aria-label="Switch colour theme"><span></span></button>
     <a class="btn btn--sm" href="#/rent/book" data-magnet>Book a rental</a>
     <button class="hdr__burger" type="button" aria-expanded="false" aria-controls="menu" data-burger><span></span><span></span><span class="sr">Menu</span></button>
