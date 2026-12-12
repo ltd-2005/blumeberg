@@ -313,17 +313,18 @@ const kinds: Record<string, gsap.TweenVars> = {
 const clips: Record<string, string> = { clipL: 'inset(0 100% 0 0)', clipR: 'inset(0 0 0 100%)', clipB: 'inset(100% 0 0 0)', clipUp: 'inset(0 0 100% 0)', circle: 'circle(0% at 50% 60%)' };
 
 export function reveals(root: HTMLElement) {
-  // Split headings: masked lines rise
+  // Split headings: masked lines rise. Accent words (<em>) sit inside the same lines and are moved by the same tween,
+  // and keep their accent colour from CSS the whole time (no colour fade after the reveal).
   $$('[data-split]', root).forEach((el) => {
     if (env.reduced) return;
     const mode = el.dataset.split || 'lines';
     const st = SplitText.create(el, { type: mode === 'chars' ? 'lines,chars' : 'lines', mask: 'lines', linesClass: 'line', charsClass: 'char', aria: 'auto' } as any);
-    const targets = mode === 'chars' ? st.chars : st.lines;
-    gsap.from(targets, {
-      yPercent: 135, rotate: mode === 'chars' ? 8 : 2.5, transformOrigin: '0 100%', duration: 1.15, ease: 'settle', stagger: mode === 'chars' ? .022 : .09,
+    // Whole lines rise flat (no tilt, no per-letter stagger), so the first and last word of a line, black or red, land on the same frame.
+    // Page titles are still split into letters for the cursor-driven kinetic type.
+    gsap.from(st.lines, {
+      yPercent: 135, duration: 1.15, ease: 'settle', stagger: .09,
       scrollTrigger: el.hasAttribute('data-now') ? undefined : { trigger: el, start: 'top 88%', once: true },
       delay: el.hasAttribute('data-now') ? +(el.dataset.delay || .1) : 0,
-      onComplete: () => { $$('em', el).forEach((e) => gsap.fromTo(e, { color: 'var(--ink)' }, { color: 'var(--accent)', duration: .8, ease: 'quiet' })); },
     });
   });
   // Words surface from blur
