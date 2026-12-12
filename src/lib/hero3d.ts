@@ -28,11 +28,12 @@ function paintPhoto(tex: THREE.CanvasTexture, bm: ImageBitmap) {
 // Fetches a card photo and decodes it off the main thread (createImageBitmap from a blob decodes on a worker), along with its
 // average colour from a second, 4 x 4 decode. Drawing a freshly loaded <img> into a canvas decodes it on the main thread instead:
 // 30-50 ms a photo on a laptop, and the sixteen card photos used to land together, which froze the page for up to a second.
+// Low fetch priority: on a slow line the camera's loader code and the page's own first-screen files go first.
 const avgCtx = () => { const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!; g.canvas.width = g.canvas.height = 4; return g; };
 let avgG: CanvasRenderingContext2D | null = null;
 async function loadCardPhoto(url: string): Promise<{ bm: ImageBitmap; avg: THREE.Color } | null> {
   try {
-    const res = await fetch(url); if (!res.ok) return null; const blob = await res.blob();
+    const res = await fetch(url, { priority: 'low' } as RequestInit); if (!res.ok) return null; const blob = await res.blob();
     const [bm, tiny] = await Promise.all([createImageBitmap(blob), createImageBitmap(blob, { resizeWidth: 4, resizeHeight: 4, resizeQuality: 'medium' })]);
     const g = (avgG ||= avgCtx()); g.clearRect(0, 0, 4, 4); g.drawImage(tiny, 0, 0); tiny.close();
     const d = g.getImageData(0, 0, 4, 4).data; let r = 0, gr = 0, bl = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; gr += d[i + 1]; bl += d[i + 2]; }
@@ -329,7 +330,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   let model: THREE.Object3D = new THREE.Group(); rig.add(model); let dead = false;
   const useStandIn = () => { rig.remove(model); model = buildCamera(new THREE.Color(opts.accent)); model.scale.setScalar(GROW / 1.25); cardLight(model, CU); rig.add(model); };
   if (!opts.model) useStandIn();
-  // the model is packed (meshopt geometry, WebP textures: 557 KB instead of 1.4 MB), so the loader gets the small meshopt decoder
+  // the model is packed (meshopt geometry, WebP textures: 343 KB instead of 1.4 MB), so the loader gets the small meshopt decoder
   else Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]).then(([{ GLTFLoader }, { MeshoptDecoder }]) => {
     // a slow or dropped download is retried twice (after 1.5 s and 4 s) before the stand-in is shown, so a busy network never swaps the real camera out
     let tries = 0;
@@ -377,10 +378,10 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     if (!cached) { const t0 = cardTexture(d, land ? 640 : 512, land ? 512 : 635); cached = { cv: t0.image as HTMLCanvasElement, col: new THREE.Color(mix(d.img.tint[0], d.img.tint[1], .55)), done: false }; t0.dispose(); cardCache.set(key, cached); }
     const tex = new THREE.CanvasTexture(cached.cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const col = cached.col.clone(); const entry = cached;
-    // card photos come as AVIF where the browser has it (WebP otherwise), 800 wide, or 480 on a slow connection: a third of the old WebP weight.
+    // card photos come as AVIF where the browser has it (WebP otherwise), 640 wide (the card canvas is 640), or 480 on a slow connection.
     // They are decoded off the main thread and painted into the cards one per frame (see paintQ in the loop), so each texture upload gets a frame of its own.
     const photo = photoOf(d.img); if (photo && !entry.done) {
-      const w = slowNet ? 480 : 800;
+      const w = slowNet ? 480 : 640;
       (photo.hasAvif ? loadCardPhoto(photo.url(w, 'avif')) : Promise.resolve(null))
         .then((r) => r || loadCardPhoto(photo.url(w)))
         .then((r) => { if (!r) return; if (dead) { r.bm.close(); return; }

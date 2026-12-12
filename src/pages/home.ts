@@ -19,7 +19,7 @@ export default {
   render() {
     return `
 <section class="hero" data-hero aria-label="Blumeberg Camera Works">
-  <div class="hero__bg" data-hero-bg data-pan="-18">${ph(heroBg, { eager: true, ratio: 'auto', sizes: '400px' })}</div>
+  <div class="hero__bg" data-hero-bg data-pan="-18">${ph(heroBg, { eager: true, ratio: 'auto', sizes: '300px' })}</div>
   <canvas class="dots hero__dots" data-dots aria-hidden="true"></canvas>
   <div class="hero__word" aria-hidden="true" data-pan="14">${'BLUMEBERG'.split('').map((c) => `<span>${c}</span>`).join('')}</div>
   <canvas class="hero__canvas" aria-hidden="true"></canvas>
@@ -55,6 +55,9 @@ export default {
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#C9412F';
     // the 3D code is a separate download that only this page asks for
     let gone = false;
+    // the model loader and its meshopt decoder are asked for together with the 3D code, not after it has run: on a slow line they
+    // used to queue behind the sixteen card photos and held the camera back by several seconds
+    import('three/addons/loaders/GLTFLoader.js'); import('three/addons/libs/meshopt_decoder.module.js');
     pageReady.p = import('../lib/hero3d').then(({ createHero }) => {
       if (gone) return;
       hero = createHero($('.hero__canvas', root) as HTMLCanvasElement, cards, {
