@@ -83,13 +83,14 @@ export function photoOf(img: Img) {
   return { blur: p.blur, avif: p.avif === false ? '' : set('avif'), webp: set('webp'), url: (min: number, ext = 'webp') => `${base}-${p.w.find((w) => w >= min) || p.w[p.w.length - 1]}.${ext}`, hasAvif: p.avif !== false };
 }
 // The width a photo is drawn at, so the browser picks the right file: the image box, which is 24% larger than its frame.
-// Screens sharper than 2x get the 2x file: the difference cannot be seen at arm's length and the file is half the size.
+// Screens sharper than 1.5x get the 1.5x file (Đạt, 2026-12-12: lighter is fine): photos sit under a halftone and a print border,
+// so the difference cannot be seen at arm's length, and on a 3x phone the file is a quarter of the size.
 // On a slow connection (Save-Data, a 2G/3G reading, or under 3 Mbps measured by the browser) photos first come at 1x, and are
 // sharpened to the screen's own sharpness once everything on the page has arrived (see sharpen below).
 const conn: any = (navigator as any).connection || {};
 export const slowNet = !!conn.saveData || /2g|3g/.test(conn.effectiveType || '') || (conn.downlink > 0 && conn.downlink < 3) || /[?&]slow\b/.test(location.search);
 let sharp = !slowNet;
-export const DPR_CAP = () => Math.min(devicePixelRatio || 1, sharp ? 2 : 1) / (devicePixelRatio || 1);
+export const DPR_CAP = () => Math.min(devicePixelRatio || 1, sharp ? 1.5 : 1) / (devicePixelRatio || 1);
 const setSizes = (img: HTMLImageElement) => {
   // 0.9: a photo a few per cent wider than the next file size down uses that file, an upscale nobody can see, instead of a file twice the size
   const w = Math.ceil((img.offsetWidth || ((img.closest('.ph') as HTMLElement)?.offsetWidth || 400) * 1.24) * DPR_CAP() * .9) + 'px';
@@ -187,7 +188,7 @@ export function ph(img: Img, opts: { ratio?: string; cls?: string; eager?: boole
   const p = photoOf(img); if (import.meta.env.DEV && !p && !img.src) console.warn("No photo file for", img.label);
   const up = opts.eager && !!opts.sizes && /^\d+vw$/.test(opts.sizes); const attrs = `alt="" loading="${opts.eager ? 'eager' : 'lazy'}" ${opts.eager ? 'fetchpriority="high"' : ''} ${up ? 'data-up' : ''} decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"`;
   // sizes: lazy photos let the browser use their real laid-out width ("auto"); the rest give a best guess. Photos sit 24% larger than their frame.
-  // an eager photo given in vw is turned into pixels here, with the 2x cap (the home page preload in index.html works out the same number)
+  // an eager photo given in vw is turned into pixels here, with the 1.5x cap (the home page preload in index.html works out the same number)
   // It starts at half that (400 px at most), so the first screen is not held up by one big file, and is brought up to full size once the first screen is in
   // (data-up, see primeImages; on a slow connection the sharpen pass does it).
   const vw = opts.eager && opts.sizes && /^\d+vw$/.test(opts.sizes) ? Math.round(Math.min(400, (parseInt(opts.sizes) / 100) * innerWidth * DPR_CAP() * .5)) + 'px' : '';

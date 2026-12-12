@@ -14,10 +14,10 @@ npm run build    # static site in dist/
 ## Swap in real photos
 
 1. Generate the pictures from `IMAGE-PROMPTS.md`. Save each one under its number, for example `07.png` or `07-nikon-fm2n.jpg`.
-2. Put them in one folder and run `python3 tools/make-photos.py <that folder>` (needs `pip install "pillow>=11.3" numpy`).
+2. Put them in one folder and run `python3 tools/make-photos.py <that folder>` (needs `pip install "pillow>=11.3"`).
 3. Run `npm run build` (or push to `main` and let the workflow build).
 
-The script writes AVIF and WebP files in four widths to `public/images/`, a tiny blurred preview for each, and `src/photos.json`. A slot shows its photo as soon as it is listed there; every other slot keeps its tinted block, so you can add photos a few at a time. Photo number 50 becomes `public/og.jpg`, the picture shown when the link is shared. The hero cards pick up the same photos automatically.
+The script writes AVIF and WebP files in six widths (four for full-screen photos) to `public/images/`, a tiny blurred preview for each, and `src/photos.json`. A slot shows its photo as soon as it is listed there; every other slot keeps its tinted block, so you can add photos a few at a time. Photo number 50 becomes `public/og.jpg`, the picture shown when the link is shared. The hero cards pick up the same photos automatically. To re-encode the photos already in the site after changing the quality or widths in `tools/make-photos.py`, run `python3 tools/reencode-photos.py`.
 
 Quality is set per file: the smallest file that still scores 0.96 or better against the original, so nothing looks soft. Photos start loading two screens before they are scrolled to, and the rest load quietly in the background, nearest first.
 
@@ -25,7 +25,7 @@ Quality is set per file: the smallest file that still scores 0.96 or better agai
 
 The hero camera is `public/models/canon-at-1.glb`, set in `src/data.ts` as `shop.heroModel`. It is "Canon AT-1 Retro Camera" by AleixoAlonso from Sketchfab, licensed CC BY 4.0, which requires the credit that sits in the site footer. Keep that credit if you keep the model.
 
-To use another model, drop the `.glb` in `public/models/`, run `python3 tools/shrink-glb.py <in.glb> public/models/<name>.glb` to make it lighter (JPEG textures, no blending, tangents removed), then `sh tools/pack-model.sh public/models/<name>.glb` to pack it (WebP textures, meshopt geometry; the Canon went from 1.4 MB to 557 KB), and point `shop.heroModel` at it. Size, facing and shine are set by `MODEL` near the top of the camera section in `src/lib/hero3d.ts`. An empty `heroModel` shows the built-in stand-in camera.
+To use another model, drop the `.glb` in `public/models/`, run `python3 tools/shrink-glb.py <in.glb> public/models/<name>.glb` to make it lighter (JPEG textures, no blending, tangents removed), then `sh tools/pack-model.sh public/models/<name>.glb` to pack it (WebP textures, meshopt geometry), then `tools/lighten-model.mjs` for smaller textures (the Canon went from 1.4 MB to 343 KB), and point `shop.heroModel` at it. Size, facing and shine are set by `MODEL` near the top of the camera section in `src/lib/hero3d.ts`. An empty `heroModel` shows the built-in stand-in camera.
 
 ## Deploy to GitHub Pages
 Every push to `main` runs

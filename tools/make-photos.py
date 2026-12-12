@@ -4,33 +4,33 @@
 usage:  python3 tools/make-photos.py <folder with your photos> [--force]
 
 Name each photo by its number in IMAGE-PROMPTS.md, for example 07.png or 07-contax-t2.jpg.
-For every photo this writes AVIF and WebP files in four widths to public/images/, a tiny blurred
+For every photo this writes AVIF and WebP files in six widths (four for full-screen photos) to public/images/, a tiny blurred
 preview, and an entry in src/photos.json. The site shows a photo as soon as its slot is listed
 there; slots that are not listed keep their tinted block. Run `npm run build` afterwards.
 
-Quality is chosen per file: the lowest setting whose result still scores 0.975 or better against
-the resized original (SSIM), so smooth photos stay small and detailed ones keep their detail.
-Photos are encoded in parallel, one per processor core.
+Quality is one fixed setting per format, picked by eye (2026-12-12, Đạt asked for lighter files): AVIF 56 keeps
+the grain and edges at arm's length at about a quarter of the old per-file SSIM 0.975 search. WebP is only the
+fallback for browsers without AVIF, so it is lighter still. Widths sit close together so the browser can pick a
+file just above the drawn size. Photos are encoded in parallel, one per processor core.
+To re-encode the photos already in public/images with these settings, run tools/reencode-photos.py.
 
-Needs Pillow 11.3 or newer (for AVIF) and numpy:  pip install "pillow>=11.3" numpy
+Needs Pillow 11.3 or newer (for AVIF):  pip install "pillow>=11.3"
 """
 import base64, io, json, os, re, sys
 from multiprocessing import Pool
 
 try:
-    import numpy as np
     from PIL import Image, features
 except ImportError:
-    sys.exit('Install the two libraries first:  pip install "pillow>=11.3" numpy')
+    sys.exit('Install Pillow first:  pip install "pillow>=11.3"')
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 OUT = os.path.join(ROOT, 'public', 'images')
 MANIFEST = os.path.join(ROOT, 'src', 'photos.json')
 SLOTS = json.load(open(os.path.join(ROOT, 'tools', 'slots.json')))
-WIDE = [800, 1280, 1920, 2560]      # full-screen photos
-NORMAL = [480, 800, 1200, 1600]     # everything else
-TARGET = 0.975                      # high enough that compression is not visible on close inspection
-QUALITY = {'avif': range(54, 95, 4), 'webp': range(76, 98, 3)}
+WIDE = [800, 1280, 1600, 1920]               # full-screen photos (1920 is plenty with the 1.5x cap in core.ts)
+NORMAL = [480, 640, 800, 1000, 1200, 1600]   # everything else
+QUALITY = {'avif': 56, 'webp': 70}
 AVIF = features.check('avif')
 
 
@@ -50,41 +50,18 @@ def crop_to(im, ratio):
     return im.crop((0, y, w, y + nh))
 
 
-def lum(im):
-    return np.asarray(im.convert('L'), dtype=np.float64)
-
-
-def box(a, n=8):
-    c = np.cumsum(np.cumsum(np.pad(a, ((1, 0), (1, 0))), axis=0), axis=1)
-    return (c[n:, n:] - c[:-n, n:] - c[n:, :-n] + c[:-n, :-n]) / (n * n)
-
-
-def ssim(a, b):
-    mx, my = box(a), box(b)
-    vx, vy, cv = box(a * a) - mx ** 2, box(b * b) - my ** 2, box(a * b) - mx * my
-    return float((((2 * mx * my + 6.5025) * (2 * cv + 58.5225)) / ((mx ** 2 + my ** 2 + 6.5025) * (vx + vy + 58.5225))).mean())
-
-
-def encode(im, ext, q, fast=False):
+def encode(im, ext, q):
     buf = io.BytesIO()
     if ext == 'avif':
-        im.save(buf, 'AVIF', quality=q, speed=6 if fast else 4)
+        im.save(buf, 'AVIF', quality=q, speed=4)
     else:
         im.save(buf, 'WEBP', quality=q, method=6)
     return buf.getvalue()
 
 
 def best(im, ext):
-    """Binary search for the lowest quality that reaches TARGET. AVIF is searched with the fast encoder,
-    then written once with the slower one, which only ever scores higher at the same setting."""
-    ref = lum(im); qs = list(QUALITY[ext]); lo, hi = 0, len(qs) - 1
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if ssim(ref, lum(Image.open(io.BytesIO(encode(im, ext, qs[mid], fast=True))))) >= TARGET:
-            hi = mid
-        else:
-            lo = mid + 1
-    return encode(im, ext, qs[lo]), qs[lo]
+    q = QUALITY[ext]
+    return encode(im, ext, q), q
 
 
 def find_slot(name):
@@ -103,10 +80,7 @@ def find_slot(name):
 
 
 def widths_for(s, im):
-    ws = [w for w in (WIDE if s.get('wide') else NORMAL) if w <= im.width] or [im.width]
-    if im.width > ws[-1] * 1.15:        # keep the full size of the original as the sharpest step
-        ws.append(im.width)
-    return ws
+    return [w for w in (WIDE if s.get('wide') else NORMAL) if w <= im.width] or [im.width]
 
 
 def one(job):
