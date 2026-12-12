@@ -323,7 +323,7 @@ export function reveals(root: HTMLElement) {
     const st = SplitText.create(el, { type: mode === 'chars' ? 'lines,chars' : 'lines', mask: 'lines', linesClass: 'line', charsClass: 'char', aria: 'auto' } as any);
     const targets = mode === 'chars' ? st.chars : st.lines;
     gsap.from(targets, {
-      yPercent: 112, rotate: mode === 'chars' ? 8 : 2.5, transformOrigin: '0 100%', duration: 1.15, ease: 'settle', stagger: mode === 'chars' ? .022 : .09,
+      yPercent: 135, rotate: mode === 'chars' ? 8 : 2.5, transformOrigin: '0 100%', duration: 1.15, ease: 'settle', stagger: mode === 'chars' ? .022 : .09,
       scrollTrigger: el.hasAttribute('data-now') ? undefined : { trigger: el, start: 'top 88%', once: true },
       delay: el.hasAttribute('data-now') ? +(el.dataset.delay || .1) : 0,
       onComplete: () => { $$('em', el).forEach((e) => gsap.fromTo(e, { color: 'var(--ink)' }, { color: 'var(--accent)', duration: .8, ease: 'quiet' })); },
