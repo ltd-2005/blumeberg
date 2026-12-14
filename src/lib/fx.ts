@@ -103,36 +103,19 @@ export function initMenu() {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { set(false); b.focus(); } });
 }
 
-/* ---------- Cursor: viewfinder brackets ---------- */
-/* ---------- Cursor: a circle that becomes a labelled pill over anything clickable. It is the only cursor on fine pointers. ---------- */
+/* ---------- Cursor: a circle that becomes a labelled pill only where the action is not obvious from the thing itself
+   (photo cards that open, the hero vortex, drag sliders, the photo accordion). Plain links, buttons, chips, toggles and form
+   fields keep the circle: their own text or icon already says what they do (Đạt, 2026-12-14). It is the only cursor on fine pointers. ---------- */
 let cursorForced: string | null = null; let cursorSync = () => {};
+const CUE = '[data-cursor], input[type="range"], [data-ba], .acc__item';
+// the nearest interactive element wins: a plain button inside a cue area (a link in the accordion) gets no cue
+const HOT = `${CUE}, a[href], button, [role="button"], input, select, textarea, label, summary`;
 const cursorWord = (t: Element | null): string | null => {
-  const el = t && (t.closest('[data-cursor], a[href], button, [role="button"], input, select, textarea, label, summary, .acc__item, .kcard, [data-ba]') as HTMLElement | null);
-  if (!el) return null;
+  const el = t && (t.closest(HOT) as HTMLElement | null);
+  if (!el || !el.matches(CUE) || el.matches('[disabled], [aria-disabled="true"]')) return null;
   const d = el.getAttribute('data-cursor'); if (d) return d;
-  if (el.matches('[disabled], [aria-disabled="true"]')) return null;
-  if (el.matches('input[type="range"]') || el.closest('[data-ba]')) return 'Drag';
-  if (el.matches('select')) return 'Choose';
-  if (el.matches('input[type="checkbox"], input[type="radio"]')) return 'Select';
-  if (el.matches('textarea, input')) return 'Type';
-  if (el.matches('label')) return el.querySelector('input[type="checkbox"], input[type="radio"]') ? 'Select' : 'Type';
-  if (el.matches('.acc__item')) return el.classList.contains('is-open') ? 'Open' : 'Expand';
-  if (el.matches('[data-top]')) return 'Top';
-  if (el.matches('[data-close]')) return 'Close';
-  if (el.matches('[data-burger]')) return el.getAttribute('aria-expanded') === 'true' ? 'Close' : 'Menu';
-  if (el.hasAttribute('aria-expanded')) return el.getAttribute('aria-expanded') === 'true' ? 'Close' : 'Expand';
-  if (el.matches('[data-theme-toggle], [data-sound], .switch')) return 'Switch';
-  if (el.matches('[data-add]')) return el.getAttribute('aria-pressed') === 'true' ? 'Remove' : 'Add';
-  if (el.matches('[data-q="-1"], [data-prev]')) return 'Back';
-  if (el.matches('[data-q="1"], [data-next]')) return 'Next';
-  if (el.hasAttribute('aria-pressed')) return 'Show';
-  if (el.matches('[type="submit"]')) return 'Send';
-  if (el.matches('a[href^="tel:"]')) return 'Call';
-  if (el.matches('a[href^="mailto:"]')) return 'Email';
-  if (el.matches('.hdr__logo')) return 'Home';
-  if (el.matches('.kcard')) return 'View';
-  if (el.matches('a')) return 'Open';
-  return 'Select';
+  if (el.matches('input[type="range"], [data-ba]')) return 'Drag';
+  return el.classList.contains('is-open') ? 'Open' : 'Expand';
 };
 export function initCursor() {
   if (!env.finePointer) return;
@@ -149,7 +132,7 @@ export function initCursor() {
     }
     word = w;
     // over small targets (links, chips, fields) the pill hangs just below the pointer so it never covers what you are about to press
-    const host = w && !held && !cursorForced && under ? (under.closest('[data-cursor], a[href], button, input, select, textarea, label, .acc__item, .kcard, [data-ba]') as HTMLElement | null) : null;
+    const host = w && !held && !cursorForced && under ? (under.closest(CUE) as HTMLElement | null) : null;
     if (host !== lastHost) { lastHost = host; small = !!host && host.offsetHeight < 120; }
     c.classList.toggle('is-small', !!w && !!host && small);
   };
