@@ -502,9 +502,9 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const dpr = Math.max(.6, Math.min(devicePixelRatio || 1, Q.cap, Math.sqrt(Q.budget / (W * H)))); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     // on sharp screens the pixels are already small, so two samples smooth edges as well as four did; that halves the memory the scene is drawn into
     const msaa = Q.msaa === 4 && dpr >= 1.2 ? 2 : Q.msaa; if (rt.samples !== msaa) { rt.samples = msaa; rt.dispose(); modelRT.samples = msaa; modelRT.dispose(); }
-    // the camera picture for the cursor cut is shown in blocky glowing strips, so below full quality it is drawn at half size
-    const cutK = Q === TIERS[0] ? 1 : .5;
-    rt.setSize(Math.floor(W * dpr), Math.floor(H * dpr)); modelRT.setSize(Math.max(1, Math.floor(W * dpr * cutK)), Math.max(1, Math.floor(H * dpr * cutK))); post.uniforms.uRes.value.set(W, H);
+    // The camera picture for the cursor cut is always full size: while the pointer moves over the camera, the whole camera is shown
+    // from this picture, not only the strips, so a smaller one made it look soft until the pointer stopped (Đạt, 2026-12-15).
+    rt.setSize(Math.floor(W * dpr), Math.floor(H * dpr)); modelRT.setSize(Math.floor(W * dpr), Math.floor(H * dpr)); post.uniforms.uRes.value.set(W, H);
     cutMat.uniforms.uRes.value.set(Math.floor(W * dpr), Math.floor(H * dpr)); post.uniforms.uBand.value = clamp(.065 * H, 44, 76) * 1.2;
     cam.aspect = W / H; cam.updateProjectionMatrix();
     visH = 2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.z; visW = visH * cam.aspect;
