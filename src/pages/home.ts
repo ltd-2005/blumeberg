@@ -12,6 +12,10 @@ export function hoursTable() {
 
 let hero: HeroApi | null = null;
 
+// The shop-floor photo behind the hero, with its blur and muted colour baked in (tools/bake-hero-bg.py): a 4.5 KB picture
+// the browser only stretches, instead of a live blur filter re-run on every frame the backdrop drifts with the cursor.
+const heroBackdrop = () => `<div class="ph has-photo" style="--r:auto;--a:${heroBg.tint[0]};--b:${heroBg.tint[1]}" role="img" aria-label="${heroBg.label}"><div class="ph-in"><img src="images/hero-bg-soft.webp" alt="" fetchpriority="high" decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"></div></div>`;
+
 // The home page is the hero and nothing else: one screen, like the reference.
 export default {
   title: 'Blumeberg Camera Works · Cameras bought, rented and repaired in Shoreditch',
@@ -19,7 +23,7 @@ export default {
   render() {
     return `
 <section class="hero" data-hero aria-label="Blumeberg Camera Works">
-  <div class="hero__bg" data-hero-bg data-pan="-18">${ph(heroBg, { eager: true, ratio: 'auto', sizes: '300px' })}</div>
+  <div class="hero__bg" data-hero-bg data-pan="-18">${heroBackdrop()}</div>
   <canvas class="dots hero__dots" data-dots aria-hidden="true"></canvas>
   <div class="hero__word" aria-hidden="true" data-pan="14">${'BLUMEBERG'.split('').map((c) => `<span>${c}</span>`).join('')}</div>
   <canvas class="hero__canvas" aria-hidden="true"></canvas>

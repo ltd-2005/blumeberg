@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { gsap, env, pointer, clamp, photoOf, place, spot, heroModelDone, slowNet } from './core';
 import type { Img } from '../data';
-import { perf, onTier } from './perf';
+import { perf, onTier, floorTier, weakGpu } from './perf';
 
 export type HeroCard = { id: string; name: string; kind: string; sub: string; img: Img; land?: boolean };
 export type HeroApi = {
@@ -305,9 +305,13 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   let renderer: THREE.WebGLRenderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); }
   catch { document.documentElement.classList.add('no-webgl'); return { ok: false, ready: Promise.resolve(), intro() {}, setProgress() {}, setFilter() {}, setZeroG() {}, shutter() {}, destroy() {} }; }
-  // Quality follows the site's frame monitor (perf.ts). Each step renders fewer pixels, with lighter edge smoothing (MSAA).
+  // Quality follows the site's frame monitor (perf.ts). Each step renders fewer pixels, with lighter edge smoothing (MSAA),
+  // refreshes the cards' reflection in the camera less often (cube: every nth frame), and the lightest draws the 3D at 30 frames a second.
   // Pixels are set by a budget rather than a fixed ratio, so a big 4K or 5K screen does not render four times the work of a laptop.
-  const TIERS = [{ cap: 1.5, budget: 4.6e6, msaa: 4 }, { cap: 1.5, budget: 2.8e6, msaa: 2 }, { cap: 1.25, budget: 1.6e6, msaa: 0 }];
+  // (Đạt, 2026-12-15: lighter on weak graphics chips. The scene's post pass softens edges anyway, so 1.25x looks the same as 1.5x did.)
+  const TIERS = [{ cap: 1.25, budget: 3.0e6, msaa: 4, cube: 2, half: false }, { cap: 1, budget: 1.8e6, msaa: 2, cube: 3, half: false }, { cap: .85, budget: 1.1e6, msaa: 0, cube: 4, half: true }];
+  // a built-in laptop or phone graphics chip starts one step down, before a single slow frame is seen (the frame monitor can still go lower)
+  if (weakGpu(renderer.getContext())) floorTier(1);
   let Q = TIERS[Math.min(2, perf.tier)];
   renderer.setClearColor(0x000000, 0); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -348,6 +352,8 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
           // solid surfaces: no blending (it breaks depth sorting and the cursor cut), crisp textures at glancing angles
           if (!mat.alphaTest && mat.opacity === 1) { mat.transparent = false; mat.depthWrite = true; }
           mat.envMapIntensity = MODEL.shine;
+          // the shell is closed, so its inside faces never show: drawing one side only saves shading every hidden face (about a fifth of the camera's cost)
+          mat.side = THREE.FrontSide;
           ['map', 'normalMap', 'roughnessMap', 'metalnessMap'].forEach((k) => { if (mat[k]) mat[k].anisotropy = aniso; });
         });
       });
@@ -495,8 +501,10 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const r = canvas.getBoundingClientRect(); cpl = place(canvas); W = Math.max(1, r.width); H = Math.max(1, r.height);
     const dpr = Math.max(.6, Math.min(devicePixelRatio || 1, Q.cap, Math.sqrt(Q.budget / (W * H)))); renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     // on sharp screens the pixels are already small, so two samples smooth edges as well as four did; that halves the memory the scene is drawn into
-    const msaa = Q.msaa === 4 && dpr >= 1.4 ? 2 : Q.msaa; if (rt.samples !== msaa) { rt.samples = msaa; rt.dispose(); modelRT.samples = msaa; modelRT.dispose(); }
-    rt.setSize(Math.floor(W * dpr), Math.floor(H * dpr)); modelRT.setSize(Math.floor(W * dpr), Math.floor(H * dpr)); post.uniforms.uRes.value.set(W, H);
+    const msaa = Q.msaa === 4 && dpr >= 1.2 ? 2 : Q.msaa; if (rt.samples !== msaa) { rt.samples = msaa; rt.dispose(); modelRT.samples = msaa; modelRT.dispose(); }
+    // the camera picture for the cursor cut is shown in blocky glowing strips, so below full quality it is drawn at half size
+    const cutK = Q === TIERS[0] ? 1 : .5;
+    rt.setSize(Math.floor(W * dpr), Math.floor(H * dpr)); modelRT.setSize(Math.max(1, Math.floor(W * dpr * cutK)), Math.max(1, Math.floor(H * dpr * cutK))); post.uniforms.uRes.value.set(W, H);
     cutMat.uniforms.uRes.value.set(Math.floor(W * dpr), Math.floor(H * dpr)); post.uniforms.uBand.value = clamp(.065 * H, 44, 76) * 1.2;
     cam.aspect = W / H; cam.updateProjectionMatrix();
     visH = 2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.z; visW = visH * cam.aspect;
@@ -570,8 +578,11 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   // test hook (?heroDebug): card and camera positions, used to check spacing and clearance from a script
   if (location.search.includes('heroDebug')) (window as any).__hero = () => ({ rig: { y: rig.position.y, z: rig.position.z, s: rig.scale.x }, cards: list.map((c) => ({ x: c.pos.x, y: c.pos.y, z: c.pos.z, cs: c.s * c.born, a: c.a, h: c.h })) });
   let last = performance.now(), time = 0;
+  let odd = false;
   const loop = () => {
     raf = requestAnimationFrame(loop);
+    // lightest step: every other frame is skipped (the next one moves twice as far), so a weak chip draws a steady 30 instead of a ragged 40
+    if (Q.half && (odd = !odd)) return;
     const now = performance.now(); const dt = Math.min(.05, (now - last) / 1000); last = now;
     // nothing is drawn while the tab is hidden, the hero is scrolled away, or a window covers it
     if (!running || !visible || perf.covered) return;
@@ -677,11 +688,11 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
       const w = c.u.uAlpha.value * clamp(1 - d / (4.16 * GROW), 0, 1) * (dz > -1.2 ? 1 : .3);
       if (w > w0) { b1 = b0; w1 = w0; b0 = c; w0 = w; } else if (w > w1) { b1 = c; w1 = w; }
     }
-    [[b0, w0], [b1, w1]].forEach(([c, w], j) => {
-      const s = spill[j]; s.w += ((w as number) - s.w) * k(5);
-      if (c) { s.l.position.lerp((c as C).pos, k(8)); s.l.color.lerp((c as C).col, k(5)); }
+    for (let j = 0; j < 2; j++) {   // a plain loop: no little arrays made sixty times a second
+      const c = j ? b1 : b0, w = j ? w1 : w0, s = spill[j]; s.w += (w - s.w) * k(5);
+      if (c) { s.l.position.lerp(c.pos, k(8)); s.l.color.lerp(c.col, k(5)); }
       s.l.intensity = s.w * s.w * 14;
-    });
+    }
 
     // the cursor cut: while the pointer moves over the camera's box (grown a little), two stamps a frame along its path
     const hasBox = CUT_ON && (pointerIn || cutOn) && screenBox();
@@ -701,8 +712,8 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const modelWas = model.visible; model.visible = false; cutQuad.visible = false;
     if (!cubeReady) { cubeCam.update(renderer, scene); cubeReady = true; }
     else {
-      // every other frame: the reflection trails the cards by one frame, which cannot be seen, and saves two scene renders a frame
-      if ((cubeTick = (cubeTick + 1) % 2) === 0) {
+      // every other frame (every third or fourth on lighter steps): the reflection trails the cards by a frame or two, which cannot be seen
+      if ((cubeTick = (cubeTick + 1) % Q.cube) === 0) {
         cubeCam.updateMatrixWorld(true); face = (face + 1) % 5; const other = face >= 4 ? 5 : face;
         cubeRT.texture.mipmapsAutoUpdate = false; renderer.setRenderTarget(cubeRT, 4); renderer.render(scene, faceCams[4]);
         cubeRT.texture.mipmapsAutoUpdate = true; renderer.setRenderTarget(cubeRT, other); renderer.render(scene, faceCams[other]);

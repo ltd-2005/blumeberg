@@ -39,7 +39,7 @@ html.intro #loader{display:block;position:fixed;inset:0;z-index:160;background:v
 </style>
 <script>/* the welcome screen plays once a visit, and not for reduced motion */try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&sessionStorage.getItem('blumeberg-intro')!=='1')document.documentElement.classList.add('intro')}catch(e){}</script>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<script>/* on the home page, start the background photo and the 3D camera before the scripts load */if(!location.hash||location.hash==='#/'){var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.setAttribute('fetchpriority','high');var b='images/shop-floor-at-dusk-counter-and-glass-cabinets-';l.setAttribute('imagesrcset',b+'800.avif 800w, '+b+'1280.avif 1280w, '+b+'1920.avif 1920w');l.setAttribute('imagesizes','300px');document.head.appendChild(l);var m=document.createElement('link');m.rel='preload';m.as='fetch';m.crossOrigin='anonymous';m.href='%HERO_MODEL%';document.head.appendChild(m)}</script>
+<script>/* on the home page, start the background photo and the 3D camera before the scripts load */if(!location.hash||location.hash==='#/'){var l=document.createElement('link');l.rel='preload';l.as='image';l.setAttribute('fetchpriority','high');l.href='images/hero-bg-soft.webp';document.head.appendChild(l);var m=document.createElement('link');m.rel='preload';m.as='fetch';m.crossOrigin='anonymous';m.href='%HERO_MODEL%';document.head.appendChild(m)}</script>
 </head>
 <body>
 <div class="loader" id="loader" aria-hidden="true">

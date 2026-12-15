@@ -25,6 +25,21 @@ function setTier(t: number) {
   try { sessionStorage.setItem(KEY, String(t)); } catch {}
 }
 
+// raises the tier to at least t (never lowers it, never past a test's lock)
+export function floorTier(t: number) { if (typeof lock !== 'number' && perf.tier < t) setTier(t); }
+
+// A graphics chip built into a laptop or phone (Intel, AMD's built-in Radeon, Mali, Adreno, PowerVR, Apple's phone and tablet chips,
+// software renderers). Apple's M-series and Intel's Arc cards are excluded: they run the full scene well.
+// When the browser hides the chip's name (Firefox, Safari), this says no and the frame monitor decides on its own.
+export function weakGpu(gl: WebGLRenderingContext | WebGL2RenderingContext) {
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+    if (/apple m\d|intel.*\barc\b|nvidia|geforce|quadro|rtx|radeon (rx|pro)/i.test(name)) return false;
+    return /intel|radeon\(tm\) graphics|radeon graphics|vega \d+ graphics|mali|adreno|powervr|apple gpu|videocore|swiftshader|llvmpipe|software/i.test(name);
+  } catch { return false; }
+}
+
 // covered: a window or the menu fills the screen. Listeners pause what is hidden underneath.
 const coverSubs = new Set<(c: boolean) => void>();
 export function setCovered(c: boolean) { if (c === perf.covered) return; perf.covered = c; coverSubs.forEach((f) => f(c)); }
