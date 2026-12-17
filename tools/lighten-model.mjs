@@ -1,7 +1,8 @@
-// Lighter camera textures (Đạt, 2026-12-12): colour map stays 1024 at WebP 80; the normal and metal/roughness maps go to 512 at 85.
-// 557 KB -> 343 KB, the same look at the size the camera is drawn (the lens-glass mask in hero3d.ts uses UVs, so it still finds the lens).
+// Lighter camera textures (Đạt, 2026-12-12): colour map 1024 at WebP 80; the normal and metal/roughness maps 512 at 85. 557 KB -> 343 KB.
+// Đạt, 2026-12-17: every texture 20% smaller on each side (colour 820, normal and metal/roughness 408). 343 KB -> 291 KB.
+// The lens-glass mask in hero3d.ts uses UVs, so it still finds the lens at any size.
 // Run after tools/pack-model.sh:  npm i --no-save @gltf-transform/core@4 @gltf-transform/extensions@4 meshoptimizer sharp
-//                                  node tools/lighten-model.mjs public/models/canon-at-1.glb public/models/canon-at-1.glb 1024 80 512 85
+//                                  node tools/lighten-model.mjs public/models/canon-at-1.glb public/models/canon-at-1.glb 820 80 408 85
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { gsap, env, pointer, clamp, photoOf, place, spot, heroModelDone, slowNet } from './core';
+import { gsap, env, pointer, clamp, photoOf, place, spot, heroModelDone } from './core';
 import type { Img } from '../data';
 import { perf, onTier, floorTier, weakGpu } from './perf';
 
@@ -49,10 +49,13 @@ function innerShade(g: CanvasRenderingContext2D, f: ReturnType<typeof frameOf>) 
 let grainCv: HTMLCanvasElement | null = null;
 function paperGrain() {
   if (grainCv) return grainCv;
-  const w = 640, h = 640; grainCv = document.createElement('canvas'); grainCv.width = w; grainCv.height = h; const g = grainCv.getContext('2d')!;
+  const w = 512, h = 512; grainCv = document.createElement('canvas'); grainCv.width = w; grainCv.height = h; const g = grainCv.getContext('2d')!;
   for (let i = 0; i < w * h / 90; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,255,255'},${(Math.random() * .05).toFixed(3)})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
   return grainCv;
 }
+// Card texture sizes: 20% smaller on each side than the first 640 x 512 / 512 x 635 (Đạt, 2026-12-17): a third fewer texels to draw,
+// upload and keep on the graphics card. A card is drawn at most about 450 px wide on a laptop, so the picture looks the same.
+const CARD_PX = 512, CARD_PX_S = 410, CARD_PX_T = 508;
 function cardTexture(c: HeroCard, w: number, h: number) {
   // a canvas kept in ordinary memory, not on the graphics card: it is only ever copied into a texture, and sixteen card-side canvases
   // would hold graphics memory for nothing
@@ -301,7 +304,7 @@ function buildCamera(accent: THREE.Color) {
 }
 
 /* ---------- main ---------- */
-export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: { model?: string; onOpen(c: HeroCard, rect: DOMRect): void; onHover(c: HeroCard | null): void; onModel?(): void; accent: string }): HeroApi {
+export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: { model?: string; onOpen(c: HeroCard, rect: DOMRect): void; onHover(c: HeroCard | null): void; onModel?(): void; step?(): void; accent: string }): HeroApi {
   let renderer: THREE.WebGLRenderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); }
   catch { document.documentElement.classList.add('no-webgl'); return { ok: false, ready: Promise.resolve(), intro() {}, setProgress() {}, setFilter() {}, setZeroG() {}, shutter() {}, destroy() {} }; }
@@ -323,8 +326,9 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const rim = new THREE.DirectionalLight(new THREE.Color(opts.accent), 3); rim.position.set(-6, -2, -4); scene.add(rim);
   // light from the cards: the two cards nearest the camera cast their own colour onto it as they pass (6G's cards tint the figure the same way)
   const spill = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 0, 2); scene.add(l); return { l, w: 0 }; });
-  // ...and the cards seen from the camera's centre, for the reflections in its glass and chrome (6G: 128 px cube, one face a frame plus the one facing the viewer)
-  const cubeRT = new THREE.WebGLCubeRenderTarget(perf.tier >= 2 ? 64 : 128, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  // ...and the cards seen from the camera's centre, for the reflections in its glass and chrome (6G: 128 px cube, one face a frame plus the one facing the viewer;
+  // here 102 px, 20% smaller, Đạt 2026-12-17)
+  const cubeRT = new THREE.WebGLCubeRenderTarget(perf.tier >= 2 ? 51 : 102, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const cubeCam = new THREE.CubeCamera(.1, 60, cubeRT); const faceCams = cubeCam.children as THREE.PerspectiveCamera[]; let cubeReady = false, face = 0, cubeTick = 0;
   const CU = { uCardCube: { value: cubeRT.texture }, uCubePos: { value: new THREE.Vector3() }, uCardLight: { value: 2 } };
 
@@ -332,7 +336,9 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   const rig = new THREE.Group(); scene.add(rig);
   // The camera. With a .glb set, the scene waits for it (fading it in when it arrives) and only falls back to the built-in stand-in if the file fails to load.
   let model: THREE.Object3D = new THREE.Group(); rig.add(model); let dead = false;
-  const useStandIn = () => { rig.remove(model); model = buildCamera(new THREE.Color(opts.accent)); model.scale.setScalar(GROW / 1.25); cardLight(model, CU); rig.add(model); };
+  // settles once the camera (or the stand-in) is in the scene with its shaders compiled: part of ready, so the welcome screen waits for it
+  let modelIn = () => {}; const modelInP = new Promise<void>((r) => { let once = false; modelIn = () => { if (!once) { once = true; r(); opts.step?.(); } }; });
+  const useStandIn = () => { modelIn(); rig.remove(model); model = buildCamera(new THREE.Color(opts.accent)); model.scale.setScalar(GROW / 1.25); cardLight(model, CU); rig.add(model); };
   if (!opts.model) useStandIn();
   // the model is packed (meshopt geometry, WebP textures: 343 KB instead of 1.4 MB), so the loader gets the small meshopt decoder
   else Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]).then(([{ GLTFLoader }, { MeshoptDecoder }]) => {
@@ -359,7 +365,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
       });
       cardLight(wrapG, CU);
       // its shaders are compiled first (in the background where the browser allows), so the frame it appears on does not stall
-      const show = () => { if (dead) return; rig.remove(model); model = wrapG; rig.add(wrapG); if (!env.reduced) gsap.from(wrapG.scale, { x: s * .82, y: s * .82, z: s * .82, duration: 1.1, ease: 'expo.out' }); };
+      const show = () => { modelIn(); if (dead) return; rig.remove(model); model = wrapG; rig.add(wrapG); if (!env.reduced) gsap.from(wrapG.scale, { x: s * .82, y: s * .82, z: s * .82, duration: 1.1, ease: 'expo.out' }); };
       (renderer as any).compileAsync ? renderer.compileAsync(wrapG, cam, scene).then(show, show) : show();
       heroModelDone();
     } catch (e) { console.error('hero model could not be set up', e); useStandIn(); heroModelDone(); } }, undefined, failed);
@@ -370,6 +376,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
   type C = { d: HeroCard; mesh: THREE.Mesh; u: any; col: THREE.Color; a: number; h: number; y: number; r: number; s: number; tilt: number; pos: THREE.Vector3; vel: THREE.Vector3; spin: THREE.Vector3; focus: number; match: number; hover: number; born: number; rad: number; fade: number; fly: number };
   const list: C[] = [];
   const paintQ: (() => void)[] = [];   // card photos waiting to be painted, one per frame
+  const cardsIn: Promise<void>[] = [];   // one per card: settles when its photo is painted and uploaded (or there is none)
   const n = cards.length;
   // shared by every card: the page colour far cards fade toward, and the two bend amounts (across and along the card)
   const SU = { uBg: { value: new THREE.Color() }, uAcross: { value: 0 }, uAlong: { value: 0 } };
@@ -380,18 +387,20 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const land = i % 4 !== 2;
     // a polaroid's proportions, about 15% bigger than the plain cards were
     const w = land ? 2.0 : 1.5, h = land ? 1.6 : 1.86;
-    const key = `${d.id}|${land}|${slowNet}`; let cached = cardCache.get(key);
-    if (!cached) { const t0 = cardTexture(d, land ? 640 : 512, land ? 512 : 635); cached = { cv: t0.image as HTMLCanvasElement, col: new THREE.Color(mix(d.img.tint[0], d.img.tint[1], .55)), done: false }; t0.dispose(); cardCache.set(key, cached); }
+    const key = `${d.id}|${land}`; let cached = cardCache.get(key);
+    if (!cached) { const t0 = cardTexture(d, land ? CARD_PX : CARD_PX_S, land ? CARD_PX_S : CARD_PX_T); cached = { cv: t0.image as HTMLCanvasElement, col: new THREE.Color(mix(d.img.tint[0], d.img.tint[1], .55)), done: false }; t0.dispose(); cardCache.set(key, cached); }
     const tex = new THREE.CanvasTexture(cached.cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const col = cached.col.clone(); const entry = cached;
-    // card photos come as AVIF where the browser has it (WebP otherwise), 640 wide (the card canvas is 640), or 480 on a slow connection.
+    // card photos come as AVIF where the browser has it (WebP otherwise), 480 wide (the photo inside a 512 card is 456 wide).
     // They are decoded off the main thread and painted into the cards one per frame (see paintQ in the loop), so each texture upload gets a frame of its own.
-    const photo = photoOf(d.img); if (photo && !entry.done) {
-      const w = slowNet ? 480 : 640;
+    let painted = () => {}; cardsIn.push(new Promise<void>((r) => (painted = () => { r(); opts.step?.(); })));
+    const photo = photoOf(d.img); if (!photo || entry.done) painted(); else {
+      const w = 480;
       (photo.hasAvif ? loadCardPhoto(photo.url(w, 'avif')) : Promise.resolve(null))
         .then((r) => r || loadCardPhoto(photo.url(w)))
-        .then((r) => { if (!r) return; if (dead) { r.bm.close(); return; }
-          paintQ.push(() => { if (!entry.done) { paintPhoto(tex, r.bm); entry.done = true; entry.col.copy(r.avg); } else tex.needsUpdate = true; col.copy(entry.col); r.bm.close(); }); });
+        .then((r) => { if (!r) return painted(); if (dead) { r.bm.close(); return painted(); }
+          // painted and sent to the graphics card in the same frame (initTexture), so the card's first draw with its photo has nothing left to upload
+          paintQ.push(() => { if (!entry.done) { paintPhoto(tex, r.bm); entry.done = true; entry.col.copy(r.avg); } else tex.needsUpdate = true; col.copy(entry.col); r.bm.close(); renderer.initTexture(tex); painted(); }); }, () => painted());
     }
     const u = { map: { value: tex }, uDepth: { value: 0 }, uAlpha: { value: 1 }, uGlitch: { value: 0 }, uTime: { value: 0 }, uHover: { value: 0 }, uH: { value: h }, uFlutter: { value: 0 }, uAspect: { value: new THREE.Vector2(w / h, 1) }, ...SU };
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: cardVert, fragmentShader: cardFrag, transparent: true, side: THREE.DoubleSide });
@@ -735,8 +744,23 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     renderer.setRenderTarget(null); renderer.clear(); renderer.render(postScene, postCam);
   };
   let raf = requestAnimationFrame(loop);
-  // resolves once the first frame has been drawn (that frame compiles the shaders and uploads the textures, the slowest one)
-  let readyRes = () => {}; const ready = new Promise<void>((r) => (readyRes = r)); requestAnimationFrame(() => requestAnimationFrame(() => readyRes()));
+  // Ready once everything the scene will ever show is in: the camera model compiled and placed, every card photo painted and on the
+  // graphics card, and the cursor-cut shader compiled too (it is otherwise first compiled on the first hover, a visible hitch).
+  // Then two frames are drawn with all of it, so nothing is uploaded or compiled for the first time after the welcome screen lifts.
+  const twoFrames = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+  const ready = Promise.all([modelInP, ...cardsIn]).then(async () => {
+    if (dead) return;
+    const was = cutQuad.visible; cutQuad.visible = CUT_ON;
+    // (compileAsync gathers the materials at once, so the cut card is put back straight away, before the frame loop sees it)
+    // It is compiled for the target it is really drawn into (rt): three.js keys a shader by its output colour space, so compiling it for
+    // the screen would leave the real one to compile on first hover. The cursor field texture goes up now too.
+    let job: Promise<unknown> = Promise.resolve(); const prevRT = renderer.getRenderTarget(); renderer.setRenderTarget(rt);
+    try { job = (renderer as any).compileAsync ? renderer.compileAsync(scene, cam) : (renderer.compile(scene, cam), job); renderer.initTexture(fieldTex); } catch { /* compiled on first use instead */ }
+    // and the picture the cut is drawn from gets its graphics memory now, not on the first hover
+    if (CUT_ON) { renderer.setRenderTarget(modelRT); renderer.clear(); }
+    renderer.setRenderTarget(prevRT); cutQuad.visible = was; await job.catch(() => {}); opts.step?.();
+    await twoFrames();
+  });
 
   const api: HeroApi = {
     ok: true, ready,
