@@ -263,6 +263,9 @@ const CURSOR_CUT = true;
 // GROW: the camera's size against the first fitted version (Đạt: +25% on 2026-12-11, +20% more on 2026-12-12). The hit box, the card clearance
 // and the cursor brush scale with it.
 const GROW = 1.25 * 1.2;
+// CARD_GROW: the floating photos' size against the polaroids as first built (Đạt, 2026-12-17: 30% bigger). It goes into each card's
+// scale (c.s), so the drawn size, the paper bend and the clearance from the camera all grow together; the orbit and its spacing are unchanged.
+const CARD_GROW = 1.3;
 const MODEL = { size: 3.5 * GROW, turn: [0, 0, 0] as [number, number, number], shine: 1.15 };
 
 /* ---------- stand-in camera, replaced by a .glb when one is supplied ---------- */
@@ -406,7 +409,7 @@ export function createHero(canvas: HTMLCanvasElement, cards: HeroCard[], opts: {
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: cardVert, fragmentShader: cardFrag, transparent: true, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 20, 20), mat); mesh.userData.i = i;
     const golden = i * 2.39996;
-    const c: C = { d, mesh, u, col, a: golden, h: (i + .5) / n, y: ((i + .5) / n) * 2 - 1, r: 1, s: .82 + ((i * 7) % 5) * .09, tilt: ((i * 13) % 7 - 3) * .06, pos: new THREE.Vector3(), vel: new THREE.Vector3(), spin: new THREE.Vector3(), focus: 0, match: 1, hover: 0, born: env.reduced ? 1 : 0, rad: .92 + .08 * ((i * .618034) % 1), fade: 1, fly: 0 };
+    const c: C = { d, mesh, u, col, a: golden, h: (i + .5) / n, y: ((i + .5) / n) * 2 - 1, r: 1, s: (.82 + ((i * 7) % 5) * .09) * CARD_GROW, tilt: ((i * 13) % 7 - 3) * .06, pos: new THREE.Vector3(), vel: new THREE.Vector3(), spin: new THREE.Vector3(), focus: 0, match: 1, hover: 0, born: env.reduced ? 1 : 0, rad: .92 + .08 * ((i * .618034) % 1), fade: 1, fly: 0 };
     mesh.scale.setScalar(.001);
     scene.add(mesh); list.push(c);
   });
