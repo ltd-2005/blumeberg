@@ -56,7 +56,7 @@ export function irisOpen(fast = false): Promise<void> {
    The count and the bar are compositor animations (digit strips that slide, a bar that scales), so a busy main thread
    (the 3D scene being built behind the screen) cannot make them stutter. Resolves when the screen is ready to lift. */
 export function welcomeShown(): boolean { return document.documentElement.classList.contains('intro'); }
-export function welcomeCount(ready: Promise<unknown> = Promise.resolve()): Promise<void> {
+export function welcomeCount(ready: Promise<unknown> = Promise.resolve(), progress: () => number = () => 1): Promise<void> {
   const w = $('#loader');
   if (!welcomeShown()) { w.remove(); return Promise.resolve(); }
   const D = 1.5;   // seconds from 00 to 100
@@ -91,8 +91,23 @@ export function welcomeCount(ready: Promise<unknown> = Promise.resolve()): Promi
   const runs = [ones.animate(kOnes, o), tens.animate(kTens, o), hund.animate(kHund, o)];
   const barRun = bar.animate([{ transform: `scaleX(${from})` }, { transform: 'scaleX(1)' }], { ...o, easing: 'cubic-bezier(.45,0,.55,1)' }); runs.push(barRun);
   w.classList.add('is-counting');
-  // if the page behind is not ready when the count nears the end, the count waits just short of 100 instead of sitting on it
-  let isReady = false; ready.then(() => { isReady = true; runs.forEach((r) => r.playState === 'paused' && r.play()); });
+  // The count follows what has really loaded (the welcome gate in core.ts): it runs at its own pace but never past the share of the
+  // page that is in, and only reaches 100 once everything is (Đạt, 2026-12-17). It holds just short of 100 (91 at most) until then,
+  // which leaves it room to stop in time even if the main thread is busy for a moment. The animations stay on the compositor; only
+  // pausing and resuming them is done from here.
+  let isReady = false, ceil = 0, raf = 0;
+  const hold = () => {
+    if (isReady) return;
+    ceil = Math.max(ceil, Math.min(91, 6 + 85 * progress()));
+    // it stops only on a whole number ending in 4 (or on 91), well clear of the moments the tens roll over, so no digit is left half-turned
+    const v = ceil >= 91 ? 91 : Math.max(4, Math.floor((ceil - 4) / 10) * 10 + 4);
+    const t = (runs[0].currentTime as number || 0) / (D * 1000), stopAt = tAt(v);
+    if (t >= stopAt) runs.forEach((r) => r.playState === 'running' && r.pause());
+    else if (stopAt - t > .02) runs.forEach((r) => r.playState === 'paused' && r.play());
+    raf = requestAnimationFrame(hold);
+  };
+  raf = requestAnimationFrame(hold);
+  ready.then(() => { isReady = true; cancelAnimationFrame(raf); runs.forEach((r) => r.playState === 'paused' && r.play()); });
   setTimeout(() => { if (!isReady) runs.forEach((r) => r.pause()); }, tAt(91) * D * 1000);
   return barRun.finished.then(() => {}, () => {});
 }

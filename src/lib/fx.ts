@@ -86,7 +86,8 @@ export function initHeader() {
     const p = `scale3d(${max > 4 ? clamp(y / max, 0, 1).toFixed(4) : 0}, 1, 1)`;   // a page only a pixel or two taller than the screen shows no progress
     if (bar && p !== lastP) { bar.style.transform = p; lastP = p; }
   };
-  addEventListener('scroll', upd, { passive: true }); upd();
+  // native scrolling (touch, keys, scrollbar) through the scroll event; Lenis' glide through its own event (core.ts stops the browser's one then)
+  addEventListener('scroll', upd, { passive: true }); lenis?.on('scroll', upd); upd();
 }
 
 /* ---------- Mobile menu (circle wipe from the button) ---------- */

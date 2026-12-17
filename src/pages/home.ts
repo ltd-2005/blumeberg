@@ -1,4 +1,4 @@
-import { gsap, env, $, $$, ph, arrow, gbp, pointer, clamp, pageReady, place, spot } from '../lib/core';
+import { gsap, env, $, $$, ph, arrow, gbp, pointer, clamp, pageReady, place, spot, steps } from '../lib/core';
 import { products, kit, kinds, heroBg, shop } from '../data';
 import type { HeroApi, HeroCard } from '../lib/hero3d';
 import { openProduct } from '../lib/panel';
@@ -62,17 +62,19 @@ export default {
     // the model loader and its meshopt decoder are asked for together with the 3D code, not after it has run: on a slow line they
     // used to queue behind the sixteen card photos and held the camera back by several seconds
     import('three/addons/loaders/GLTFLoader.js'); import('three/addons/libs/meshopt_decoder.module.js');
+    // behind the welcome screen the count moves with the scene: the 3D code, the model, each card photo and the shader compile are a step each
+    const st = steps(cards.length + 3);
     pageReady.p = import('../lib/hero3d').then(({ createHero }) => {
-      if (gone) return;
+      st.step(); if (gone) return st.rest();
       hero = createHero($('.hero__canvas', root) as HTMLCanvasElement, cards, {
         model: shop.heroModel || undefined, accent,
         onOpen: (c, rect) => { if (c.id.startsWith('kit:')) location.hash = '#/rent'; else openProduct(c.id, rect); },
         onHover: (c) => { cursorLabel(c ? (c.id.startsWith('kit:') ? 'Rent' : 'View') : null); if (c) tick(); },
-        onModel: () => tick(),
+        onModel: () => tick(), step: st.step,
       });
       hero.intro();
       return hero.ready;
-    }).catch(() => document.documentElement.classList.add('no-webgl'));
+    }).catch(() => document.documentElement.classList.add('no-webgl')).finally(st.rest);
     cleanups.push(() => { gone = true; hero?.destroy(); hero = null; cursorLabel(null); });
 
 

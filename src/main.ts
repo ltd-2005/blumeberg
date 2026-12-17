@@ -1,7 +1,7 @@
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/geist/index.css';
 import './styles.css';
-import { gsap, ScrollTrigger, env, $, $$, lenis, initScroll, stopScroll, startScroll, scrollTop, announce, fontsReady, arrow, primeImages, pageReady } from './lib/core';
+import { gsap, ScrollTrigger, env, $, $$, lenis, initScroll, stopScroll, startScroll, scrollTop, announce, fontsReady, fontsAll, arrow, primeImages, pageReady, track, gate, gateProgress } from './lib/core';
 import { initSound, initTheme, initClock, initHeader, initMenu, initCursor, initGrain, initTexture, initScrollbar, zones, rollLabels, magnets, glints, tilts, drift, reveals, marquee, pans, kinetic, ditherField, initHalftone } from './lib/fx';
 import { irisClose, irisOpen, welcomeShown, welcomeCount, welcomeLift } from './lib/iris';
 import { initFrameMonitor, settleFrames } from './lib/perf';
@@ -86,7 +86,9 @@ async function go(first = false) {
   if (hold) await frame();
   rollLabels(main); magnets(main); glints(main); tilts(main); drift(main);
   $$('[data-marquee]', main).forEach((m) => cleanups.push(marquee(m)));
-  cleanups.push(pans(main), kinetic(main), zones(main)); primeImages(main);
+  // behind the welcome screen every photo on the page is fetched and decoded before the count may reach 100
+  const intro = first && welcomeShown();
+  cleanups.push(pans(main), kinetic(main), zones(main)); const photosIn = primeImages(main, intro); if (intro) gate.sealed = true;
   // the page's dither field reuses the last page's canvas and its WebGL context (a new context makes the page wait for the graphics card)
   $$<HTMLCanvasElement>('canvas[data-dots]', main).forEach((c) => {
     if (fieldCv) { fieldCv.className = c.className; c.replaceWith(fieldCv); c = fieldCv; } else fieldCv = c;
@@ -94,8 +96,10 @@ async function go(first = false) {
   });
   ScrollTrigger.refresh();
   // a page that builds something heavy (the home page's 3D scene) gets time to do it while it is covered, so the opening does not stutter:
-  // up to 1.2 s behind the aperture, up to 4 s behind the welcome screen (which is counting anyway)
-  if (hold && pageReady.p) await Promise.race([pageReady.p, new Promise((r) => setTimeout(r, first ? 4000 : 1200))]);
+  // up to 1.2 s behind the aperture. Behind the welcome screen it is waited for in full, with every photo on the page
+  // (Đạt, 2026-12-17: everything loaded before the count reaches 100). 45 s is only a safety net for a connection that stalls outright.
+  if (intro) await Promise.race([Promise.all([pageReady.p, photosIn]), new Promise((r) => setTimeout(r, 45000))]);
+  else if (hold && pageReady.p) await Promise.race([pageReady.p, new Promise((r) => setTimeout(r, 1200))]);
   pageReady.p = null;
   if (!first) { gsap.globalTimeline.resume(); await irisOpen(navs > 3); startScroll(); main.focus({ preventScroll: true }); announce(`${page.label} page`); }
   busy = false;
@@ -111,11 +115,16 @@ async function boot() {
   if (intro) gsap.globalTimeline.pause();
   gsap.from('#hdr > *', { y: -30, opacity: 0, duration: .7, ease: 'settle', stagger: .04, delay: intro ? .4 : .2 });
   document.documentElement.classList.add('booted');
+  // behind the welcome screen, every font face is counted with no time cap
+  const fontsIn = intro ? track(fontsAll(), 2) : fontsReady;
   await fontsReady; document.documentElement.classList.add('ready');
   // first visit: the welcome screen (already on screen from index.html) counts while the page and the 3D scene are built behind it
   let built = () => {}; const builtP = new Promise<void>((r) => (built = r));
-  const counted = welcomeCount(builtP);
-  await go(true); built();
+  const counted = welcomeCount(builtP, gateProgress);
+  await go(true);
+  // then two more frames, so the last textures and photos to arrive are drawn once before the screen lifts
+  if (intro) { await Promise.race([fontsIn, new Promise((r) => setTimeout(r, 45000))]); await frame(); await frame(); }
+  built();
   if (intro) { await counted; welcomeLift(() => gsap.globalTimeline.resume()); }
   else gsap.globalTimeline.resume();
   addEventListener('hashchange', () => go());

@@ -12,7 +12,9 @@ CustomEase.create('architect', '.76,0,.24,1');
 CustomEase.create('settle', '.16,1,.3,1');
 CustomEase.create('quiet', '.45,0,.55,1');
 ScrollTrigger.config({ ignoreMobileResize: true });
-gsap.config({ force3D: true });
+// 'auto': a tweened element gets its own graphics layer only while it moves, and gives it back when the tween ends
+// (true kept a layer per element for good: hundreds of reveal words and photos each holding graphics memory)
+gsap.config({ force3D: 'auto' });
 
 export { gsap, ScrollTrigger, SplitText, Flip };
 
@@ -26,6 +28,7 @@ export const env = {
 };
 if (env.reduced) document.documentElement.classList.add('reduced');
 
+const gating = () => document.documentElement.classList.contains('intro');   // the welcome screen is up (see the welcome gate below)
 export const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
 export const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll(s)) as T[];
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -45,7 +48,11 @@ export let lenis: Lenis | null = null;
 export function initScroll() {
   if (env.reduced) { addEventListener('scroll', () => ScrollTrigger.update(), { passive: true }); return; }
   lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
-  lenis.on('scroll', ScrollTrigger.update);
+  // One ScrollTrigger pass a frame: while Lenis glides, the browser's own scroll event is stopped before ScrollTrigger hears it, and
+  // Lenis reports the position instead (it already runs first in the frame). Before, both called it, so every trigger was checked twice.
+  // Nothing else on the site listens to window scroll events (they follow lenis or the frame loop).
+  document.addEventListener('scroll', (e) => { if (lenis?.isScrolling === 'smooth') e.stopImmediatePropagation(); }, { capture: true, passive: true });
+  lenis.on('scroll', (l: Lenis) => { if (l.isScrolling !== 'native') ScrollTrigger.update(); });
   // first in every tick: scrolling and ScrollTrigger read positions before any tween writes styles, so the scroll read never forces a layout
   gsap.ticker.add((t) => lenis!.raf(t * 1000), false, true);
   gsap.ticker.lagSmoothing(0);
@@ -106,21 +113,27 @@ let primer: IntersectionObserver | null = null;
 const HOLD = 'data-hold-srcset';
 const hold = (img: HTMLImageElement) => [img, img.parentElement?.querySelector('source')].forEach((el) => { if (el && el.hasAttribute('srcset')) { el.setAttribute(HOLD, el.getAttribute('srcset')!); el.removeAttribute('srcset'); } if (el === img) img.removeAttribute('src'); });
 const release = (img: HTMLImageElement) => [img.parentElement?.querySelector('source'), img].forEach((el) => { if (el && el.hasAttribute(HOLD)) { el.setAttribute('srcset', el.getAttribute(HOLD)!); el.removeAttribute(HOLD); } });
-export function primeImages(root: ParentNode) {
+export function primeImages(root: ParentNode, all = false): Promise<unknown> {
   primer?.disconnect();
+  // behind the welcome screen (all): every photo on the page starts now, at its full size, and the count waits for each to be decoded
+  const settleImg = (img: HTMLImageElement) => new Promise<void>((res) => { const done = () => (img.naturalWidth && img.decode ? img.decode().then(() => res(), () => res()) : res()); if (img.complete && (img.hasAttribute('srcset') || img.getAttribute('src'))) done(); else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', () => res(), { once: true }); } });
+  const eager = all ? Promise.all($$<HTMLImageElement>('img:not([loading="lazy"])', root).filter((i) => !i.closest('[aria-hidden="true"]') && i.getClientRects().length > 0).map((i) => track(settleImg(i)))) : Promise.resolve();
   // photos inside hidden blocks (the stand-in cards behind the 3D scene) are left alone
-  const lazy = $$<HTMLImageElement>('img[loading="lazy"]', root).filter((i) => !i.closest('[aria-hidden="true"]') && i.getClientRects().length > 0); if (!lazy.length) return;
+  const lazy = $$<HTMLImageElement>('img[loading="lazy"]', root).filter((i) => !i.closest('[aria-hidden="true"]') && i.getClientRects().length > 0); if (!lazy.length) return eager;
   const settle = (img: HTMLImageElement) => new Promise<void>((res) => { const done = () => (img.naturalWidth && img.decode ? img.decode().then(() => res(), () => res()) : res()); if (img.complete && img.hasAttribute('srcset')) done(); else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', () => res(), { once: true }); } });
   const fetchNow = (img: any, high = false) => img._ahead || (setSizes(img), release(img), img.fetchPriority = high ? 'high' : 'low', img.loading = 'eager', img._ahead = settle(img));
   const onScreen = (img: HTMLImageElement) => { const r = (img.closest('.ph') || img).getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
   const now = lazy.filter(onScreen); lazy.filter((i) => !now.includes(i)).forEach(hold);
+  // behind the welcome screen the rest start straight after the first screen's photos, all of them, and are counted
+  // (the browser still serves the high-priority first-screen photos first)
+  const everything = all ? Promise.all([eager, ...lazy.map((i) => track(fetchNow(i, now.includes(i))))]) : null;
   const first = Promise.race([Promise.all(now.map((i) => fetchNow(i, true))), new Promise((r) => setTimeout(r, 2500))]);
   primer = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return; const img = e.target as HTMLImageElement; primer!.unobserve(img);
     onScreen(img) ? fetchNow(img, true) : first.then(() => fetchNow(img));   // scrolled into view: straight away
   }), { rootMargin: '200% 200% 200% 200%' });
   lazy.forEach((i) => primer!.observe(i));
-  const c: any = (navigator as any).connection || {}; if (c.saveData || /2g/.test(c.effectiveType || '')) return;
+  const c: any = (navigator as any).connection || {}; if (c.saveData || /2g/.test(c.effectiveType || '')) return everything || first;
   const go = () => {
     const mid = innerHeight / 2; const q = lazy.map((img) => { const r = img.getBoundingClientRect(); return { img, d: Math.abs(r.top + r.height / 2 - mid) }; }).sort((a, b) => a.d - b.d);
     let left = 3;
@@ -131,6 +144,7 @@ export function primeImages(root: ParentNode) {
   // eager photos that started at half size (data-up) are brought up to full size once the first screen is in
   first.then(() => { if (!slowNet) $$<HTMLImageElement>('img[data-up]', root).forEach((i) => settle(i).then(() => setSizes(i))); });
   first.then(() => (document.readyState === 'complete' ? idle(go) : addEventListener('load', () => idle(go), { once: true })));
+  return everything || first;
 }
 
 // Slow connections only: once every photo on the page is in at 1x, swap each to the screen's sharpness, one at a time, nearest first.
@@ -186,12 +200,13 @@ async function warmOtherPages() {
 export function ph(img: Img, opts: { ratio?: string; cls?: string; eager?: boolean; zoom?: boolean; sizes?: string } = {}) {
   const r = opts.ratio || img.ratio || '4/5';
   const p = photoOf(img); if (import.meta.env.DEV && !p && !img.src) console.warn("No photo file for", img.label);
-  const up = opts.eager && !!opts.sizes && /^\d+vw$/.test(opts.sizes); const attrs = `alt="" loading="${opts.eager ? 'eager' : 'lazy'}" ${opts.eager ? 'fetchpriority="high"' : ''} ${up ? 'data-up' : ''} decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"`;
+  // behind the welcome screen there is time to wait for the full-size file, so it is asked for straight away
+  const up = opts.eager && !!opts.sizes && /^\d+vw$/.test(opts.sizes) && !gating(); const attrs = `alt="" loading="${opts.eager ? 'eager' : 'lazy'}" ${opts.eager ? 'fetchpriority="high"' : ''} ${up ? 'data-up' : ''} decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"`;
   // sizes: lazy photos let the browser use their real laid-out width ("auto"); the rest give a best guess. Photos sit 24% larger than their frame.
   // an eager photo given in vw is turned into pixels here, with the 1.5x cap (the home page preload in index.html works out the same number)
   // It starts at half that (400 px at most), so the first screen is not held up by one big file, and is brought up to full size once the first screen is in
   // (data-up, see primeImages; on a slow connection the sharpen pass does it).
-  const vw = opts.eager && opts.sizes && /^\d+vw$/.test(opts.sizes) ? Math.round(Math.min(400, (parseInt(opts.sizes) / 100) * innerWidth * DPR_CAP() * .5)) + 'px' : '';
+  const vw = opts.eager && opts.sizes && /^\d+vw$/.test(opts.sizes) ? Math.round(up ? Math.min(400, (parseInt(opts.sizes) / 100) * innerWidth * DPR_CAP() * .5) : (parseInt(opts.sizes) / 100) * innerWidth * DPR_CAP() * .9) + 'px' : '';
   const sz = vw || (opts.eager ? '' : 'auto, ') + (opts.sizes || '(max-width: 767px) 114vw, 57vw');
   const pic = p ? `<picture>${p.avif ? `<source type="image/avif" srcset="${p.avif}" sizes="${sz}">` : ''}<img srcset="${p.webp}" sizes="${sz}" src="${p.url(800)}" ${attrs}></picture>`
     : img.src ? `<img src="${img.src}" ${attrs}>` : '';
@@ -206,6 +221,31 @@ export function announce(msg: string) { const a = $('#announcer'); if (a) a.text
 
 // Fonts ready, capped
 export const fontsReady = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
+
+/* ---------- Welcome gate ----------
+   While the welcome screen shows (first visit), everything the page needs is counted here: fonts, every photo on the page (loaded and
+   decoded), and on the home page the 3D code, the camera model, all the card photos painted into their textures and on the graphics
+   card, and every shader compiled. The count can only reach 100 once all of it is in (Đạt, 2026-12-17), so nothing pops in, sharpens,
+   compiles or uploads after the screen lifts. Each piece of work adds its weight to total and to done when it settles (failed counts as
+   settled, so a missing file cannot hold the site forever). Outside the welcome screen this does nothing. */
+export const gate = { total: 0, done: 0, sealed: false, subs: new Set<() => void>() };
+const emit = () => gate.subs.forEach((f) => f());
+export function track<T>(p: Promise<T>, w = 1): Promise<T> {
+  if (!gating()) return p;
+  gate.total += w; emit(); let once = false; const end = () => { if (!once) { once = true; gate.done += w; emit(); } };
+  p.then(end, end); return p;
+}
+// n steps of one piece of work, ticked off one by one (step()) or all at once (rest()), so the count moves while the 3D scene builds
+export function steps(n: number) {
+  if (!gating()) return { step() {}, rest() {} };
+  let left = n; gate.total += n; emit();
+  return { step() { if (left > 0) { left--; gate.done++; emit(); } }, rest() { if (left > 0) { gate.done += left; left = 0; emit(); } } };
+}
+// until the page has listed all its work (sealed, set by the router once the page is built) the share is kept low, so fonts arriving
+// first cannot send the count racing ahead before the photos and the 3D scene are even counted
+export const gateProgress = () => Math.min(gate.sealed ? 1 : .15, gate.total ? gate.done / gate.total : 0);
+// every font face the page uses, with no time cap (the capped fontsReady above is for later page changes)
+export const fontsAll = () => Promise.all(['"Anybody Variable"', '"Geist Variable"'].flatMap((f) => [document.fonts.load(`400 1em ${f}`), document.fonts.load(`800 1em ${f}`)])).then(() => document.fonts.ready).catch(() => {});
 
 // A page that builds something heavy on mount (the home page's 3D scene) puts its promise here; the router waits for it, briefly, before opening the page.
 export const pageReady: { p: Promise<unknown> | null } = { p: null };
