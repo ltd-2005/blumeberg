@@ -61,9 +61,10 @@ export function openProduct(id: string, from?: DOMRect) {
     const ins = `inset(${o.top - r.top}px ${r.right - o.right}px ${r.bottom - o.bottom}px ${o.left - r.left}px round 6px)`;
     gsap.fromTo(sheet, { clipPath: ins }, { clipPath: 'inset(0px 0px 0px 0px round 18px)', duration: .65, ease: 'architect', clearProps: 'clipPath' });
     gsap.from(scrim, { opacity: 0, duration: .4, ease: 'quiet' });
-    gsap.from($$('.panel__info > *', el), { y: 30, opacity: 0, duration: .6, ease: 'settle', stagger: .04, delay: .2 });
+    // clearProps: a leftover inline transform would override the close button's own hover turn
+    gsap.from($$('.panel__info > *', el), { y: 30, opacity: 0, duration: .6, ease: 'settle', stagger: .04, delay: .2, clearProps: 'transform,opacity' });
   } else {
-    gsap.from($$('.panel__info > *', el), { y: 24, opacity: 0, duration: .5, ease: 'settle', stagger: .035 });
+    gsap.from($$('.panel__info > *', el), { y: 24, opacity: 0, duration: .5, ease: 'settle', stagger: .035, clearProps: 'transform,opacity' });
   }
   // pixelated images settle into focus one after another
   const pix = $$('.pix', el); pix.forEach((x, i) => setTimeout(() => x.classList.add('is-in'), (env.reduced ? 0 : 120) + Math.min(i, 5) * 60));
