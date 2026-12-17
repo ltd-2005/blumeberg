@@ -123,7 +123,8 @@ export function initCursor() {
   const c = $('.cursor'); const pill = $('.cursor__pill'); const txt = $('.cursor__text');
   let word: string | null = null, under: Element | null = null, held = false, shown = false, lastHost: HTMLElement | null = null, small = false; const widths: Record<string, number> = {}; fontsReady.then(() => { for (const k in widths) delete widths[k]; word = null; });
   const apply = () => {
-    const w = held ? 'Drag' : cursorForced || cursorWord(under);
+    // while a product window is open the cursor stays a plain circle (Đạt, 2026-12-17): the card underneath must not leave its pill behind
+    const w = document.body.classList.contains('panel-open') ? null : held ? 'Drag' : cursorForced || cursorWord(under);
     // pointerover fires on every element the pointer crosses: the label is only rewritten (and measured) when the word changes,
     // because writing it and reading its width forced a full layout of the page on each crossing
     if (w !== word) {

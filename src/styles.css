@@ -218,7 +218,10 @@ main { position: relative; z-index: 2; background: var(--paper); transition: bac
 .panel__sheet { position: relative; width: min(1320px, 100%); height: min(860px, 100%); background: color-mix(in oklab, var(--paper) 82%, transparent); border: 1px solid var(--glass-line); border-radius: var(--r-panel); box-shadow: 0 40px 120px -40px rgba(0,0,0,.45); display: grid; grid-template-columns: minmax(280px, 4fr) 7fr; overflow: hidden; }
 .panel__info { padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; gap: 20px; border-right: 1px solid var(--line); overflow: auto; }
 .panel__close { width: 40px; height: 40px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; transition: transform .5s var(--settle), background .3s; }
-.panel__close:hover { transform: rotate(90deg); background: var(--paper-2); }
+.panel__close:hover { transform: rotate(90deg); background: var(--ink); color: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); }
+.panel__close:active { transform: rotate(90deg) scale(.92); }
+/* No focus ring inside the product window (Đạt, 2026-12-17): the close button opens focused and would otherwise wear one */
+.panel :focus, .panel :focus-visible { outline: none; }
 .panel__close svg { width: 14px; height: 14px; }
 .panel__title { font-size: clamp(40px, 4.4vw, 68px); margin-top: 14px; }
 .panel__price { font-family: var(--f-display); font-size: 30px; font-stretch: 120%; font-weight: 600; letter-spacing: -.02em; }
