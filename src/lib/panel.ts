@@ -1,4 +1,4 @@
-import { gsap, env, $, $$, ph, gbp, arrow, rich, stopScroll, startScroll } from './core';
+import { gsap, env, $, $$, ph, photoOf, gbp, arrow, rich, stopScroll, startScroll } from './core';
 import { products, Product } from '../data';
 import { shutter, magnets, cursorLabel, wordMarquee } from './fx';
 import { setCovered } from './perf';
@@ -16,6 +16,16 @@ const BENCH: [string, [string, string]][] = [
   ['Repair room downstairs, bench lamp on', ['#8F8A80', '#2A2824']],
 ];
 
+// The soft backdrop behind the window: the camera's own photo, small and blurred, on paper. It used to be a live frosted blur of the
+// page (backdrop-filter), which the browser redid over the whole screen on every frame anything moved in the window (the marquee,
+// the cursor): ~60% of each frame, the window ran at about a third of the page's frame rate. This one is a still image the browser
+// paints once and reuses, so the window costs no more than the page.
+const backdrop = (p: Product) => {
+  const f = photoOf(p.img);
+  return f ? `<img class="panel__bd" src="${f.url(480)}" alt="" decoding="async" onload="this.classList.add('is-in')" onerror="this.remove()">`
+    : `<i class="panel__bd is-in" style="background:linear-gradient(135deg, ${p.img.tint[0]}, ${p.img.tint[1]})"></i>`;
+};
+
 const closeSvg = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1 1 13" stroke="currentColor" stroke-width="1.6"/></svg>`;
 
 function html(p: Product) {
@@ -27,7 +37,7 @@ function html(p: Product) {
   // the marquee: what this camera is and what we did to it, with its own photos as pills between the words
   const word = (t: string) => `<span class="pmq__w">${t}</span>`; const pill = (im: typeof p.img) => `<span class="pmq__p">${ph(im, { ratio: 'auto' })}</span>`;
   const mq = [word(p.name), pill(p.img), word(p.year), word(p.condition), pill(imgs[1] || p.img), word('Opened'), word('Cleaned'), word('Timed'), pill(imgs[imgs.length - 1]), word('Test-rolled'), word(gbp(p.price)), pill(p.img), word('On Redchurch Street')];
-  return `<div class="panel__scrim" data-close></div>
+  return `<div class="panel__scrim" data-close>${backdrop(p)}</div>
   <div class="panel__sheet" role="dialog" aria-modal="true" aria-labelledby="panel-title">
     <div class="panel__info">
       <button class="panel__close" type="button" data-close aria-label="Close">${closeSvg}</button>
@@ -50,7 +60,10 @@ export function openProduct(id: string, from?: DOMRect) {
   const el = $('#panel'); const firstOpen = el.hidden;
   if (firstOpen) returnFocus = document.activeElement as HTMLElement;
   current = p; origin = from || origin;
-  el.innerHTML = html(p); el.hidden = false; document.body.classList.add('panel-open'); stopScroll(); shutter(); cursorLabel(null);
+  const oldBd = firstOpen ? null : $('.panel__bd', el) as HTMLElement | null;
+  el.innerHTML = html(p); el.hidden = false;
+  // next camera: the old backdrop stays under the new one until the new photo has faded in
+  if (oldBd) { const bd = $('.panel__bd', el); bd.before(oldBd); const drop = () => setTimeout(() => oldBd.remove(), 700); if (bd.classList.contains('is-in') || (bd as HTMLImageElement).complete) drop(); else { bd.addEventListener('load', drop); bd.addEventListener('error', drop); } } document.body.classList.add('panel-open'); stopScroll(); shutter(); cursorLabel(null);
   clearTimeout(coverTimer); coverTimer = window.setTimeout(() => { if (current) setCovered(true); }, firstOpen && !env.reduced ? 1050 : 300);
   magnets(el);
   stopMarquee?.(); stopMarquee = wordMarquee($('[data-pmq]', el));
