@@ -3,8 +3,12 @@ import { products, Product } from '../data';
 import { shutter, magnets, cursorLabel, wordMarquee } from './fx';
 import { setCovered } from './perf';
 
-// once the window has finished opening it hides the page, so the 3D hero and moving backgrounds underneath pause until it closes
+// once the window has finished opening it hides the page, so the 3D hero and moving backgrounds underneath pause until it closes.
+// The page is also taken out of drawing (body.page-under, visibility: hidden): the window's backdrop is opaque, but the browser still
+// composited every layer of the page under it on each frame (the marquee and the cursor make a new frame 60 times a second), about
+// 40% of the window's drawing work. Hidden layers are skipped. It comes back the moment the window starts to close.
 let coverTimer = 0;
+const cover = (v: boolean) => { setCovered(v); document.body.classList.toggle('page-under', v); };
 
 let stopMarquee: (() => void) | null = null;
 let current: Product | null = null; let returnFocus: HTMLElement | null = null; let origin: DOMRect | null = null;
@@ -64,7 +68,9 @@ export function openProduct(id: string, from?: DOMRect) {
   el.innerHTML = html(p); el.hidden = false;
   // next camera: the old backdrop stays under the new one until the new photo has faded in
   if (oldBd) { const bd = $('.panel__bd', el); bd.before(oldBd); const drop = () => setTimeout(() => oldBd.remove(), 700); if (bd.classList.contains('is-in') || (bd as HTMLImageElement).complete) drop(); else { bd.addEventListener('load', drop); bd.addEventListener('error', drop); } } document.body.classList.add('panel-open'); stopScroll(); shutter(); cursorLabel(null);
-  clearTimeout(coverTimer); coverTimer = window.setTimeout(() => { if (current) setCovered(true); }, firstOpen && !env.reduced ? 1050 : 300);
+  clearTimeout(coverTimer); // the backdrop is opaque once its .4 s fade is done, so the page goes then, not when the whole opening has played: the rest of the opening
+  // (the sheet unclipping, the text rising) no longer draws the page underneath on every frame
+  coverTimer = window.setTimeout(() => { if (current) cover(true); }, firstOpen && !env.reduced ? 450 : 300);
   magnets(el);
   stopMarquee?.(); stopMarquee = wordMarquee($('[data-pmq]', el));
   const sheet = $('.panel__sheet', el); const scrim = $('.panel__scrim', el);
@@ -93,7 +99,7 @@ export function openProduct(id: string, from?: DOMRect) {
 
 export function close() {
   const el = $('#panel'); if (el.hidden) return;
-  clearTimeout(coverTimer); setCovered(false);
+  clearTimeout(coverTimer); cover(false);
   const sheet = $('.panel__sheet', el); const scrim = $('.panel__scrim', el);
   const done = () => { stopMarquee?.(); stopMarquee = null; el.hidden = true; el.innerHTML = ''; document.body.classList.remove('panel-open'); startScroll(); returnFocus?.focus?.({ preventScroll: true }); current = null; };
   if (env.reduced) return done();
