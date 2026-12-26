@@ -81,7 +81,10 @@ export function mountStack(root: HTMLElement) {
   ps.forEach((p, i) => { if (!i) return;
     tl.to(p, { yPercent: 0, duration: 1, ease: 'power2.out' }, i - 1)
       .to(p, { rotation: 0, duration: 1, ease: 'power3.out' }, i - 1)
-      .to(ps[i - 1], { yPercent: 7, scale: .94, opacity: .15, duration: 1, ease: 'power1.in' }, i - 1);
+      .to(ps[i - 1], { yPercent: 7, scale: .94, opacity: .15, duration: 1, ease: 'power1.in' }, i - 1)
+      // once the new sheet lies flat it covers the whole screen, so the faded one under it is no longer drawn at all
+      // (every covered full-screen sheet was still composited on each frame, which made this the slowest section to scroll)
+      .set(ps[i - 1], { visibility: 'hidden' }, i);
   });
   tl.to({}, { duration: .3 });   // a short hold on the last step before the section scrolls away
 }
