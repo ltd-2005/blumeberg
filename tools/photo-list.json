@@ -1,0 +1,1728 @@
+[
+ {
+  "name": "The shop, full screen",
+  "note": "The same building inside and out: dark painted shopfront, plaster, oak counter, steel cabinets. Make photo {0} first and keep it as the look of the whole shop.",
+  "photos": [
+   {
+    "label": "Shop floor at dusk, counter and glass cabinets",
+    "ratio": [
+     16,
+     9
+    ],
+    "tint": [
+     "#B9BDB8",
+     "#5E625F"
+    ],
+    "subject": "The shop floor of a small camera shop at dusk, seen from just inside the door: the long counter running away on the right, tall glass cabinets glowing warm on the left, shelves fading into the back.",
+    "scene": "Closing time. Cabinet strip lights on, the last blue daylight in the window, a desk lamp lit at the far end of the counter. A stool pulled out at an angle, a cloth left on the counter.",
+    "composition": "Camera at chest height, turned about 25 degrees off the line of the counter so the room recedes on a diagonal. The cabinets take the left 40% and the counter the right 45%, unevenly; the brightest area is left of centre. Nothing important in the exact middle.",
+    "light": "Dusk. Cool blue window light from the left, warm cabinet strip lights and one desk lamp. Overall mid to light tones so dark text stays readable on top.",
+    "variations": "(a) a rainy evening with wet reflections of the street in the window glass; (b) the same view ten minutes earlier with more daylight and the lamp not yet on.",
+    "status": "keep",
+    "wide": true,
+    "type": "herobg",
+    "used": "Home page, full-screen background"
+   },
+   {
+    "label": "The shop front on Redchurch Street at opening time",
+    "ratio": [
+     16,
+     9
+    ],
+    "tint": [
+     "#BDBFBA",
+     "#34383A"
+    ],
+    "subject": "The front of a small camera shop on a narrow east London street at opening time, with the door propped open.",
+    "scene": "A Victorian brick terrace with a dark-painted timber shopfront, one large window showing cameras on stepped shelves, a recessed doorway with a worn stone step, a drain pipe. The fascia board above the window is plain dark paint with no lettering at all. Pavement still damp, the neighbouring shutter half down.",
+    "composition": "Taken from across the narrow street, about 20 degrees off square so the shopfront recedes slightly to the right. The open door sits just left of the centre line; the window takes the right side. More pavement than sky.",
+    "light": "Early morning, soft low sun from the left raking across the brick, warm light spilling out of the doorway, cool shade on the pavement.",
+    "variations": "(a) overcast flat light with the interior glowing more strongly; (b) low winter sun with a long shadow of a street lamp crossing the pavement.",
+    "status": "redo",
+    "wide": true,
+    "why": "taken dead straight-on, so it looks symmetrical; the door is also cut off on phones",
+    "type": "grow",
+    "used": "About page, opening picture that grows from an arch to full screen",
+    "place": "street"
+   }
+  ]
+ },
+ {
+  "name": "35mm film cameras",
+  "note": "Three cameras, three photos each. The three photos of a camera must show the very same body: same colour, same lens, same wear.",
+  "photos": [
+   {
+    "label": "Leica M6, chrome, three quarter view",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#C9CBC7",
+     "#4B4E50"
+    ],
+    "subject": "A Leica M6 35mm rangefinder camera in silver chrome with black body covering and a compact 50mm lens, in a three quarter view from the front left and slightly above.",
+    "scene": "On the dark grey linoleum counter top, on a folded grey lens cloth. A lens cap lies a hand's width away. Cabinet glass far behind, out of focus.",
+    "composition": "Camera turned about 35 degrees, body a little right of the centre point, lens pointing to the lower left. The cap and cloth edge break the space on one side only.",
+    "light": "Cool window light from the left, a soft warm kick from the cabinet lights on the far edge of the top plate.",
+    "variations": "(a) the strap attached and trailing out of frame to the right; (b) a lower camera angle, almost level with the top plate.",
+    "status": "keep",
+    "identity": "a chrome Leica M6 rangefinder: flat top plate with three windows along the front, small round red badge, no prism hump, silver 50mm lens, black vulcanite",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Leica M6 window, home page cards"
+   },
+   {
+    "label": "M6 top plate, shutter dial",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#D4D5D1",
+     "#6A6D6E"
+    ],
+    "subject": "A close view from above of the top plate of a chrome Leica M6: the shutter speed dial, the film advance lever, the shutter release and the small frame counter window.",
+    "scene": "Fine brushing in the chrome, tiny scratches, a little brass showing on the edges, a speck of dust by the dial. The dial is turned so most of its numbers fall into shadow and blur.",
+    "composition": "The top plate runs across the frame on a diagonal from lower left to upper right; the dial sits right of the centre point; the lever points off toward a corner.",
+    "light": "Raking window light from the left, bright edge on the lever, soft shadow under the dial.",
+    "variations": "(a) the advance lever pulled out; (b) a slightly wider view that includes the rewind crank.",
+    "status": "redo",
+    "why": "the numbers on the shutter dial are garbled (200 appears twice)",
+    "identity": "a chrome Leica M6 rangefinder: flat top plate with three windows along the front, small round red badge, no prism hump, silver 50mm lens, black vulcanite",
+    "ref": "Leica M6, chrome, three quarter view",
+    "type": "detail",
+    "used": "Leica M6 window"
+   },
+   {
+    "label": "M6 in hand on Redchurch Street",
+    "ratio": [
+     4,
+     5
+    ],
+    "tint": [
+     "#A9AFAE",
+     "#3C4143"
+    ],
+    "subject": "A chrome Leica M6 held in two hands at chest height on a Shoreditch street.",
+    "scene": "Outside on Redchurch Street: soft out-of-focus brick, a dark shopfront and a pale sky behind. The person wears a dark wool coat; one thumb rests on the advance lever. Short clean nails, real skin with fine lines.",
+    "composition": "Hands and camera sit right of the centre line, the body turned about 30 degrees, coat filling the lower left. The street recedes on the left.",
+    "light": "Overcast London daylight, soft and even, a little brighter from the left.",
+    "variations": "(a) one hand lifting the camera by its strap; (b) the camera lowered at hip height, seen from slightly behind the person.",
+    "status": "keep",
+    "people": "One person, shown from mid-chest down to the hands only, cropped above the shoulders. No face, chin or head in the frame.",
+    "identity": "a chrome Leica M6 rangefinder: flat top plate with three windows along the front, small round red badge, no prism hump, silver 50mm lens, black vulcanite",
+    "ref": "Leica M6, chrome, three quarter view",
+    "type": "detail",
+    "used": "Leica M6 window"
+   },
+   {
+    "label": "Contax T2, titanium, front",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#D2C9B8",
+     "#5D5548"
+    ],
+    "subject": "A Contax T2 compact 35mm camera with a champagne titanium shell, seen from the front with the lens retracted flush.",
+    "scene": "Standing upright on a pale plaster ledge by the window, a short wrist strap curled beside it. Fine brushing visible in the titanium, light wear on the corners.",
+    "composition": "Seen about 20 degrees off straight-on and slightly from above, the camera left of the centre point, the strap curling away to the right. Not a flat front view.",
+    "light": "Soft side light from the window on the left, long gentle shadow to the right on the plaster.",
+    "variations": "(a) resting on its back on a sheet of brown wrapping paper; (b) a closer view with the viewfinder window nearest the lens.",
+    "status": "keep",
+    "identity": "a Contax T2 compact: smooth champagne titanium shell with rounded corners, small round lens on the front, viewfinder and flash windows in a row above it, dark grip strip on one side",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Contax T2 window, home page cards"
+   },
+   {
+    "label": "T2 lens extended",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#CFC6B3",
+     "#4A4337"
+    ],
+    "subject": "A champagne titanium Contax T2 compact camera with its lens barrel extended, seen from the front right.",
+    "scene": "On the grey counter top, switched on. The small front element shows a clean reflection of the window. Light wear on the lens ring.",
+    "composition": "Camera turned about 40 degrees with the extended lens pointing lower left, body right of the centre point; open counter to the left.",
+    "light": "Cool window light from the left along the lens barrel, warm edge light from the cabinets behind.",
+    "variations": "(a) seen from above showing the top dials softly; (b) closer, the lens filling a third of the frame.",
+    "status": "keep",
+    "identity": "a Contax T2 compact: smooth champagne titanium shell with rounded corners, small round lens on the front, viewfinder and flash windows in a row above it, dark grip strip on one side",
+    "ref": "Contax T2, titanium, front",
+    "type": "detail",
+    "used": "Contax T2 window"
+   },
+   {
+    "label": "Contax T2 from behind, with three test rolls",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#D2C9B8",
+     "#5D5548"
+    ],
+    "subject": "The back of a champagne titanium Contax T2 compact camera, standing beside three used rolls of 35mm film.",
+    "scene": "On the grey counter. The camera back is a plain film door with a small window, the viewfinder eyepiece above it with one tiny mark in the titanium beside it. Three plain film canisters lie near it, leaders wound in.",
+    "composition": "Camera turned about 25 degrees, right of the centre point; the canisters loose on the left, one standing, two on their sides pointing different ways.",
+    "light": "Cool window light from the left along the titanium, a warm edge from the cabinets.",
+    "variations": "(a) the film door open, showing the clean film path; (b) closer on the viewfinder corner.",
+    "status": "new",
+    "identity": "a Contax T2 compact: smooth champagne titanium shell with rounded corners, small round lens on the front, viewfinder and flash windows in a row above it, dark grip strip on one side",
+    "ref": "Contax T2, titanium, front",
+    "type": "detail",
+    "used": "Contax T2 window"
+   },
+   {
+    "label": "Nikon FM2n, black, with 50mm",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#ABAEAF",
+     "#26292B"
+    ],
+    "subject": "A black Nikon FM2n 35mm SLR with a 50mm lens, black paint worn to brass on the edges of the top plate.",
+    "scene": "On the grey linoleum counter beside a short stack of plain film canisters. A thin neck strap lies loosely across the counter.",
+    "composition": "Three quarter view from the front right, camera right of the centre point and angled about 30 degrees, canisters grouped unevenly on the left: two standing, one on its side.",
+    "light": "Cool window light from the left, small bright reflection in the front element, soft shadow to the right.",
+    "variations": "(a) the film advance lever pulled out as if mid-wind; (b) no canisters, a folded cloth instead.",
+    "status": "keep",
+    "identity": "a black Nikon FM2n: a small, square-shouldered, fully manual 35mm SLR with a pointed prism, metal dials, a film advance lever and a 50mm lens",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Nikon FM2n window, home page cards"
+   },
+   {
+    "label": "Nikon FM2n top plate, shutter dial and advance lever",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C4C6C4",
+     "#3A3D3F"
+    ],
+    "subject": "A close view of the top plate of a black Nikon FM2n: the shutter speed dial, the film advance lever and the frame counter window.",
+    "scene": "On the grey linoleum counter. Black paint worn to brass along the edges, a little dust by the dial. Dial numbers are tiny and mostly out of focus.",
+    "composition": "From above and behind at about 45 degrees; the top plate runs from lower left to upper right, the dial right of the centre point.",
+    "light": "Cool window light from the left with a bright line on the lever, soft shadow under the dial.",
+    "variations": "(a) the lever pulled out as if winding on; (b) wider, with the prism and hot shoe in view.",
+    "status": "new",
+    "identity": "a black Nikon FM2n: a small, square-shouldered, fully manual 35mm SLR with a pointed prism, metal dials, a film advance lever and a 50mm lens",
+    "ref": "Nikon FM2n, black, with 50mm",
+    "type": "detail",
+    "used": "Nikon FM2n window"
+   },
+   {
+    "label": "Nikon FM2n in hand, winding on the film",
+    "ratio": [
+     4,
+     5
+    ],
+    "tint": [
+     "#A9AFAE",
+     "#3C4143"
+    ],
+    "subject": "A black Nikon FM2n held in two hands, the right thumb pulling the film advance lever.",
+    "scene": "At the shop counter. The person wears a faded blue overshirt. The camera is held at waist height, lens pointing away and down.",
+    "composition": "From over the counter on the right, about 35 degrees off; camera and hands left of the centre line, one forearm leaving the frame lower right.",
+    "light": "Soft window light from the left on the hands, warm cabinet blur behind.",
+    "variations": "(a) a fingertip on the shutter button; (b) one hand turning the focus ring.",
+    "status": "new",
+    "people": "One person, hands, forearms and part of the shirt only, cropped well below the shoulders. Natural hands with five fingers each. No face, chin or head.",
+    "identity": "a black Nikon FM2n: a small, square-shouldered, fully manual 35mm SLR with a pointed prism, metal dials, a film advance lever and a 50mm lens",
+    "ref": "Nikon FM2n, black, with 50mm",
+    "type": "detail",
+    "used": "Nikon FM2n window"
+   }
+  ]
+ },
+ {
+  "name": "Medium format cameras",
+  "note": "Three cameras, three photos each, mostly on the oak bench. The three photos of a camera must show the very same body and lens.",
+  "photos": [
+   {
+    "label": "Hasselblad 500C/M with waist level finder",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#C4C6C4",
+     "#2F3234"
+    ],
+    "subject": "A Hasselblad 500C/M medium format camera, chrome and black, with an 80mm lens and its waist level finder hood popped up.",
+    "scene": "On the oak workbench downstairs, a film back's dark slide lying beside it and a blower brush behind. The cube shape of the body is clear.",
+    "composition": "Three quarter view from the front right and a little above, body right of the centre point, the dark slide pointing off to the lower left. The lamp arm cuts in from one top corner only.",
+    "light": "Warm desk lamp from the upper right, cool fill from a basement window on the left. Deep shadow under the lens.",
+    "variations": "(a) the finder hood closed flat; (b) seen from further back with the wall of hand tools soft behind.",
+    "status": "keep",
+    "identity": "a Hasselblad 500C/M: a chrome-edged black cube with a silver 80mm lens on the front, a square film back behind, a winding crank on one side and a folding waist level finder on top",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Hasselblad 500C/M window, home page cards"
+   },
+   {
+    "label": "Hasselblad, finder open from above",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#BFC2C0",
+     "#383B3D"
+    ],
+    "subject": "A Hasselblad 500C/M seen from directly above with its waist level finder open, the ground glass glowing with a soft upside-down picture of the room.",
+    "scene": "On the oak bench. The four flaps of the finder hood stand up around the glass; the picture on the glass is a blur of window light and shelves, with no detail to read.",
+    "composition": "Camera turned about 20 degrees to the frame edges and placed left of the centre point; the bench grain runs on a diagonal; a blower brush sits in the upper right.",
+    "light": "Dim room, the ground glass the brightest thing, lamp light catching the chrome edges from the right.",
+    "variations": "(a) the magnifier flipped up over the glass; (b) a hand's shadow falling across one corner of the bench only.",
+    "status": "keep",
+    "identity": "a Hasselblad 500C/M: a chrome-edged black cube with a silver 80mm lens on the front, a square film back behind, a winding crank on one side and a folding waist level finder on top",
+    "ref": "Hasselblad 500C/M with waist level finder",
+    "type": "detail",
+    "used": "Hasselblad 500C/M window"
+   },
+   {
+    "label": "Hasselblad with the film back taken off",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C4C6C4",
+     "#3A3D3F"
+    ],
+    "subject": "A Hasselblad 500C/M body with its square A12 film back taken off and standing beside it.",
+    "scene": "On the oak bench downstairs. The empty rear of the body shows two clean black shutter flaps, closed; the film back stands a hand away with its dark slide half pulled out.",
+    "composition": "Seen from the rear left and a little above. Body right of the centre point, film back lower left and turned the other way, so the two do not match.",
+    "light": "Warm desk lamp from the upper right, cool basement daylight from the left.",
+    "variations": "(a) the film insert pulled out of the back; (b) closer on the open rear of the body.",
+    "status": "new",
+    "identity": "a Hasselblad 500C/M: a chrome-edged black cube with a silver 80mm lens on the front, a square film back behind, a winding crank on one side and a folding waist level finder on top",
+    "ref": "Hasselblad 500C/M with waist level finder",
+    "type": "detail",
+    "used": "Hasselblad 500C/M window"
+   },
+   {
+    "label": "Pentax 67 II on a wooden bench",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#B8B1A6",
+     "#3E3934"
+    ],
+    "subject": "A Pentax 67 II medium format camera, a large black SLR-shaped body with a prism finder and a big standard lens, resting on a wooden bench.",
+    "scene": "A worn oak bench with dents and an old ring mark. The camera's wide strap is bunched behind it. Its size shows against a small screwdriver lying nearby.",
+    "composition": "Camera turned about 40 degrees, sitting left of the centre point and slightly back, the strap trailing to the right edge. Bench edge runs on a diagonal.",
+    "light": "Warm lamp light from the left front, darker room behind, soft highlight along the lens barrel.",
+    "variations": "(a) lens cap on, cap catching the light; (b) camera tipped back on its strap lugs so the lens looks slightly upward.",
+    "status": "keep",
+    "identity": "a Pentax 67 II: an oversized black SLR shape, much bigger than a 35mm camera, with a large angular prism hump and a wide 105mm lens",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Pentax 67 II window, home page cards"
+   },
+   {
+    "label": "Pentax 67 II with the lens off, mirror visible",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#B8B1A6",
+     "#3E3934"
+    ],
+    "subject": "A Pentax 67 II with its lens taken off, showing the big mirror inside the wide lens mount.",
+    "scene": "On the worn oak bench. The mirror is clean with fresh black foam along its top edge; the 105mm lens stands on its rear cap beside the body, a small blower next to it.",
+    "composition": "Three quarter view from the front left, body left of the centre point, lens lower right and closer to the camera.",
+    "light": "Warm lamp from the left front falling into the mirror box, darker room behind.",
+    "variations": "(a) the mirror locked up, showing the shutter curtain; (b) closer on the mount and the new foam.",
+    "status": "new",
+    "identity": "a Pentax 67 II: an oversized black SLR shape, much bigger than a 35mm camera, with a large angular prism hump and a wide 105mm lens",
+    "ref": "Pentax 67 II on a wooden bench",
+    "type": "detail",
+    "used": "Pentax 67 II window"
+   },
+   {
+    "label": "Pentax 67 II from above, prism and controls",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#B8B1A6",
+     "#3E3934"
+    ],
+    "subject": "A Pentax 67 II seen from above and behind: the large prism finder, the film advance lever and the controls on the top plate.",
+    "scene": "On the worn oak bench, the black paint a little shiny where fingers rest. Small markings are tiny and soft. The wide strap runs off the bench.",
+    "composition": "Looking down at about 50 degrees, the camera lying on a diagonal, prism left of the centre point, lens barrel pointing to the upper right.",
+    "light": "Warm lamp raking from the right across the top plate, deep shadow behind the prism.",
+    "variations": "(a) the advance lever pulled out; (b) from the other side with the lens nearer.",
+    "status": "new",
+    "identity": "a Pentax 67 II: an oversized black SLR shape, much bigger than a 35mm camera, with a large angular prism hump and a wide 105mm lens",
+    "ref": "Pentax 67 II on a wooden bench",
+    "type": "detail",
+    "used": "Pentax 67 II window"
+   },
+   {
+    "label": "Rolleiflex 2.8F, twin lenses, front",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#CDC8BD",
+     "#3C3833"
+    ],
+    "subject": "A Rolleiflex 2.8F twin lens reflex camera seen from the front: an upright box body with two lenses one above the other, focusing hood closed.",
+    "scene": "Standing on a low stack of two old cloth-bound books without titles on a cabinet shelf, a leather case lying open behind it.",
+    "composition": "About 25 degrees off straight-on so one side panel with its crank shows, camera left of the centre point, the open case filling the right background. The books are not squared to each other.",
+    "light": "Warm strip light from above and behind, cool daylight on the front from the left. Glass shelf edge catching a line of light.",
+    "variations": "(a) focusing hood open; (b) on the bare counter with the neck strap looped in front.",
+    "status": "keep",
+    "identity": "a Rolleiflex 2.8F: an upright black box with two lenses one above the other on the front, a focusing hood on top, a film crank on one side and a focusing knob on the other",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Rolleiflex 2.8F window, home page cards"
+   },
+   {
+    "label": "Rolleiflex from above, focusing screen glowing",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#CDC8BD",
+     "#3C3833"
+    ],
+    "subject": "A Rolleiflex 2.8F seen from above with its focusing hood open and the bright ground glass glowing.",
+    "scene": "On a glass cabinet shelf. The square screen shows a soft blur of window light and shelves with nothing to read. The four hood flaps stand up round it; the tops of the two lenses just show at the front.",
+    "composition": "From above and slightly behind at about 60 degrees, the body turned 20 degrees and left of the centre point.",
+    "light": "Dim shelf, the screen the brightest thing, a warm strip light on the hood edges.",
+    "variations": "(a) the small magnifier flipped up over the screen; (b) lower, with more of the lenses showing.",
+    "status": "new",
+    "identity": "a Rolleiflex 2.8F: an upright black box with two lenses one above the other on the front, a focusing hood on top, a film crank on one side and a focusing knob on the other",
+    "ref": "Rolleiflex 2.8F, twin lenses, front",
+    "type": "detail",
+    "used": "Rolleiflex 2.8F window"
+   },
+   {
+    "label": "Rolleiflex side view, crank and new leatherette",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#CDC8BD",
+     "#3C3833"
+    ],
+    "subject": "The side of a Rolleiflex 2.8F, showing the folding film crank and fresh black leatherette.",
+    "scene": "Standing on the grey counter. The new covering is even and crisp, the metal round it older with fine scratches. The brown leather case lies open far behind.",
+    "composition": "From the crank side at about 40 degrees, the two lenses visible at one edge of the frame, body right of the centre point.",
+    "light": "Cool window light skimming the leatherette so its grain shows, warm blur behind.",
+    "variations": "(a) the crank folded out ready to turn; (b) the focusing knob side.",
+    "status": "new",
+    "identity": "a Rolleiflex 2.8F: an upright black box with two lenses one above the other on the front, a focusing hood on top, a film crank on one side and a focusing knob on the other",
+    "ref": "Rolleiflex 2.8F, twin lenses, front",
+    "type": "detail",
+    "used": "Rolleiflex 2.8F window"
+   }
+  ]
+ },
+ {
+  "name": "Digital bodies and the Canon",
+  "note": "Three cameras, three photos each. The three photos of a camera must show the very same body and wear.",
+  "photos": [
+   {
+    "label": "Fujifilm X100V, silver, on grey card",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#D0D2D0",
+     "#55595B"
+    ],
+    "subject": "A silver Fujifilm X100V compact digital camera with a fixed lens, black body covering, on a sheet of mid grey card.",
+    "scene": "A plain sheet of grey card curved up slightly at the back, one corner of the card dog-eared. A small lens hood lies off to one side.",
+    "composition": "Camera angled about 30 degrees and placed right of the centre point, seen from slightly above; the card's edge crosses a lower corner on a diagonal; the hood sits lower left.",
+    "light": "Soft even daylight from the left with a gentle shadow, a faint warm reflection on the top plate.",
+    "variations": "(a) the hood fitted to the lens; (b) the rear three quarter view with the screen off and dark.",
+    "status": "keep",
+    "identity": "a silver Fujifilm X100V: a small, flat, rangefinder-style digital camera with a silver top plate, black covering, metal dials and a short fixed lens",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Fujifilm X100V window, home page cards"
+   },
+   {
+    "label": "X100V from behind, screen and dials",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#D0D2D0",
+     "#55595B"
+    ],
+    "subject": "The back of a silver Fujifilm X100V: the rear screen switched off, the viewfinder eyepiece in the top left corner and the metal dials on top.",
+    "scene": "On a sheet of mid grey card. The dark screen is clean with one faint fingerprint and a soft reflection of the window.",
+    "composition": "From behind and above at about 40 degrees, camera turned 25 degrees and left of the centre point.",
+    "light": "Soft even daylight from the left, a pale reflection crossing one corner of the screen.",
+    "variations": "(a) the screen tilted out; (b) closer on the top dials.",
+    "status": "new",
+    "identity": "a silver Fujifilm X100V: a small, flat, rangefinder-style digital camera with a silver top plate, black covering, metal dials and a short fixed lens",
+    "ref": "Fujifilm X100V, silver, on grey card",
+    "type": "detail",
+    "used": "Fujifilm X100V window"
+   },
+   {
+    "label": "X100V with its box, two batteries and lens hood",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#D0D2D0",
+     "#55595B"
+    ],
+    "subject": "A silver Fujifilm X100V set down with everything it is sold with: a plain black box, two small batteries and a round metal lens hood.",
+    "scene": "On the grey counter. The box is plain black with no print, its lid leaning half off. The two batteries lie apart, the hood on its edge against the box.",
+    "composition": "From the front right at about 35 degrees. Camera nearest and right of the centre point, box behind on the left at another angle, small items loose between them.",
+    "light": "Cool window light from the left, soft shadows, a warm glow far behind.",
+    "variations": "(a) the strap coiled inside the lid; (b) the hood fitted on the lens.",
+    "status": "new",
+    "identity": "a silver Fujifilm X100V: a small, flat, rangefinder-style digital camera with a silver top plate, black covering, metal dials and a short fixed lens",
+    "ref": "Fujifilm X100V, silver, on grey card",
+    "type": "detail",
+    "used": "Fujifilm X100V window"
+   },
+   {
+    "label": "Sony A7 III, body only, rear screen lit",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#A6AAAD",
+     "#202326"
+    ],
+    "subject": "A Sony A7 III mirrorless camera body without a lens, body cap fitted, seen from the rear three quarter with its screen softly lit.",
+    "scene": "On the counter in a dimmer corner. The rear screen glows with a soft out-of-focus picture of the shop interior and shows no icons, menus or writing. A battery lies next to the body.",
+    "composition": "Body turned about 35 degrees so the grip is nearest, placed left of the centre point; the battery sits to the right, not parallel to anything.",
+    "light": "Low room light, the screen's own cool glow on the counter top, a warm rim from a cabinet behind.",
+    "variations": "(a) screen tilted out on its hinge; (b) seen from the front with the sensor chamber covered by the cap.",
+    "status": "keep",
+    "identity": "a Sony A7 III: a compact black full-frame mirrorless body with a central viewfinder hump and a deep hand grip",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Sony A7 III window, home page cards"
+   },
+   {
+    "label": "Sony A7 III from the front, sensor showing",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#A6AAAD",
+     "#202326"
+    ],
+    "subject": "A Sony A7 III body from the front with the lens and cap off, its full-frame sensor showing inside the metal lens mount.",
+    "scene": "On the grey counter. The sensor is spotless with a faint green and violet sheen; the body cap lies next to it.",
+    "composition": "Three quarter view from the front left and a little above, body right of the centre point, the cap lower left.",
+    "light": "Soft window light from the left falling into the mount, darker room behind.",
+    "variations": "(a) a small air blower beside it; (b) closer on the mount and sensor.",
+    "status": "new",
+    "identity": "a Sony A7 III: a compact black full-frame mirrorless body with a central viewfinder hump and a deep hand grip",
+    "ref": "Sony A7 III, body only, rear screen lit",
+    "type": "detail",
+    "used": "Sony A7 III window"
+   },
+   {
+    "label": "Sony A7 III grip, light wear close up",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#A6AAAD",
+     "#202326"
+    ],
+    "subject": "A close view of the hand grip and shutter button of a Sony A7 III, showing light honest wear.",
+    "scene": "On the grey counter. The textured grip is slightly shiny where a palm rests and the paint has a fine rub on one corner. The rest of the camera runs softly out of focus.",
+    "composition": "From the grip side at about 45 degrees and slightly above; grip left of the centre point, the viewfinder hump falling away to the right.",
+    "light": "Low side light from the window so the texture and wear show.",
+    "variations": "(a) the memory card door open; (b) from above, with the dials in view.",
+    "status": "new",
+    "identity": "a Sony A7 III: a compact black full-frame mirrorless body with a central viewfinder hump and a deep hand grip",
+    "ref": "Sony A7 III, body only, rear screen lit",
+    "type": "detail",
+    "used": "Sony A7 III window"
+   },
+   {
+    "label": "Canon AE-1 Program on a shelf of film",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#C3C0BA",
+     "#3A3835"
+    ],
+    "subject": "A Canon AE-1 Program 35mm SLR in silver and black with a 50mm lens, sitting on a shelf among rolls of film.",
+    "scene": "A black steel shelf. Around the camera are plain film boxes in faded yellow, green and white with their printed sides turned away, and a few loose canisters. A little dust on the shelf.",
+    "composition": "Shelf seen about 30 degrees from the right so it recedes to the left; the camera sits right of the centre point, boxes piled unevenly on the left and one fallen forward.",
+    "light": "Warm strip light from above, cool spill from the window, soft shadows between the boxes.",
+    "variations": "(a) the camera's back open showing the empty film chamber; (b) fewer boxes and more empty shelf.",
+    "status": "keep",
+    "identity": "a silver and black Canon AE-1 Program: a 1980s 35mm SLR with a silver top plate, black prism front, ribbed black covering and a black 50mm lens",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Canon AE-1 Program window, home page cards"
+   },
+   {
+    "label": "Canon AE-1 Program with the back open, new seals",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C3C0BA",
+     "#3A3835"
+    ],
+    "subject": "A Canon AE-1 Program with its film door swung open, showing the shutter curtain, the film rails and fresh black light seals.",
+    "scene": "On the green cutting mat of the repair bench. A thin strip of black foam and tweezers lie beside it. The camera is empty.",
+    "composition": "From behind at about 40 degrees above, camera turned 20 degrees and right of the centre point, the open door pointing to the lower left.",
+    "light": "Desk lamp from the upper left into the film chamber, dark bench around.",
+    "variations": "(a) a roll of film dropped into the chamber; (b) closer on the seal along the door channel.",
+    "status": "new",
+    "identity": "a silver and black Canon AE-1 Program: a 1980s 35mm SLR with a silver top plate, black prism front, ribbed black covering and a black 50mm lens",
+    "ref": "Canon AE-1 Program on a shelf of film",
+    "type": "detail",
+    "used": "Canon AE-1 Program window"
+   },
+   {
+    "label": "Canon AE-1 Program from above, dials and 50mm lens",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C3C0BA",
+     "#3A3835"
+    ],
+    "subject": "A Canon AE-1 Program seen from above: the silver top plate, the shutter dial and advance lever, and the black 50mm lens with its aperture ring.",
+    "scene": "On a black steel shelf with a little dust. Markings are tiny and soft. One loose film canister rolls near the lens.",
+    "composition": "Looking down at about 55 degrees, the camera on a diagonal, lens pointing to the lower left, dial right of the centre point.",
+    "light": "Warm strip light from above, cool spill from the window on one side.",
+    "variations": "(a) the advance lever open; (b) the rewind crank side nearest.",
+    "status": "new",
+    "identity": "a silver and black Canon AE-1 Program: a 1980s 35mm SLR with a silver top plate, black prism front, ribbed black covering and a black 50mm lens",
+    "ref": "Canon AE-1 Program on a shelf of film",
+    "type": "detail",
+    "used": "Canon AE-1 Program window"
+   }
+  ]
+ },
+ {
+  "name": "Instant camera and lenses",
+  "note": "One camera and two lenses, three photos each. The three photos of an item must show the very same item.",
+  "photos": [
+   {
+    "label": "Polaroid SX-70 folded open, side",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#D9D0C3",
+     "#5B4F44"
+    ],
+    "subject": "A Polaroid SX-70 folding instant camera opened into its angular working shape, seen from the side: brushed chrome with tan leather panels.",
+    "scene": "On the pale plaster window ledge. The leather shows creases and the chrome has fine scratches. A plain white instant print with nothing on it lies face down nearby.",
+    "composition": "True side profile turned about 15 degrees toward the camera, placed left of the centre point with the lens end pointing right; the print sits lower right at a careless angle.",
+    "light": "Daylight from behind and left, bright edge along the chrome, soft shadow forward onto the ledge.",
+    "variations": "(a) the camera half folded; (b) seen slightly from above so the leather top panel shows.",
+    "status": "keep",
+    "identity": "a Polaroid SX-70: a flat folding instant camera in brushed chrome and tan leather that opens into a slanted wedge",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Polaroid SX-70 window, home page cards"
+   },
+   {
+    "label": "Polaroid SX-70 folded flat",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#D9D0C3",
+     "#5B4F44"
+    ],
+    "subject": "A Polaroid SX-70 folded completely flat: a slim slab of brushed chrome and tan leather, like a cigar case.",
+    "scene": "On the pale plaster window ledge. Fine scratches in the chrome, a crease in the leather. The strap ring at one end catches the light.",
+    "composition": "From above at about 45 degrees, the slab lying on a diagonal and left of the centre point, bare ledge to the right.",
+    "light": "Daylight from behind and left, bright line along the chrome edge, soft shadow in front.",
+    "variations": "(a) just starting to open, the top lifted a finger wide; (b) standing on its long edge against the window frame.",
+    "status": "new",
+    "identity": "a Polaroid SX-70: a flat folding instant camera in brushed chrome and tan leather that opens into a slanted wedge",
+    "ref": "Polaroid SX-70 folded open, side",
+    "type": "detail",
+    "used": "Polaroid SX-70 window"
+   },
+   {
+    "label": "Polaroid SX-70 lens and bellows close up",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#D9D0C3",
+     "#5B4F44"
+    ],
+    "subject": "A close view of an open Polaroid SX-70: the small lens, the focusing wheel and the fresh black bellows behind them.",
+    "scene": "On the pale plaster window ledge. The bellows folds are crisp with no holes, the chrome round the lens softly scratched.",
+    "composition": "From the front left at about 40 degrees, lens right of the centre point and sharp, the tan leather falling out of focus behind.",
+    "light": "Side daylight from the left picking out each fold of the bellows.",
+    "variations": "(a) the red shutter button in view; (b) lower, looking up the slope of the bellows.",
+    "status": "new",
+    "identity": "a Polaroid SX-70: a flat folding instant camera in brushed chrome and tan leather that opens into a slanted wedge",
+    "ref": "Polaroid SX-70 folded open, side",
+    "type": "detail",
+    "used": "Polaroid SX-70 window"
+   },
+   {
+    "label": "Zeiss Planar 50mm, front element catching light",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#BCC3C6",
+     "#2A3236"
+    ],
+    "subject": "A Zeiss Planar 50mm lens standing on its rear cap, its front element catching the light with purple and amber coating reflections.",
+    "scene": "On the green cutting mat of the repair bench, a front lens cap and a microfibre cloth nearby. A few dust specks on the barrel.",
+    "composition": "Looking down at about 40 degrees into the front element, lens right of the centre point; the cap lower left, cloth edge entering from the top left corner.",
+    "light": "Desk lamp from the upper left making the coating glow, darker bench around, soft shadow to the right.",
+    "variations": "(a) the lens lying on its side with the aperture ring facing up; (b) a lower angle so the glass shows a reflection of the window.",
+    "status": "keep",
+    "identity": "a Zeiss Planar 50mm for Contax/Yashica: a compact, all-black manual lens with a ribbed rubber focus ring and an aperture ring at the back",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Zeiss Planar 50mm f/1.4 window, home page cards"
+   },
+   {
+    "label": "Planar 50mm from the side, focus ring",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#BCC3C6",
+     "#2A3236"
+    ],
+    "subject": "A Zeiss Planar 50mm lens lying on its side, showing the ribbed focus ring and the aperture ring.",
+    "scene": "On the green cutting mat. Black barrel with light wear on the ribs, the depth scale tiny and soft. It rests against a folded cloth so it does not roll.",
+    "composition": "From about 30 degrees above, the lens on a diagonal, front end to the lower right, body left of the centre point.",
+    "light": "Desk lamp from the upper left, a long highlight along the barrel.",
+    "variations": "(a) focused close so the barrel is extended; (b) standing on its cap, seen level.",
+    "status": "new",
+    "identity": "a Zeiss Planar 50mm for Contax/Yashica: a compact, all-black manual lens with a ribbed rubber focus ring and an aperture ring at the back",
+    "ref": "Zeiss Planar 50mm, front element catching light",
+    "type": "detail",
+    "used": "Zeiss Planar 50mm f/1.4 window"
+   },
+   {
+    "label": "Planar 50mm rear mount and clean glass",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#BCC3C6",
+     "#2A3236"
+    ],
+    "subject": "The back of a Zeiss Planar 50mm lens: the bright metal bayonet mount and the clean rear glass.",
+    "scene": "On the green cutting mat, front end down, the rear cap taken off and lying nearby. The glass is clear with a small amber reflection.",
+    "composition": "Looking down at about 45 degrees, mount right of the centre point and slightly tipped, the cap lower left.",
+    "light": "Lamp from the right making the metal mount bright, dark mat around.",
+    "variations": "(a) the lens held up to the lamp by its own shadowed edge, no hands; (b) the aperture closed a little, seen through the rear glass.",
+    "status": "new",
+    "identity": "a Zeiss Planar 50mm for Contax/Yashica: a compact, all-black manual lens with a ribbed rubber focus ring and an aperture ring at the back",
+    "ref": "Zeiss Planar 50mm, front element catching light",
+    "type": "detail",
+    "used": "Zeiss Planar 50mm f/1.4 window"
+   },
+   {
+    "label": "Helios 44-2, aperture blades visible",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#BDB7AC",
+     "#322E2A"
+    ],
+    "subject": "A Helios 44-2 58mm lens, an old Soviet lens with a worn black barrel, looking into the front with the eight aperture blades closed down to a small opening.",
+    "scene": "On the oak bench, lying tilted on a folded cloth. Paint is worn through on the focusing ring and there is a little oil sheen on the blades.",
+    "composition": "Seen about 30 degrees off the lens axis so the opening is an oval, lens left of the centre point; the cloth runs off to the right edge.",
+    "light": "Lamp from the right skimming the blades so each one shows, deep shadow inside the barrel.",
+    "variations": "(a) the lens held upright on its rear cap; (b) blades wide open showing the glass through to the bench.",
+    "status": "keep",
+    "identity": "a Helios 44-2 58mm: a worn, all-black Soviet lens with scalloped metal grip rings and a deep-set front element",
+    "type": "stock",
+    "used": "Shop tile, first photo in the Helios 44-2 window, home page cards"
+   },
+   {
+    "label": "Helios 44-2 from the side, worn focus ring",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#BDB7AC",
+     "#322E2A"
+    ],
+    "subject": "A Helios 44-2 58mm lens lying on its side, showing the scalloped focus ring with the paint worn to metal on its ridges.",
+    "scene": "On the oak bench beside a folded grey cloth. Old engraving on the barrel is tiny and soft. A screw thread shows at the back.",
+    "composition": "From about 30 degrees above, the lens on a diagonal with its threaded end to the upper left, body right of the centre point.",
+    "light": "Lamp from the right skimming the ridges, deep shadow on the near side.",
+    "variations": "(a) standing on its front, thread upwards; (b) focused close so the inner barrel shows.",
+    "status": "new",
+    "identity": "a Helios 44-2 58mm: a worn, all-black Soviet lens with scalloped metal grip rings and a deep-set front element",
+    "ref": "Helios 44-2, aperture blades visible",
+    "type": "detail",
+    "used": "Helios 44-2 window"
+   },
+   {
+    "label": "Helios 44-2 with its mount adapter",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#BDB7AC",
+     "#322E2A"
+    ],
+    "subject": "A Helios 44-2 58mm lens with a thin metal mount adapter ring lying beside it, ready to be screwed on.",
+    "scene": "On the oak bench. The lens stands front end down with its fine rear thread upward; the plain silver and black ring lies flat a finger away. No camera in the picture.",
+    "composition": "From about 40 degrees above, lens left of the centre point, ring lower right and partly in shadow.",
+    "light": "Lamp from the right, a bright arc on the ring, brown shadow behind.",
+    "variations": "(a) the ring already half screwed on; (b) the ring leaning against the lens.",
+    "status": "new",
+    "identity": "a Helios 44-2 58mm: a worn, all-black Soviet lens with scalloped metal grip rings and a deep-set front element",
+    "ref": "Helios 44-2, aperture blades visible",
+    "type": "detail",
+    "used": "Helios 44-2 window"
+   }
+  ]
+ },
+ {
+  "name": "Rental cameras",
+  "note": "Same shop, same daylight from the left, working kit that is clean but used. Each picture shows exactly what the kit list on the Rent page says.",
+  "photos": [
+   {
+    "label": "Sony FX3 rigged in a cage",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#A8ACAF",
+     "#1F2225"
+    ],
+    "subject": "A Sony FX3 compact cinema camera in an aluminium cage with a top handle and a compact lens.",
+    "scene": "On the black steel rental shelf. Three batteries and two small memory cards lie loose in front, a blank white tag on a string hangs from the handle. No monitor.",
+    "composition": "Three quarter view about 40 degrees from the front left, camera right of the centre point, batteries lower left at odd angles; a shelf upright cuts in on the left only.",
+    "light": "Cool daylight from the left, warm cabinet glow behind, small highlights along the cage edges.",
+    "variations": "(a) on the counter with the handle lying beside it; (b) without the lens, body cap on.",
+    "status": "redo",
+    "why": "shows a monitor arm that is not in the kit",
+    "type": "kit",
+    "used": "Rent tile, home page cards",
+    "identity": "a Sony FX3: a small, flat-topped, dark grey video camera with no viewfinder hump, inside a black aluminium cage with a top handle"
+   },
+   {
+    "label": "Canon C70 on a shoulder rig",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#AEB0B1",
+     "#232629"
+    ],
+    "subject": "A Canon C70 cinema camera mounted on a shoulder rig with a shoulder pad, two hand grips and a matte box.",
+    "scene": "Resting on the oak bench with the rig's rods pointing away, a coiled cable and a battery beside it.",
+    "composition": "Seen from the rear left three quarter and a little above, rig left of the centre point and running back on a diagonal; battery and cable grouped lower right.",
+    "light": "Lamp from the upper right, soft cool fill from the left, matte black surfaces holding detail.",
+    "variations": "(a) standing on a low tripod instead of the bench; (b) hand grips folded in for packing.",
+    "status": "keep",
+    "type": "kit",
+    "used": "Rent tile, home page cards",
+    "identity": "a Canon C70: a chunky black cinema camera shaped like an oversized stills camera, on a shoulder rig"
+   },
+   {
+    "label": "Pocket 6K with SSD attached",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#B1B3B4",
+     "#2A2C2F"
+    ],
+    "subject": "A Blackmagic Pocket Cinema Camera 6K Pro with a slim black SSD drive clamped on top and joined to the camera by a short cable.",
+    "scene": "On the grey counter, lens fitted, a small cage plate holding the drive. The SSD is clearly a flat matte slab the size of a playing card. Four batteries stand loosely beside it.",
+    "composition": "Camera turned about 35 degrees, right of the centre point; the cable makes a loose loop; the batteries lower left in an uneven group.",
+    "light": "Window light from the left, a soft reflection on the dark screen, shadow to the right.",
+    "variations": "(a) seen from the front with the drive just visible; (b) in a small cage with a top handle.",
+    "status": "redo",
+    "why": "no SSD is visible",
+    "type": "kit",
+    "used": "Rent tile, home page cards",
+    "identity": "a Blackmagic Pocket Cinema Camera 6K Pro: a wide black carbon-textured body with a large grip and a big tilting rear screen"
+   },
+   {
+    "label": "EOS R5 with grip",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#ABAFB1",
+     "#25282A"
+    ],
+    "subject": "A Canon EOS R5 mirrorless camera with a battery grip fitted and a standard zoom lens.",
+    "scene": "Standing on the counter on its grip, a second battery and a wrist strap next to it.",
+    "composition": "Three quarter view about 35 degrees from the front right and slightly below eye level, camera left of the centre point, lens pointing lower right; the loose items on the right, uneven.",
+    "light": "Cool side light from the window, warm strip-light reflection in the lens front.",
+    "variations": "(a) lying on its back with the lens up; (b) lens off and capped beside the body.",
+    "status": "keep",
+    "type": "kit",
+    "used": "Rent tile, home page cards",
+    "identity": "a Canon EOS R5: a black full-frame mirrorless camera with a rounded viewfinder hump, a battery grip under it"
+   },
+   {
+    "label": "GFX100S on a tripod head",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#BBBDBD",
+     "#2F3233"
+    ],
+    "subject": "A Fujifilm GFX100S medium format digital camera on a tripod head, with a short GF 63mm prime lens.",
+    "scene": "In the shop near the window, only the top of the tripod and the head in view. A cable release hangs from the camera.",
+    "composition": "Seen from the side at about 30 degrees, camera right of the centre point and tilted slightly down; the tripod leg enters from the lower left corner; window blur on the left.",
+    "light": "Strong soft daylight from the left, darker room behind, clean highlight on the lens barrel.",
+    "variations": "(a) camera in upright orientation on the head; (b) a wider view with more of the tripod.",
+    "status": "redo",
+    "why": "shows a long zoom, but the kit has the short 63mm lens",
+    "type": "kit",
+    "used": "Rent tile, home page cards",
+    "identity": "a Fujifilm GFX100S: a black medium format digital camera, thicker than a normal mirrorless body, with a low viewfinder hump and a short GF 63mm lens"
+   },
+   {
+    "label": "Rental Leica with film rolls",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#C4C4BF",
+     "#3E3F3D"
+    ],
+    "subject": "A black Leica M6 film camera kept for rental, with a compact 35mm lens, a leather strap and two rolls of black and white 35mm film.",
+    "scene": "On a folded grey blanket on the counter. The two canisters are plain white and black with no lettering, one standing, one on its side with its leader out. A blank white rental tag hangs from the strap lug.",
+    "composition": "Camera turned about 30 degrees and placed left of the centre point; the two rolls lower right, apart from each other, the strap trailing out of frame.",
+    "light": "Cool window light from the left, soft folds of shadow in the blanket.",
+    "variations": "(a) the camera's base plate off beside it for loading; (b) only one roll, standing.",
+    "status": "redo",
+    "why": "three colour rolls and a 50mm lens, but the kit is a 35mm lens and two rolls of HP5",
+    "type": "kit",
+    "used": "Rent tile, home page cards",
+    "identity": "a black Leica M6 rangefinder: flat top plate, three front windows, small round red badge, compact black 35mm lens"
+   }
+  ]
+ },
+ {
+  "name": "Rental lenses and lights",
+  "note": "Same shop and light as the rental cameras. The number of lenses or lights must match the kit list.",
+  "photos": [
+   {
+    "label": "Four cinema primes in a foam case",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#B7B4AD",
+     "#2E2C29"
+    ],
+    "subject": "A hard carry case open on the bench with four cinema prime lenses in foam cut-outs.",
+    "scene": "Three lenses sit in their cut-outs with caps on; the fourth has been lifted out and stands on the bench beside the case with its cap off. The foam is slightly worn at the edges.",
+    "composition": "Case seen from the front left corner and from above at about 45 degrees so it sits on a diagonal, its body left of the centre point; the lifted lens lower right. The lid leans back unevenly.",
+    "light": "Lamp from the upper right, soft daylight from the left, glints on the lens gear rings.",
+    "variations": "(a) all four lenses in the case and one cap resting on the foam; (b) the case half closed.",
+    "status": "keep",
+    "type": "kit",
+    "used": "Rent tile"
+   },
+   {
+    "label": "Sigma cine primes lined up",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#ADB0B2",
+     "#222528"
+    ],
+    "subject": "Four Sigma cine prime lenses of different lengths standing on a counter.",
+    "scene": "On the grey linoleum counter. Exactly four lenses at slightly different distances from the camera, two close together, one apart, front caps off on two of them. Focus gear rings visible.",
+    "composition": "The group recedes on a diagonal from lower left to upper right and is never a straight row; the nearest lens sits left of the centre point and is the sharpest; spacing between lenses is uneven.",
+    "light": "Cool window light from the left, each barrel with a long soft highlight, warm blur of cabinets behind.",
+    "variations": "(a) one lens lying on its side in front; (b) three lenses only, more counter showing.",
+    "status": "redo",
+    "why": "five lenses, but the set has four",
+    "type": "kit",
+    "used": "Rent tile"
+   },
+   {
+    "label": "Aputure 600d with softbox open",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#C9C7C1",
+     "#484640"
+    ],
+    "subject": "An Aputure 600d LED light on a stand with a large round softbox open and glowing.",
+    "scene": "In the back of the shop on the concrete floor, a sandbag on the stand's leg, the power cable running across the floor to a control box.",
+    "composition": "Softbox seen about 45 degrees from the side so it is an oval, placed right of the centre point; the stand and sandbag lower left; the wall behind catches uneven spill.",
+    "light": "The softbox itself is the main light, dimmed so its fabric keeps texture; the room around falls to grey.",
+    "variations": "(a) softbox off and collapsed halfway; (b) seen from behind with light spilling past its edge.",
+    "status": "keep",
+    "type": "kit",
+    "used": "Rent tile"
+   },
+   {
+    "label": "Four colour tubes leaning on a wall",
+    "ratio": [
+     1,
+     1
+    ],
+    "tint": [
+     "#B9B3BA",
+     "#2F2B33"
+    ],
+    "subject": "Four short, two-foot LED tube lights leaning against a plaster wall, switched on.",
+    "scene": "The tubes are about as long as a forearm and hand, and run on batteries, so there are no cables. They lean at slightly different angles on a low black case. They glow warm white, pale lilac, cool white and one safelight red, all dimmed and soft.",
+    "composition": "The group sits left of the centre point, spaced unevenly with two nearly touching; seen about 30 degrees along the wall so the tubes overlap a little.",
+    "light": "Only the tubes and a little grey daylight; their glow washes softly up the plaster and mixes on the floor.",
+    "variations": "(a) one tube lying on the floor; (b) only the red and the lilac tubes lit.",
+    "status": "redo",
+    "why": "long tubes on mains cables, but the kit is short battery tubes",
+    "type": "kit",
+    "used": "Rent tile"
+   }
+  ]
+ },
+ {
+  "name": "At the counter by day",
+  "note": "One counter, one window on the left, the same cabinets behind.",
+  "photos": [
+   {
+    "label": "Glass cabinet of film bodies",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C8C9C5",
+     "#3D403F"
+    ],
+    "subject": "A tall glass cabinet full of second-hand film cameras on glass shelves.",
+    "scene": "Inside the shop. Cameras of different sizes sit at different angles with small blank tags on strings. One shelf has a gap where a camera has been taken out. Warm strip lights run down the cabinet's steel frame.",
+    "composition": "Cabinet seen about 30 degrees from its front so the shelves recede to the right. One dark steel upright of the cabinet frame, with a lit camera beside it, stands just right of the centre line for the narrow crop. Shelves are unevenly filled.",
+    "light": "Warm strip lights inside the cabinet, cool daylight reflecting faintly in the glass, darker floor below.",
+    "variations": "(a) the cabinet door standing open; (b) evening, the cabinet the only light source.",
+    "status": "keep",
+    "type": "service",
+    "used": "About page, services panels"
+   },
+   {
+    "label": "Hands passing a camera over the counter",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#BEB9B0",
+     "#46413A"
+    ],
+    "subject": "A camera being handed across a shop counter from one pair of hands to another.",
+    "scene": "A silver and black 35mm camera mid-exchange over the grey linoleum counter. One rolled grey shirt sleeve, one dark jacket cuff. An open cardboard box on the counter.",
+    "composition": "Seen from the side of the counter at about 30 degrees. The camera and the two nearest hands meet just left of the centre line for the narrow crop; forearms come in from opposite sides at different heights; the box sits to the right.",
+    "light": "Cool window light from the left across the hands, warm cabinets behind, darker counter front in the lower third.",
+    "variations": "(a) the camera just set down, one hand still on it; (b) the giver's hands holding it by its strap.",
+    "status": "keep",
+    "people": "Two people, hands and forearms only, cropped well below the shoulders. Natural hands with five fingers each, real skin texture. No faces or heads.",
+    "type": "service",
+    "used": "About page, services panels"
+   },
+   {
+    "label": "Trade-in box on the counter",
+    "ratio": [
+     3,
+     2
+    ],
+    "tint": [
+     "#C6C2BA",
+     "#4F4A43"
+    ],
+    "subject": "An open cardboard box on a shop counter with an old camera and a lens sitting in crumpled paper.",
+    "scene": "A plain brown box, flaps open at different angles, on the dark grey counter. One silver camera top shows clearly above the paper.",
+    "composition": "Box turned about 30 degrees and placed slightly left of the centre point, filling much of the middle band; plain dark counter and soft background around it.",
+    "light": "Strong soft daylight from the left so the box is light against a darker background.",
+    "variations": "(a) a camera strap hanging over the box edge; (b) the box seen slightly from above.",
+    "status": "keep",
+    "headline": "This picture sits inside the sentence \"We buy cameras people have stopped using\". It only has to say: a box of old cameras arriving.",
+    "type": "pill",
+    "used": "About page, inside the opening statement"
+   },
+   {
+    "label": "Drawer of old cameras on the counter",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#9C9A94",
+     "#2E2C29"
+    ],
+    "subject": "A worn wooden drawer from a home dresser, carried into a camera shop and set on the counter for a trade-in valuation, crammed with old cameras.",
+    "scene": "A scuffed black 1970s SLR with its cap on, a silver compact, a folding camera half open on its bellows, a light meter, two film canisters with plain labels, a knot of leather straps, a dead flash. Dust in the corners, a loose lens hood.",
+    "composition": "From the customer side, about 40 degrees down. The drawer turned 20 degrees, left of the centre point, its far corner running out of frame; clear counter on the right third. Cameras at mixed angles, one strap spilling over the edge.",
+    "light": "Warm cabinet light from behind left, soft cool window fill, deep soft shadow at the drawer front.",
+    "variations": "(a) a loupe and a cloth tape measure beside the drawer; (b) closer, the folding camera sharpest.",
+    "status": "keep",
+    "type": "sell",
+    "used": "Shop page, trade-in section"
+   },
+   {
+    "label": "Booking calendar on the counter screen",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C9CCCB",
+     "#4A4E50"
+    ],
+    "subject": "A tablet on a stand on the shop counter showing a month view of a booking calendar.",
+    "scene": "The screen shows a soft grid of pale squares with a few filled in grey and two in safelight red; it is slightly out of focus and carries no readable letters or numbers. A pen and a blank paper pad lie beside the stand.",
+    "composition": "Seen about 35 degrees from the left and slightly above; the tablet sits right of the centre point, angled away; pen and pad lower left; cabinets blurred behind on one side.",
+    "light": "Cool window light from the left, the screen a soft glow, warm blur behind.",
+    "variations": "(a) a camera body on the counter in the soft foreground; (b) evening light with the screen brighter.",
+    "status": "keep",
+    "type": "step",
+    "used": "Rent page, first-time steps"
+   },
+   {
+    "label": "ID check at the counter, hands only",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C2BFB8",
+     "#47433D"
+    ],
+    "subject": "An identity check at a shop counter: a customer's hand sliding a plastic card and a folded letter across to a staff member's hand.",
+    "scene": "On the grey linoleum counter. The card is face down showing its plain back and the letter is folded shut, so nothing can be read. A camera case stands closed to one side.",
+    "composition": "Seen from the end of the counter at about 30 degrees. The card and fingertips sit left of the centre point; one arm enters from the lower right, the other from the upper left, at different angles.",
+    "light": "Soft daylight from the left, gentle shadows of the hands on the counter.",
+    "variations": "(a) the staff hand holding a pen over a blank form; (b) only the customer's hand, the card halfway across.",
+    "status": "keep",
+    "people": "Two people, hands and wrists only, cropped far below the shoulders. Natural hands with five fingers each, real skin texture. No faces or heads.",
+    "type": "step",
+    "used": "Rent page, first-time steps"
+   },
+   {
+    "label": "Nadia at the counter, back to camera",
+    "ratio": [
+     3,
+     4
+    ],
+    "tint": [
+     "#BFBAB1",
+     "#433E37"
+    ],
+    "subject": "A woman standing at the shop counter with her back to the camera, sorting cameras that have just come in.",
+    "scene": "She has short natural black hair, a dark green work shirt with the sleeves pushed up, and brown skin. Three cameras and an open box are on the counter in front of her; the cabinets glow beyond.",
+    "composition": "She stands left of the centre line with her back square to the camera, head bent forward and away; the counter runs away on a diagonal to the right; the box and cameras are grouped unevenly.",
+    "light": "Cool window light from the left on her shoulder and sleeve, warm cabinet light beyond.",
+    "variations": "(a) she lifts one camera to look at its base; (b) a wider view with more of the shop floor.",
+    "status": "redo",
+    "people": "One adult, seen from behind from the hips up. Only the back of her head, her shoulders, back and forearms show. No face, no profile, no reflection of her face in the glass.",
+    "type": "team",
+    "used": "About page, team",
+    "why": "part of the face shows"
+   }
+  ]
+ },
+ {
+  "name": "The rental room",
+  "note": "The same black steel shelves, black hard cases and blank white tags.",
+  "photos": [
+   {
+    "label": "Cinema kit laid out on a grey blanket",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#AFB4B7",
+     "#262A2E"
+    ],
+    "subject": "A cinema camera kit laid out for a hire on a grey moving blanket: camera body, three lenses, batteries, a monitor, cables and a tripod head.",
+    "scene": "On the concrete floor of the shop. Items are grouped by kind but loosely, some overlapping the blanket's stitched edge, a cable half uncoiled.",
+    "composition": "Seen from standing height at about 50 degrees, not straight down, with the blanket running on a diagonal. The camera body stands upright just left of the centre line for the narrow crop; lenses to one side, smaller items scattered wider on the other.",
+    "light": "Soft daylight from the left, long gentle shadows to the right, darker toward the bottom edge.",
+    "variations": "(a) an open hard case at the top edge of the blanket; (b) fewer items and more blanket.",
+    "status": "keep",
+    "type": "service",
+    "used": "About page, services panels"
+   },
+   {
+    "label": "Rental shelves, labelled cases",
+    "ratio": [
+     3,
+     2
+    ],
+    "tint": [
+     "#A9AEB1",
+     "#2E3236"
+    ],
+    "subject": "Black steel shelves holding hard equipment cases with blank white tags.",
+    "scene": "The rental room. Grey and black cases of two sizes, handles facing out, one case pulled forward and not pushed back. Tags hang at different lengths and carry no writing.",
+    "composition": "Shelves seen about 35 degrees from the left so they recede to the right; the pulled-out case sits left of the centre point in the middle band.",
+    "light": "Cool daylight from the left catching the case edges and tags, darker gaps between shelves.",
+    "variations": "(a) one shelf with an empty gap; (b) closer, two cases and three tags only.",
+    "status": "keep",
+    "headline": "This picture sits at the end of the sentence \"Most of what we stock has already been through our hands twice\". It only has to say: kit on shelves, ready to go out again.",
+    "type": "pill",
+    "used": "About page, inside the opening statement"
+   },
+   {
+    "label": "Kit check, case open on the bench",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#B5B9BB",
+     "#2C3033"
+    ],
+    "subject": "A rental kit being checked: a hard case open on the workbench with a camera switched on beside it.",
+    "scene": "Batteries stand in a loose group, memory cards in a small tray, a clipboard with a blank ruled sheet and a pen. The camera's screen glows softly with no icons or writing.",
+    "composition": "Seen at about 45 degrees from the front right. The camera sits left of the centre point; the open case fills the upper right on a diagonal; batteries are grouped unevenly, one lying down.",
+    "light": "Lamp from the upper left, cool fill from the right, soft glow from the screen.",
+    "variations": "(a) the clipboard nearer the camera and the pen on top; (b) a lens standing beside the camera with its cap off.",
+    "status": "keep",
+    "type": "step",
+    "used": "Rent page, first-time steps"
+   },
+   {
+    "label": "Returned cases stacked by the door",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#BDBAB2",
+     "#3B3933"
+    ],
+    "subject": "Hard equipment cases stacked by the shop door after being returned.",
+    "scene": "Four cases of different sizes stacked unevenly on the concrete floor just inside the open door, the top one slightly askew, a tripod bag leaning against them. Morning street light outside.",
+    "composition": "Seen about 30 degrees from inside the shop. The stack sits right of the centre point; the bright doorway is on the left third; the tripod bag leans across toward the lower left.",
+    "light": "Bright morning daylight through the door from the left, long shadows of the cases across the floor to the right.",
+    "variations": "(a) a wet umbrella leaning by the door; (b) only two cases and the tripod bag.",
+    "status": "keep",
+    "type": "step",
+    "used": "Rent page, first-time steps"
+   },
+   {
+    "label": "Priya packing a case, hands and shoulders",
+    "ratio": [
+     3,
+     4
+    ],
+    "tint": [
+     "#B8B3B8",
+     "#332F35"
+    ],
+    "subject": "A woman packing a rental case, seen from the shoulders down.",
+    "scene": "She wears a charcoal jumper and has a thin silver bracelet. She lowers a lens into a foam cut-out in an open hard case on the black shelf unit; a blank white tag hangs from the case handle.",
+    "composition": "Seen from her left side at about 40 degrees. Her arms and hands sit right of the centre line; the open case runs on a diagonal to the lower left; shelves blur behind on one side.",
+    "light": "Cool daylight from the left on her hands and sleeve, soft shadow inside the case.",
+    "variations": "(a) she closes one latch with her thumb; (b) she ties the tag to the handle.",
+    "status": "keep",
+    "people": "One adult, cropped at the shoulders so only her upper arms, forearms and hands show. No face, chin or head. Natural hands with five fingers each.",
+    "type": "team",
+    "used": "About page, team"
+   },
+   {
+    "label": "Kit case leaving through the door, from behind",
+    "ratio": [
+     21,
+     9
+    ],
+    "tint": [
+     "#C4C2BC",
+     "#4A4743"
+    ],
+    "subject": "A renter wheeling a hard black rolling kit case out of the shop's open front door onto the street on a bright morning, seen from inside and from behind.",
+    "scene": "Mid-stride on the step, one hand on the case handle, a tripod bag on the other shoulder. Outside, pavement and opposite brick bright; inside, the counter end and returned cases in shadow.",
+    "composition": "Hip height from the far end of the counter, 30 degrees to the doorway so the frame runs on a diagonal. Doorway and person slightly left of the centre point; dark interior at the left edge, shelving on the right third. The case tilted on its wheels.",
+    "light": "Cool daylight pouring through the door, interior two stops darker; a soft rim on shoulders and case, detail held.",
+    "variations": "(a) a smaller case stacked on top with a light stand strapped on; (b) the door swinging shut, only case wheels and bright doorway sharp.",
+    "status": "keep",
+    "wide": true,
+    "people": "One person seen only from behind, cropped at the shoulders or head turned fully away. Dark work jacket, jeans, worn trainers, five natural fingers. No face or profile.",
+    "type": "band",
+    "used": "Rent page, wide photo between sections"
+   }
+  ]
+ },
+ {
+  "name": "The repair bench",
+  "note": "One basement room: oak bench, green mat, green desk lamp, wooden drawers.",
+  "photos": [
+   {
+    "label": "Repair room downstairs, bench lamp on",
+    "ratio": [
+     21,
+     9
+    ],
+    "tint": [
+     "#8F8A80",
+     "#2A2824"
+    ],
+    "subject": "The small repair room under the shop, seen across the oak workbench, desk lamp lit over a half-dismantled camera.",
+    "scene": "No one at the bench. On the green mat: a 35mm SLR with its top plate off, a tray of tiny screws, spanner wrenches, a blower, a loupe. Behind: small wooden drawers with brass pulls, a grey shutter tester with a dark blank screen, a collimator. Far right, a darkroom door ajar with faint red safelight.",
+    "composition": "Seated height, 30 degrees across the bench so its edge runs on a diagonal. Lamp pool and camera slightly left of the centre point; the room falls into shadow both sides. Tools at mixed angles, never in rows.",
+    "light": "The lamp is the main light: a warm close pool, soft falloff into brown shadow; a little cool light down the stairs at far left. The safelight is the one red accent.",
+    "variations": "(a) lamp swung lower, a tighter pool; (b) darkroom door shut, only the lamp.",
+    "status": "keep",
+    "wide": true,
+    "type": "band",
+    "used": "Repairs page, wide photo under the title",
+    "place": "shop"
+   },
+   {
+    "label": "Open shutter assembly under a lamp",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C2BDB3",
+     "#3B362F"
+    ],
+    "subject": "An open camera shutter assembly on a repair bench under a desk lamp: thin blades, small springs and brass gears exposed.",
+    "scene": "On the green cutting mat. A dish with tiny screws, fine tweezers and a loupe sit around it. The camera's top cover lies off to one side.",
+    "composition": "Seen at about 40 degrees from the front left. The lamp's arm and shade come down just right of the centre line so the narrow crop shows lamp above and shutter below; tools spread unevenly to the left.",
+    "light": "One warm pool of lamp light on the mechanism, the rest of the bench falling into shadow, lower third dark.",
+    "variations": "(a) the lamp lower and the pool of light smaller; (b) a wider view with the drawer unit behind.",
+    "status": "keep",
+    "type": "service",
+    "used": "About page, services panels",
+    "place": "shop"
+   },
+   {
+    "label": "Repair bench, loupe and screwdrivers",
+    "ratio": [
+     3,
+     2
+    ],
+    "tint": [
+     "#B4B8B6",
+     "#373B3B"
+    ],
+    "subject": "A magnifying loupe and three small screwdrivers on a green cutting mat.",
+    "scene": "The repair bench downstairs. The loupe stands upright; the screwdrivers lie fanned at uneven angles. One brass gear beside them.",
+    "composition": "The loupe sits right of the centre point, the screwdrivers pointing in from the lower left on a diagonal; clear mat around them.",
+    "light": "Warm desk lamp from the upper left, hard small highlights on the steel, dark surround.",
+    "variations": "(a) the loupe lying on its side; (b) tweezers in place of one screwdriver.",
+    "status": "keep",
+    "headline": "This picture sits inside the sentence \"fix what is wrong with them on the bench downstairs\". It only has to say: fine repair tools.",
+    "type": "pill",
+    "used": "About page, inside the opening statement",
+    "place": "shop"
+   },
+   {
+    "label": "Tomasz at the bench, head down over a shutter",
+    "ratio": [
+     3,
+     4
+    ],
+    "tint": [
+     "#B3B6B5",
+     "#2E3231"
+    ],
+    "subject": "A technician bent over a camera shutter at the repair bench, seen from behind his right shoulder.",
+    "scene": "He has short grey-brown hair, a navy apron over a pale shirt, and holds fine tweezers in one hand and a small screwdriver in the other. The opened camera sits on the green mat under the desk lamp.",
+    "composition": "Over-the-shoulder view from behind and above, about 40 degrees off the line of the bench. His shoulder and the back of his head fill the upper right, out of focus; his hands and the camera sit left of the centre line, sharp. The lamp arm crosses the top left corner.",
+    "light": "One warm pool from the desk lamp on his hands and the mechanism, the room dark behind.",
+    "variations": "(a) he holds a loupe to the mechanism with his head even lower; (b) closer on the hands with the shoulder only a dark shape.",
+    "status": "keep",
+    "people": "One adult, seen from behind and above. Only the back of his head, one shoulder and his hands show. No face or profile is visible; it is completely turned away and hidden. Natural hands with five fingers each.",
+    "type": "team",
+    "used": "About page, team",
+    "place": "shop"
+   }
+  ]
+ },
+ {
+  "name": "One Olympus, ten working days",
+  "note": "The same Olympus OM-1 goes through all five steps of a repair. Use the first photo as the reference for the other four.",
+  "photos": [
+   {
+    "label": "An Olympus on the counter for a free assessment",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C4C6C4",
+     "#3A3D3F"
+    ],
+    "subject": "An Olympus OM-1 being looked at across the shop counter, a technician pointing at the shutter dial while its owner watches.",
+    "scene": "On the grey linoleum counter. The technician wears a navy apron and holds the camera steady with one hand; the owner's hands rest on the counter edge. A blank paper ticket and a pen lie beside it.",
+    "composition": "From the end of the counter at about 30 degrees; camera and pointing hand left of the centre point, the second pair of hands further back on the right.",
+    "light": "Cool window light from the left, warm cabinets behind.",
+    "variations": "(a) a loupe held to the lens; (b) the technician listening to the shutter, only hands and camera in frame.",
+    "status": "new",
+    "type": "proc",
+    "used": "Repairs page, ten working days",
+    "identity": "an Olympus OM-1: a small, silver-topped, black-bodied 35mm SLR with a rounded prism and a 50mm lens",
+    "people": "Two people, hands and forearms only, cropped well below the shoulders. Natural hands with five fingers each. No faces or heads."
+   },
+   {
+    "label": "The Olympus with its repair ticket tied on",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C4C6C4",
+     "#3A3D3F"
+    ],
+    "subject": "An Olympus OM-1 lying on the counter with a blank paper ticket tied to its strap lug, waiting for its owner to say yes.",
+    "scene": "On the grey counter beside a closed notebook and a pencil. The ticket is plain cream card with nothing written on it. The camera is closed and untouched.",
+    "composition": "From above at about 45 degrees; camera right of the centre point and turned 30 degrees, the ticket trailing to the lower left on its string.",
+    "light": "Late window light from the left, long soft shadows.",
+    "variations": "(a) in a shallow tray with a second ticket; (b) the pencil resting on the ticket.",
+    "status": "new",
+    "type": "proc",
+    "used": "Repairs page, ten working days",
+    "identity": "an Olympus OM-1: a small, silver-topped, black-bodied 35mm SLR with a rounded prism and a 50mm lens",
+    "ref": "An Olympus on the counter for a free assessment"
+   },
+   {
+    "label": "The Olympus opened on the bench, top plate off",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#B8B1A6",
+     "#3E3934"
+    ],
+    "subject": "An Olympus OM-1 on the repair bench with its silver top plate off, small brass gears and springs showing.",
+    "scene": "On the green cutting mat. The top plate lies upside down beside it, screws in a small dish, a fine screwdriver and tweezers near. A grey shutter tester with a dark blank screen stands behind.",
+    "composition": "From the front left at about 40 degrees; camera left of the centre point, tools spread unevenly to the right.",
+    "light": "One warm pool of desk lamp light, the rest of the bench falling into shadow.",
+    "variations": "(a) the camera clamped in front of the shutter tester; (b) closer on the gears.",
+    "status": "new",
+    "type": "proc",
+    "used": "Repairs page, ten working days",
+    "identity": "an Olympus OM-1: a small, silver-topped, black-bodied 35mm SLR with a rounded prism and a 50mm lens",
+    "ref": "An Olympus on the counter for a free assessment"
+   },
+   {
+    "label": "A test roll drying in the darkroom",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#8F8A80",
+     "#2A2824"
+    ],
+    "subject": "A freshly developed strip of 35mm negatives hanging to dry from a clip, the Olympus OM-1 it was shot with standing below.",
+    "scene": "The small darkroom with the ordinary light on. One long strip hangs with a slight curl, its frames too small to make out; a second clip is empty. The camera stands on a steel shelf underneath.",
+    "composition": "From slightly below at about 30 degrees; the strip crosses the upper frame left of the centre point, the camera lower right.",
+    "light": "A plain warm bulb behind the film so the negatives glow, dim shelves around.",
+    "variations": "(a) a magnifier lying on a small light panel with the strip on it; (b) two strips at different lengths.",
+    "status": "new",
+    "type": "proc",
+    "used": "Repairs page, ten working days",
+    "identity": "an Olympus OM-1: a small, silver-topped, black-bodied 35mm SLR with a rounded prism and a 50mm lens",
+    "ref": "An Olympus on the counter for a free assessment"
+   },
+   {
+    "label": "The Olympus handed back in a paper bag",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C4C6C4",
+     "#3A3D3F"
+    ],
+    "subject": "A customer taking an Olympus OM-1 back at the counter, lifting it from an open brown paper bag.",
+    "scene": "On the grey linoleum counter. The bag is plain with no print. The customer wears a mustard raincoat with the sleeve wet from rain; a small envelope for the scans lies beside the bag, blank.",
+    "composition": "From behind the customer's left arm at about 40 degrees; camera and hands right of the centre point, the sleeve filling the lower left.",
+    "light": "Cool rainy daylight from the left, warm cabinet blur ahead.",
+    "variations": "(a) the strap going over a wrist; (b) the camera already at chest height, seen from behind the arm.",
+    "status": "new",
+    "type": "proc",
+    "used": "Repairs page, ten working days",
+    "identity": "an Olympus OM-1: a small, silver-topped, black-bodied 35mm SLR with a rounded prism and a 50mm lens",
+    "people": "One person, arms, hands and part of the raincoat only, cropped below the shoulders and seen from behind. Five natural fingers on each hand. No face, chin or head.",
+    "ref": "An Olympus on the counter for a free assessment"
+   }
+  ]
+ },
+ {
+  "name": "Fungus, before and after",
+  "note": "Two photos that must line up exactly. Make the before photo first and edit it into the after photo.",
+  "photos": [
+   {
+    "label": "Lens with fungus, before cleaning",
+    "ratio": [
+     16,
+     9
+    ],
+    "tint": [
+     "#8E8B7E",
+     "#2B2A25"
+    ],
+    "subject": "The front of a 50mm camera lens with fungus inside the glass: fine white branching threads spreading from the edge and a milky haze over one side.",
+    "scene": "The lens stands on its rear cap on the green cutting mat, lit from behind so the fungus threads glow. Dust on the barrel. Nothing else on the mat.",
+    "composition": "Fixed viewpoint for the pair: camera 30 degrees off the lens axis and 25 degrees above, the lens a little left of the centre point and large enough that its glass crosses the vertical middle of the frame. Bench edge on a diagonal in the upper right.",
+    "light": "A small lamp behind and to the right shining through the glass, darker bench around.",
+    "variations": "(a) heavier fungus reaching the middle of the glass; (b) haze only, with a few threads at the rim.",
+    "status": "redo",
+    "wide": true,
+    "pair": "This is the before photo of a before and after pair. The after photo must match it exactly: same lens, same position, same viewpoint, same light, same background. Generate this one first and use it as the reference image for the after photo.",
+    "why": "the two photos do not line up, so the slider jumps",
+    "type": "pair",
+    "used": "Repairs page, before and after slider",
+    "identity": "a Pentax Super Takumar 50mm: an old all-black metal lens with a scalloped focus ring"
+   },
+   {
+    "label": "Same lens after cleaning",
+    "ratio": [
+     16,
+     9
+    ],
+    "tint": [
+     "#C3C8CB",
+     "#30363A"
+    ],
+    "subject": "The front of the same 50mm camera lens after cleaning: perfectly clear glass with clean coating reflections and no haze, threads or dust inside.",
+    "scene": "The lens stands on its rear cap on the green cutting mat in exactly the same spot, lit from behind. Barrel wiped clean. Nothing else on the mat.",
+    "composition": "Fixed viewpoint for the pair: camera 30 degrees off the lens axis and 25 degrees above, the lens a little left of the centre point and large enough that its glass crosses the vertical middle of the frame. Bench edge on a diagonal in the upper right.",
+    "light": "A small lamp behind and to the right shining through the glass, darker bench around.",
+    "variations": "(a) a stronger purple coating reflection; (b) the aperture closed two stops so the blades show through the clean glass.",
+    "status": "redo",
+    "wide": true,
+    "pair": "This is the after photo of a before and after pair. It must match the before photo exactly: same lens, position, viewpoint, light and background. Only the glass changes, from fungus and haze to clean. Use the before photo as the reference image.",
+    "why": "the two photos do not line up, so the slider jumps",
+    "type": "pair",
+    "used": "Repairs page, before and after slider",
+    "identity": "a Pentax Super Takumar 50mm: an old all-black metal lens with a scalloped focus ring",
+    "ref": "Lens with fungus, before cleaning"
+   }
+  ]
+ },
+ {
+  "name": "The shop through the years",
+  "note": "The timeline on the About page, plus the darkroom portrait. The darkroom in the two darkroom photos is the same room, once in white light and once in red.",
+  "photos": [
+   {
+    "label": "2014, twenty cameras on a market table",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C7C9C6",
+     "#4F5254"
+    ],
+    "subject": "A folding table of second-hand cameras at a Sunday street market in east London, the seller seen from behind.",
+    "scene": "About twenty old cameras stand and lie on a dark cloth on one folding table, some in open cases. The seller has short natural black hair and a dark green coat. Wet pavement, brick behind, other stalls far away and out of focus.",
+    "composition": "From behind the seller's right side at about 40 degrees; the seller left of the centre line, the table running away on a diagonal to the right.",
+    "light": "Flat, cold morning light under a pale canopy.",
+    "variations": "(a) rain beading on the cloth edge; (b) closer on the cameras, only the sleeve in frame.",
+    "status": "new",
+    "type": "timeline",
+    "used": "About page, timeline",
+    "place": "market",
+    "people": "One adult, seen from behind from the waist up, head turned fully away. No face or profile. Anyone in the background is a distant soft shape facing away."
+   },
+   {
+    "label": "2016, the empty shop with keys on the counter",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#C9CCCB",
+     "#4A4E50"
+    ],
+    "subject": "The narrow shop on the day it was taken over: bare, dusty, one bunch of keys on the counter.",
+    "scene": "The same room as the finished shop but empty: plaster walls with old marks, no cabinets yet, the long oak-fronted counter under a dust sheet pulled half off, a stepladder, stairs going down at the back.",
+    "composition": "From just inside the door at about 25 degrees to the counter; keys and bare counter end right of the centre point, the room receding on the left.",
+    "light": "Hard winter daylight through the dirty window on the left, dust in the air.",
+    "variations": "(a) paint tins by the wall; (b) looking down the basement stairs with a work lamp at the bottom.",
+    "status": "new",
+    "type": "timeline",
+    "used": "About page, timeline"
+   },
+   {
+    "label": "2019, two cupboards of cinema kit",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#A9AEB1",
+     "#2E3236"
+    ],
+    "subject": "Two mismatched old cupboards standing open, packed with the first cinema cameras, lenses and cables for hire.",
+    "scene": "One cupboard is grey steel, the other oak, different heights. Black cases, coiled cables and a few lenses fill them unevenly; one case is out on the concrete floor.",
+    "composition": "About 35 degrees from the left; the taller cupboard left of the centre point, its door swung toward us, the lower one behind on the right.",
+    "light": "Cool daylight from the left, a bare bulb inside one cupboard.",
+    "variations": "(a) a hire bag half packed on the floor; (b) closer on one shelf.",
+    "status": "new",
+    "type": "timeline",
+    "used": "About page, timeline"
+   },
+   {
+    "label": "2022, the new darkroom with the light on",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#B8B3A8",
+     "#3A3733"
+    ],
+    "subject": "The small basement darkroom just finished, white light on: enlarger, sink and three empty trays.",
+    "scene": "The same darkroom as in the red safelight photo. Clean trays in white, grey and pale red, an enlarger with its cover off, a drying line with empty clips, fresh paint, one bottle rack.",
+    "composition": "From the doorway at about 30 degrees; enlarger right of the centre point, sink running away to the left.",
+    "light": "One plain ceiling bulb, slightly warm, with soft shadows under the sink.",
+    "variations": "(a) the safelight on as well, a red edge on the wall; (b) closer on the enlarger and one tray.",
+    "status": "new",
+    "type": "timeline",
+    "used": "About page, timeline"
+   },
+   {
+    "label": "2026, three repair benches after hours",
+    "ratio": [
+     4,
+     3
+    ],
+    "tint": [
+     "#B8B1A6",
+     "#3E3934"
+    ],
+    "subject": "Three repair benches in one basement workshop after hours, two dark and one lamp still on.",
+    "scene": "The same repair room as the other bench photos, now with a third bench. Each bench is different: one tidy, one crowded with drawers, one with a covered camera. Stools pushed out at odd angles. A row of waiting cameras with blank tickets on a high shelf.",
+    "composition": "From the foot of the stairs at about 35 degrees; the lit bench left of the centre point, the other two receding to the right at uneven distances.",
+    "light": "One green desk lamp, cool light from the stairs, brown shadow elsewhere.",
+    "variations": "(a) all three lamps on; (b) from the far end, looking back to the stairs.",
+    "status": "new",
+    "type": "timeline",
+    "used": "About page, timeline"
+   },
+   {
+    "label": "Callum under red safelight, from behind",
+    "ratio": [
+     3,
+     4
+    ],
+    "tint": [
+     "#B68E86",
+     "#3A2522"
+    ],
+    "subject": "A man working in a darkroom under red safelight, seen from behind, lifting a sheet of photo paper from a tray with tongs.",
+    "scene": "A small darkroom with three trays in a sink, an enlarger to one side and strips of film hanging on a line. He wears a dark t-shirt and has short hair. The paper is still blank white.",
+    "composition": "He stands right of the centre line with his back fully to the camera, head turned away from us, one arm out over the trays to the left; the hanging film strips cross the upper left; the sink runs away on a diagonal.",
+    "light": "Only red safelight from above and left, so the whole picture is deep red and near-black with soft detail in the shadows. This is the one photo where red is the main colour.",
+    "variations": "(a) he is hanging a strip of film on the line with both hands raised; (b) seen from further back through the darkroom doorway.",
+    "status": "redo",
+    "people": "One adult, seen from behind from the waist up. Only the back of his head, his shoulders and one arm show. No face, no profile.",
+    "type": "team",
+    "used": "About page, team",
+    "why": "part of the face shows"
+   }
+  ]
+ },
+ {
+  "name": "Street and link preview",
+  "note": "Same morning light and colour as the shop photos.",
+  "photos": [
+   {
+    "label": "Side street walk from the station, morning",
+    "ratio": [
+     21,
+     9
+    ],
+    "tint": [
+     "#C7C9C6",
+     "#4F5254"
+    ],
+    "subject": "A quiet cobbled side street in Shoreditch early on a weekday, on the walk from the station to the shop. Outdoors; the shop itself is not shown.",
+    "scene": "Victorian yellow-brick warehouses with sash windows, a brick railway arch with its shutter down, wet granite setts after rain, a few iron bollards, one young plane tree. Shopfronts painted plain dark with nothing written. No cars.",
+    "composition": "Pavement height, the street curving away left on a diagonal. The arch takes the right third, the brightest wet cobbles sit slightly left of the centre point, the far end fades into haze. Bollards and windows unevenly spaced.",
+    "light": "Low cool sun after rain catching the wet setts and upper windows; street level in soft blue shadow.",
+    "variations": "(a) light drizzle, puddles between the setts; (b) a black cargo bike against the brick, no rider, blank box.",
+    "status": "keep",
+    "wide": true,
+    "type": "band",
+    "used": "Contact page, wide photo under the title",
+    "place": "street"
+   },
+   {
+    "label": "Link preview picture",
+    "ratio": [
+     1200,
+     630
+    ],
+    "tint": [
+     "#C9CBC7",
+     "#4B4E50"
+    ],
+    "subject": "A chrome 35mm rangefinder camera on the shop counter with the camera shop soft behind it.",
+    "scene": "The camera sits on the dark grey linoleum counter with its strap trailing. Behind it, out of focus, the warm glass cabinets and the cool window.",
+    "composition": "Camera turned about 35 degrees and placed right of the centre point; the left half is soft shop background with the cabinets receding on a diagonal.",
+    "light": "Cool window light from the left on the camera, warm cabinet glow behind.",
+    "variations": "(a) dusk, with the cabinets brighter than the window; (b) a second camera very soft in the far background.",
+    "status": "keep",
+    "slot": "share-image",
+    "type": "share",
+    "used": "Link previews"
+   }
+  ]
+ }
+]

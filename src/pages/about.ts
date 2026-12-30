@@ -1,4 +1,4 @@
-import { gsap, env, $, $$, ph, rich } from '../lib/core';
+import { gsap, env, $, $$, ph, rich, photoOf } from '../lib/core';
 import { timeline, team, quotes, shop } from '../data';
 import { tick } from '../lib/fx';
 import { statementBlock, mountStatement, servicesBlock, mountServices } from '../lib/blocks';
@@ -25,7 +25,7 @@ ${servicesBlock()}
   <h2 class="h2" data-kin id="tl-h" data-split style="margin-bottom:8vh;max-width:14ch">From a market table to <em>three benches</em></h2>
   <div class="tl">
     <div class="tl__year" aria-hidden="true" data-year><span>${yr}</span></div>
-    <div class="tl__items">${timeline.map((t) => `<article class="tl__item" data-y="${t.y}"><p class="label muted" style="margin-bottom:12px">${t.y}</p><h3>${t.t}</h3><p>${rich(t.b)}</p></article>`).join('')}</div>
+    <div class="tl__items">${timeline.map((t) => `<article class="tl__item" data-y="${t.y}"><p class="label muted" style="margin-bottom:12px">${t.y}</p><h3>${t.t}</h3><p>${rich(t.b)}</p>${photoOf(t.img) ? `<div class="tl__pic" data-drift>${ph(t.img)}</div>` : ''}</article>`).join('')}</div>
   </div>
 </section>
 

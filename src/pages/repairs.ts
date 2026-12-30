@@ -1,4 +1,4 @@
-import { gsap, env, $, $$, ph, arrow, rich } from '../lib/core';
+import { gsap, env, $, $$, ph, arrow, rich, photoOf } from '../lib/core';
 import { repairSteps, repairPrices, beforeAfter, repairMix, brandsServiced, pagePhotos } from '../data';
 import { donut, barChart, mountCharts } from '../lib/charts';
 import { field, mountForms } from '../lib/forms';
@@ -23,7 +23,7 @@ ${photoBand(pagePhotos.repairRoom)}
   <h2 class="h2" data-kin id="proc-h" data-split style="margin-bottom:72px;max-width:16ch">Ten working days, <em>start to finish</em></h2>
   <div class="proc">
     <div class="proc__line"><i data-proc-line></i></div>
-    <ol class="proc__list">${repairSteps.map((s) => `<li><span class="label">${s.d}</span><h3>${s.t}</h3><p>${rich(s.b)}</p></li>`).join('')}</ol>
+    <ol class="proc__list">${repairSteps.map((s) => `<li>${photoOf(s.img) ? `<div class="proc__pic" data-drift>${ph(s.img)}</div>` : ''}<span class="label">${s.d}</span><h3>${s.t}</h3><p>${rich(s.b)}</p></li>`).join('')}</ol>
   </div>
 </section>
 

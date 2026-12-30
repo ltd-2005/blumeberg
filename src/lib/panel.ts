@@ -13,12 +13,12 @@ const cover = (v: boolean) => { setCovered(v); document.body.classList.toggle('p
 let stopMarquee: (() => void) | null = null;
 let current: Product | null = null; let returnFocus: HTMLElement | null = null; let origin: DOMRect | null = null;
 
-const BENCH: [string, [string, string]][] = [
-  ['Repair bench, loupe and screwdrivers', ['#B4B8B6', '#373B3B']],
-  ['Open shutter assembly under a lamp', ['#C2BDB3', '#3B362F']],
-  ['Tomasz at the bench, head down over a shutter', ['#B3B6B5', '#2E3231']],
-  ['Repair room downstairs, bench lamp on', ['#8F8A80', '#2A2824']],
-];
+// Until an item's own second and third photo exist, its window shows a close crop of its main photo instead: always the item itself,
+// never a general workshop picture (Đạt, 2026-12-30). The two numbers are where the crop looks, in % of the photo.
+const CLOSE: Record<string, [number, number]> = {
+  'pentax-67': [48, 38], 'nikon-fm2': [55, 42], 'rolleiflex-28f': [38, 48], 'fuji-x100v': [55, 42], 'sony-a7iii': [40, 46],
+  'canon-ae1p': [72, 60], 'polaroid-sx70': [40, 42], 'zeiss-planar-50': [54, 50], 'helios-44': [50, 48],
+};
 
 // The soft backdrop behind the window: the camera's own photo, small and blurred, on paper. It used to be a live frosted blur of the
 // page (backdrop-filter), which the browser redid over the whole screen on every frame anything moved in the window (the marquee,
@@ -34,13 +34,13 @@ const closeSvg = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 1
 
 function html(p: Product) {
   const i = products.indexOf(p); const next = products[(i + 1) % products.length];
-  // the camera's own photos, then one of the workshop photos (how it was checked). Every label must be one of the 50 real photos:
-  // an invented label has no file and stays a halftone placeholder (it did: "<name>, serial plate and condition close-up").
-  const bench = BENCH[i % BENCH.length];
-  const imgs = [p.img, ...p.gallery, { label: bench[0], tint: bench[1], ratio: '16/10' }];
+  // only photos of this very item: the main one and its gallery (a gallery photo joins as soon as its file is in src/photos.json)
+  const own = p.gallery.filter((g) => photoOf(g)); const imgs = [p.img, ...own]; const at = !own.length && photoOf(p.img) && CLOSE[p.id];
+  // people stay out of the tiny pills in the marquee
+  const pills = own.filter((g) => !g.people);
   // the marquee: what this camera is and what we did to it, with its own photos as pills between the words
   const word = (t: string) => `<span class="pmq__w">${t}</span>`; const pill = (im: typeof p.img) => `<span class="pmq__p">${ph(im, { ratio: 'auto' })}</span>`;
-  const mq = [word(p.name), pill(p.img), word(p.year), word(p.condition), pill(imgs[1] || p.img), word('Opened'), word('Cleaned'), word('Timed'), pill(imgs[imgs.length - 1]), word('Test-rolled'), word(gbp(p.price)), pill(p.img), word('On Redchurch Street')];
+  const mq = [word(p.name), pill(p.img), word(p.year), word(p.condition), pill(pills[0] || p.img), word('Opened'), word('Cleaned'), word('Timed'), pill(pills[1] || p.img), word('Test-rolled'), word(gbp(p.price)), pill(p.img), word('On Redchurch Street')];
   return `<div class="panel__scrim" data-close>${backdrop(p)}</div>
   <div class="panel__sheet" role="dialog" aria-modal="true" aria-labelledby="panel-title">
     <div class="panel__info">
@@ -52,7 +52,8 @@ function html(p: Product) {
       <dl class="panel__specs"><dt>Made</dt><dd>${p.year}</dd><dt>Condition</dt><dd>${p.condition}</dd>${p.specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
     </div>
     <div class="panel__media" data-lenis-prevent>
-      ${imgs.map((im, k) => `<div class="pix" data-drift>${ph(im, { ratio: im.ratio || (k === 0 ? '4/3' : '4/3') })}</div>`).join('')}
+      ${imgs.map((im) => `<div class="pix" data-drift>${ph(im, { ratio: im.ratio || '4/3' })}</div>`).join('')}
+      ${at ? `<div class="pix pix--close" data-drift style="--at:${at[0]}% ${at[1]}%">${ph(p.img, { ratio: '4/3', eager: true, sizes: '1600px' })}</div>` : ''}
     </div>
     <button class="btn btn--sm panel__next" type="button" data-next="${next.id}">Next: ${next.name} ${arrow}</button>
     <div class="pmq" data-pmq aria-hidden="true"><div class="pmq__in"><div class="pmq__set">${mq.join('')}</div></div></div>

@@ -3,7 +3,8 @@
 
 usage:  python3 tools/make-photos.py <folder with your photos> [--force]
 
-Name each photo by its number in IMAGE-PROMPTS.md, for example 07.png or 07-contax-t2.jpg.
+Name each photo as IMAGE-PROMPTS.md says: its number, then its name. The name decides where it goes (the number is only
+for keeping track), so files numbered from an older list still land in the right place. A bare number (07.png) works too.
 For every photo this writes AVIF and WebP files in six widths (four for full-screen photos) to public/images/, a tiny blurred
 preview, and an entry in src/photos.json. The site shows a photo as soon as its slot is listed
 there; slots that are not listed keep their tinted block. Run `npm run build` afterwards.
@@ -65,17 +66,14 @@ def best(im, ext):
 
 
 def find_slot(name):
-    stem = os.path.splitext(name)[0]
-    m = re.match(r'^(\d+)', stem)
-    if m:
-        n = int(m.group(1))
+    """The name decides, not the number: files numbered from an older list must never land on another camera."""
+    stem = slug(os.path.splitext(name)[0])
+    for key in (stem, re.sub(r'^\d+-', '', stem)):
         for s in SLOTS:
-            if s['n'] == n:
+            if s['slot'] == key:
                 return s
-    key = slug(re.sub(r'^\d+', '', stem))
-    for s in SLOTS:
-        if s['slot'] == key:
-            return s
+    if stem.isdigit():     # a bare number, such as 12.png, is a number from the current list
+        return next((s for s in SLOTS if s['n'] == int(stem)), None)
     return None
 
 
@@ -124,7 +122,7 @@ def main():
             continue
         s = find_slot(name)
         if not s:
-            print('skipped  ', name, ' (no slot with that number or name)'); continue
+            print('skipped  ', name, ' (no photo in the list has that name; copy it from IMAGE-PROMPTS.md)'); continue
         jobs.append((os.path.join(src, name), s, force, manifest.get(s['slot'])))
     with Pool() as pool:
         results = pool.map(one, jobs)
