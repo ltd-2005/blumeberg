@@ -13,11 +13,11 @@ npm run build    # static site in dist/
 
 ## Swap in real photos
 
-1. Generate the pictures from `IMAGE-PROMPTS.md`. Save each one under its number, for example `07.png` or `07-nikon-fm2n.jpg`.
+1. Generate the pictures from `IMAGE-PROMPTS.md`. Save each one under the file name given above its prompt (number, then name). The script goes by the name; the number only keeps the files in order.
 2. Put them in one folder and run `python3 tools/make-photos.py <that folder>` (needs `pip install "pillow>=11.3"`).
 3. Run `npm run build` (or push to `main` and let the workflow build).
 
-The script writes AVIF and WebP files in six widths (four for full-screen photos) to `public/images/`, a tiny blurred preview for each, and `src/photos.json`. A slot shows its photo as soon as it is listed there; every other slot keeps its tinted block, so you can add photos a few at a time. Photo number 50 becomes `public/og.jpg`, the picture shown when the link is shared. The hero cards pick up the same photos automatically. To re-encode the photos already in the site after changing the quality or widths in `tools/make-photos.py`, run `python3 tools/reencode-photos.py`.
+The script writes AVIF and WebP files in six widths (four for full-screen photos) to `public/images/`, a tiny blurred preview for each, and `src/photos.json`. A slot shows its photo as soon as it is listed there; every other slot keeps its tinted block, so you can add photos a few at a time. The photo named `share-image` becomes `public/og.jpg`, the picture shown when the link is shared. `IMAGE-PROMPTS.md` and `tools/slots.json` are written by `python3 tools/build-prompts.py` from `tools/photo-list.json`, where the photos are listed in batches; numbers follow from that order. The hero cards pick up the same photos automatically. To re-encode the photos already in the site after changing the quality or widths in `tools/make-photos.py`, run `python3 tools/reencode-photos.py`.
 
 Quality is set per file: the smallest file that still scores 0.96 or better against the original, so nothing looks soft. Photos start loading two screens before they are scrolled to, and the rest load quietly in the background, nearest first.
 

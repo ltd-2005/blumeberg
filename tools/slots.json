@@ -7,7 +7,7 @@
    16,
    9
   ],
-  "set": "full-screen",
+  "batch": 1,
   "tint": [
    "#B9BDB8",
    "#5E625F"
@@ -22,7 +22,7 @@
    16,
    9
   ],
-  "set": "full-screen",
+  "batch": 1,
   "tint": [
    "#BDBFBA",
    "#34383A"
@@ -37,7 +37,7 @@
    1,
    1
   ],
-  "set": "product",
+  "batch": 2,
   "tint": [
    "#C9CBC7",
    "#4B4E50"
@@ -45,617 +45,811 @@
  },
  {
   "n": 4,
-  "slot": "contax-t2-titanium-front",
-  "label": "Contax T2, titanium, front",
-  "ratio": [
-   1,
-   1
-  ],
-  "set": "product",
-  "tint": [
-   "#D2C9B8",
-   "#5D5548"
-  ]
- },
- {
-  "n": 5,
-  "slot": "hasselblad-500c-m-with-waist-level-finder",
-  "label": "Hasselblad 500C/M with waist level finder",
-  "ratio": [
-   1,
-   1
-  ],
-  "set": "product",
-  "tint": [
-   "#C4C6C4",
-   "#2F3234"
-  ]
- },
- {
-  "n": 6,
-  "slot": "pentax-67-ii-on-a-wooden-bench",
-  "label": "Pentax 67 II on a wooden bench",
-  "ratio": [
-   1,
-   1
-  ],
-  "set": "product",
-  "tint": [
-   "#B8B1A6",
-   "#3E3934"
-  ]
- },
- {
-  "n": 7,
-  "slot": "nikon-fm2n-black-with-50mm",
-  "label": "Nikon FM2n, black, with 50mm",
-  "ratio": [
-   1,
-   1
-  ],
-  "set": "product",
-  "tint": [
-   "#ABAEAF",
-   "#26292B"
-  ]
- },
- {
-  "n": 8,
-  "slot": "rolleiflex-2-8f-twin-lenses-front",
-  "label": "Rolleiflex 2.8F, twin lenses, front",
-  "ratio": [
-   1,
-   1
-  ],
-  "set": "product",
-  "tint": [
-   "#CDC8BD",
-   "#3C3833"
-  ]
- },
- {
-  "n": 9,
-  "slot": "fujifilm-x100v-silver-on-grey-card",
-  "label": "Fujifilm X100V, silver, on grey card",
-  "ratio": [
-   1,
-   1
-  ],
-  "set": "product",
-  "tint": [
-   "#D0D2D0",
-   "#55595B"
-  ]
- },
- {
-  "n": 10,
-  "slot": "sony-a7-iii-body-only-rear-screen-lit",
-  "label": "Sony A7 III, body only, rear screen lit",
-  "ratio": [
-   1,
-   1
-  ],
-  "set": "product",
-  "tint": [
-   "#A6AAAD",
-   "#202326"
-  ]
- },
- {
-  "n": 11,
-  "slot": "canon-ae-1-program-on-a-shelf-of-film",
-  "label": "Canon AE-1 Program on a shelf of film",
-  "ratio": [
-   1,
-   1
-  ],
-  "set": "product",
-  "tint": [
-   "#C3C0BA",
-   "#3A3835"
-  ]
- },
- {
-  "n": 12,
-  "slot": "polaroid-sx-70-folded-open-side",
-  "label": "Polaroid SX-70 folded open, side",
-  "ratio": [
-   1,
-   1
-  ],
-  "set": "product",
-  "tint": [
-   "#D9D0C3",
-   "#5B4F44"
-  ]
- },
- {
-  "n": 13,
-  "slot": "zeiss-planar-50mm-front-element-catching-light",
-  "label": "Zeiss Planar 50mm, front element catching light",
-  "ratio": [
-   1,
-   1
-  ],
-  "set": "product",
-  "tint": [
-   "#BCC3C6",
-   "#2A3236"
-  ]
- },
- {
-  "n": 14,
-  "slot": "helios-44-2-aperture-blades-visible",
-  "label": "Helios 44-2, aperture blades visible",
-  "ratio": [
-   1,
-   1
-  ],
-  "set": "product",
-  "tint": [
-   "#BDB7AC",
-   "#322E2A"
-  ]
- },
- {
-  "n": 15,
   "slot": "m6-top-plate-shutter-dial",
   "label": "M6 top plate, shutter dial",
   "ratio": [
    4,
    3
   ],
-  "set": "product-detail",
+  "batch": 2,
   "tint": [
    "#D4D5D1",
    "#6A6D6E"
   ]
  },
  {
-  "n": 16,
+  "n": 5,
   "slot": "m6-in-hand-on-redchurch-street",
   "label": "M6 in hand on Redchurch Street",
   "ratio": [
    4,
    5
   ],
-  "set": "product-detail",
+  "batch": 2,
   "tint": [
    "#A9AFAE",
    "#3C4143"
   ]
  },
  {
-  "n": 17,
+  "n": 6,
+  "slot": "contax-t2-titanium-front",
+  "label": "Contax T2, titanium, front",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 2,
+  "tint": [
+   "#D2C9B8",
+   "#5D5548"
+  ]
+ },
+ {
+  "n": 7,
   "slot": "t2-lens-extended",
   "label": "T2 lens extended",
   "ratio": [
    4,
    3
   ],
-  "set": "product-detail",
+  "batch": 2,
   "tint": [
    "#CFC6B3",
    "#4A4337"
   ]
  },
  {
-  "n": 18,
+  "n": 8,
+  "slot": "contax-t2-from-behind-with-three-test-rolls",
+  "label": "Contax T2 from behind, with three test rolls",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 2,
+  "tint": [
+   "#D2C9B8",
+   "#5D5548"
+  ]
+ },
+ {
+  "n": 9,
+  "slot": "nikon-fm2n-black-with-50mm",
+  "label": "Nikon FM2n, black, with 50mm",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 2,
+  "tint": [
+   "#ABAEAF",
+   "#26292B"
+  ]
+ },
+ {
+  "n": 10,
+  "slot": "nikon-fm2n-top-plate-shutter-dial-and-advance-lever",
+  "label": "Nikon FM2n top plate, shutter dial and advance lever",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 2,
+  "tint": [
+   "#C4C6C4",
+   "#3A3D3F"
+  ]
+ },
+ {
+  "n": 11,
+  "slot": "nikon-fm2n-in-hand-winding-on-the-film",
+  "label": "Nikon FM2n in hand, winding on the film",
+  "ratio": [
+   4,
+   5
+  ],
+  "batch": 2,
+  "tint": [
+   "#A9AFAE",
+   "#3C4143"
+  ]
+ },
+ {
+  "n": 12,
+  "slot": "hasselblad-500c-m-with-waist-level-finder",
+  "label": "Hasselblad 500C/M with waist level finder",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 3,
+  "tint": [
+   "#C4C6C4",
+   "#2F3234"
+  ]
+ },
+ {
+  "n": 13,
   "slot": "hasselblad-finder-open-from-above",
   "label": "Hasselblad, finder open from above",
   "ratio": [
    1,
    1
   ],
-  "set": "product-detail",
+  "batch": 3,
   "tint": [
    "#BFC2C0",
    "#383B3D"
   ]
  },
  {
+  "n": 14,
+  "slot": "hasselblad-with-the-film-back-taken-off",
+  "label": "Hasselblad with the film back taken off",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 3,
+  "tint": [
+   "#C4C6C4",
+   "#3A3D3F"
+  ]
+ },
+ {
+  "n": 15,
+  "slot": "pentax-67-ii-on-a-wooden-bench",
+  "label": "Pentax 67 II on a wooden bench",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 3,
+  "tint": [
+   "#B8B1A6",
+   "#3E3934"
+  ]
+ },
+ {
+  "n": 16,
+  "slot": "pentax-67-ii-with-the-lens-off-mirror-visible",
+  "label": "Pentax 67 II with the lens off, mirror visible",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 3,
+  "tint": [
+   "#B8B1A6",
+   "#3E3934"
+  ]
+ },
+ {
+  "n": 17,
+  "slot": "pentax-67-ii-from-above-prism-and-controls",
+  "label": "Pentax 67 II from above, prism and controls",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 3,
+  "tint": [
+   "#B8B1A6",
+   "#3E3934"
+  ]
+ },
+ {
+  "n": 18,
+  "slot": "rolleiflex-2-8f-twin-lenses-front",
+  "label": "Rolleiflex 2.8F, twin lenses, front",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 3,
+  "tint": [
+   "#CDC8BD",
+   "#3C3833"
+  ]
+ },
+ {
   "n": 19,
+  "slot": "rolleiflex-from-above-focusing-screen-glowing",
+  "label": "Rolleiflex from above, focusing screen glowing",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 3,
+  "tint": [
+   "#CDC8BD",
+   "#3C3833"
+  ]
+ },
+ {
+  "n": 20,
+  "slot": "rolleiflex-side-view-crank-and-new-leatherette",
+  "label": "Rolleiflex side view, crank and new leatherette",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 3,
+  "tint": [
+   "#CDC8BD",
+   "#3C3833"
+  ]
+ },
+ {
+  "n": 21,
+  "slot": "fujifilm-x100v-silver-on-grey-card",
+  "label": "Fujifilm X100V, silver, on grey card",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 4,
+  "tint": [
+   "#D0D2D0",
+   "#55595B"
+  ]
+ },
+ {
+  "n": 22,
+  "slot": "x100v-from-behind-screen-and-dials",
+  "label": "X100V from behind, screen and dials",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 4,
+  "tint": [
+   "#D0D2D0",
+   "#55595B"
+  ]
+ },
+ {
+  "n": 23,
+  "slot": "x100v-with-its-box-two-batteries-and-lens-hood",
+  "label": "X100V with its box, two batteries and lens hood",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 4,
+  "tint": [
+   "#D0D2D0",
+   "#55595B"
+  ]
+ },
+ {
+  "n": 24,
+  "slot": "sony-a7-iii-body-only-rear-screen-lit",
+  "label": "Sony A7 III, body only, rear screen lit",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 4,
+  "tint": [
+   "#A6AAAD",
+   "#202326"
+  ]
+ },
+ {
+  "n": 25,
+  "slot": "sony-a7-iii-from-the-front-sensor-showing",
+  "label": "Sony A7 III from the front, sensor showing",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 4,
+  "tint": [
+   "#A6AAAD",
+   "#202326"
+  ]
+ },
+ {
+  "n": 26,
+  "slot": "sony-a7-iii-grip-light-wear-close-up",
+  "label": "Sony A7 III grip, light wear close up",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 4,
+  "tint": [
+   "#A6AAAD",
+   "#202326"
+  ]
+ },
+ {
+  "n": 27,
+  "slot": "canon-ae-1-program-on-a-shelf-of-film",
+  "label": "Canon AE-1 Program on a shelf of film",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 4,
+  "tint": [
+   "#C3C0BA",
+   "#3A3835"
+  ]
+ },
+ {
+  "n": 28,
+  "slot": "canon-ae-1-program-with-the-back-open-new-seals",
+  "label": "Canon AE-1 Program with the back open, new seals",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 4,
+  "tint": [
+   "#C3C0BA",
+   "#3A3835"
+  ]
+ },
+ {
+  "n": 29,
+  "slot": "canon-ae-1-program-from-above-dials-and-50mm-lens",
+  "label": "Canon AE-1 Program from above, dials and 50mm lens",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 4,
+  "tint": [
+   "#C3C0BA",
+   "#3A3835"
+  ]
+ },
+ {
+  "n": 30,
+  "slot": "polaroid-sx-70-folded-open-side",
+  "label": "Polaroid SX-70 folded open, side",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 5,
+  "tint": [
+   "#D9D0C3",
+   "#5B4F44"
+  ]
+ },
+ {
+  "n": 31,
+  "slot": "polaroid-sx-70-folded-flat",
+  "label": "Polaroid SX-70 folded flat",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 5,
+  "tint": [
+   "#D9D0C3",
+   "#5B4F44"
+  ]
+ },
+ {
+  "n": 32,
+  "slot": "polaroid-sx-70-lens-and-bellows-close-up",
+  "label": "Polaroid SX-70 lens and bellows close up",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 5,
+  "tint": [
+   "#D9D0C3",
+   "#5B4F44"
+  ]
+ },
+ {
+  "n": 33,
+  "slot": "zeiss-planar-50mm-front-element-catching-light",
+  "label": "Zeiss Planar 50mm, front element catching light",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 5,
+  "tint": [
+   "#BCC3C6",
+   "#2A3236"
+  ]
+ },
+ {
+  "n": 34,
+  "slot": "planar-50mm-from-the-side-focus-ring",
+  "label": "Planar 50mm from the side, focus ring",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 5,
+  "tint": [
+   "#BCC3C6",
+   "#2A3236"
+  ]
+ },
+ {
+  "n": 35,
+  "slot": "planar-50mm-rear-mount-and-clean-glass",
+  "label": "Planar 50mm rear mount and clean glass",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 5,
+  "tint": [
+   "#BCC3C6",
+   "#2A3236"
+  ]
+ },
+ {
+  "n": 36,
+  "slot": "helios-44-2-aperture-blades-visible",
+  "label": "Helios 44-2, aperture blades visible",
+  "ratio": [
+   1,
+   1
+  ],
+  "batch": 5,
+  "tint": [
+   "#BDB7AC",
+   "#322E2A"
+  ]
+ },
+ {
+  "n": 37,
+  "slot": "helios-44-2-from-the-side-worn-focus-ring",
+  "label": "Helios 44-2 from the side, worn focus ring",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 5,
+  "tint": [
+   "#BDB7AC",
+   "#322E2A"
+  ]
+ },
+ {
+  "n": 38,
+  "slot": "helios-44-2-with-its-mount-adapter",
+  "label": "Helios 44-2 with its mount adapter",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 5,
+  "tint": [
+   "#BDB7AC",
+   "#322E2A"
+  ]
+ },
+ {
+  "n": 39,
   "slot": "sony-fx3-rigged-in-a-cage",
   "label": "Sony FX3 rigged in a cage",
   "ratio": [
    1,
    1
   ],
-  "set": "rental-kit",
+  "batch": 6,
   "tint": [
    "#A8ACAF",
    "#1F2225"
   ]
  },
  {
-  "n": 20,
+  "n": 40,
   "slot": "canon-c70-on-a-shoulder-rig",
   "label": "Canon C70 on a shoulder rig",
   "ratio": [
    1,
    1
   ],
-  "set": "rental-kit",
+  "batch": 6,
   "tint": [
    "#AEB0B1",
    "#232629"
   ]
  },
  {
-  "n": 21,
+  "n": 41,
   "slot": "pocket-6k-with-ssd-attached",
   "label": "Pocket 6K with SSD attached",
   "ratio": [
    1,
    1
   ],
-  "set": "rental-kit",
+  "batch": 6,
   "tint": [
    "#B1B3B4",
    "#2A2C2F"
   ]
  },
  {
-  "n": 22,
+  "n": 42,
   "slot": "eos-r5-with-grip",
   "label": "EOS R5 with grip",
   "ratio": [
    1,
    1
   ],
-  "set": "rental-kit",
+  "batch": 6,
   "tint": [
    "#ABAFB1",
    "#25282A"
   ]
  },
  {
-  "n": 23,
+  "n": 43,
   "slot": "gfx100s-on-a-tripod-head",
   "label": "GFX100S on a tripod head",
   "ratio": [
    1,
    1
   ],
-  "set": "rental-kit",
+  "batch": 6,
   "tint": [
    "#BBBDBD",
    "#2F3233"
   ]
  },
  {
-  "n": 24,
+  "n": 44,
   "slot": "rental-leica-with-film-rolls",
   "label": "Rental Leica with film rolls",
   "ratio": [
    1,
    1
   ],
-  "set": "rental-kit",
+  "batch": 6,
   "tint": [
    "#C4C4BF",
    "#3E3F3D"
   ]
  },
  {
-  "n": 25,
+  "n": 45,
   "slot": "four-cinema-primes-in-a-foam-case",
   "label": "Four cinema primes in a foam case",
   "ratio": [
    1,
    1
   ],
-  "set": "rental-kit",
+  "batch": 7,
   "tint": [
    "#B7B4AD",
    "#2E2C29"
   ]
  },
  {
-  "n": 26,
+  "n": 46,
   "slot": "sigma-cine-primes-lined-up",
   "label": "Sigma cine primes lined up",
   "ratio": [
    1,
    1
   ],
-  "set": "rental-kit",
+  "batch": 7,
   "tint": [
    "#ADB0B2",
    "#222528"
   ]
  },
  {
-  "n": 27,
+  "n": 47,
   "slot": "aputure-600d-with-softbox-open",
   "label": "Aputure 600d with softbox open",
   "ratio": [
    1,
    1
   ],
-  "set": "rental-kit",
+  "batch": 7,
   "tint": [
    "#C9C7C1",
    "#484640"
   ]
  },
  {
-  "n": 28,
+  "n": 48,
   "slot": "four-colour-tubes-leaning-on-a-wall",
   "label": "Four colour tubes leaning on a wall",
   "ratio": [
    1,
    1
   ],
-  "set": "rental-kit",
+  "batch": 7,
   "tint": [
    "#B9B3BA",
    "#2F2B33"
   ]
  },
  {
-  "n": 29,
+  "n": 49,
   "slot": "glass-cabinet-of-film-bodies",
   "label": "Glass cabinet of film bodies",
   "ratio": [
    4,
    3
   ],
-  "set": "service",
+  "batch": 8,
   "tint": [
    "#C8C9C5",
    "#3D403F"
   ]
  },
  {
-  "n": 30,
-  "slot": "cinema-kit-laid-out-on-a-grey-blanket",
-  "label": "Cinema kit laid out on a grey blanket",
-  "ratio": [
-   4,
-   3
-  ],
-  "set": "service",
-  "tint": [
-   "#AFB4B7",
-   "#262A2E"
-  ]
- },
- {
-  "n": 31,
-  "slot": "open-shutter-assembly-under-a-lamp",
-  "label": "Open shutter assembly under a lamp",
-  "ratio": [
-   4,
-   3
-  ],
-  "set": "service",
-  "tint": [
-   "#C2BDB3",
-   "#3B362F"
-  ]
- },
- {
-  "n": 32,
+  "n": 50,
   "slot": "hands-passing-a-camera-over-the-counter",
   "label": "Hands passing a camera over the counter",
   "ratio": [
    4,
    3
   ],
-  "set": "service",
+  "batch": 8,
   "tint": [
    "#BEB9B0",
    "#46413A"
   ]
  },
  {
-  "n": 33,
+  "n": 51,
   "slot": "trade-in-box-on-the-counter",
   "label": "Trade-in box on the counter",
   "ratio": [
    3,
    2
   ],
-  "set": "pill",
+  "batch": 8,
   "tint": [
    "#C6C2BA",
    "#4F4A43"
   ]
  },
  {
-  "n": 34,
-  "slot": "repair-bench-loupe-and-screwdrivers",
-  "label": "Repair bench, loupe and screwdrivers",
-  "ratio": [
-   3,
-   2
-  ],
-  "set": "pill",
-  "tint": [
-   "#B4B8B6",
-   "#373B3B"
-  ]
- },
- {
-  "n": 35,
-  "slot": "rental-shelves-labelled-cases",
-  "label": "Rental shelves, labelled cases",
-  "ratio": [
-   3,
-   2
-  ],
-  "set": "pill",
-  "tint": [
-   "#A9AEB1",
-   "#2E3236"
-  ]
- },
- {
-  "n": 36,
-  "slot": "booking-calendar-on-the-counter-screen",
-  "label": "Booking calendar on the counter screen",
-  "ratio": [
-   4,
-   3
-  ],
-  "set": "rental-step",
-  "tint": [
-   "#C9CCCB",
-   "#4A4E50"
-  ]
- },
- {
-  "n": 37,
-  "slot": "id-check-at-the-counter-hands-only",
-  "label": "ID check at the counter, hands only",
-  "ratio": [
-   4,
-   3
-  ],
-  "set": "rental-step",
-  "tint": [
-   "#C2BFB8",
-   "#47433D"
-  ]
- },
- {
-  "n": 38,
-  "slot": "kit-check-case-open-on-the-bench",
-  "label": "Kit check, case open on the bench",
-  "ratio": [
-   4,
-   3
-  ],
-  "set": "rental-step",
-  "tint": [
-   "#B5B9BB",
-   "#2C3033"
-  ]
- },
- {
-  "n": 39,
-  "slot": "returned-cases-stacked-by-the-door",
-  "label": "Returned cases stacked by the door",
-  "ratio": [
-   4,
-   3
-  ],
-  "set": "rental-step",
-  "tint": [
-   "#BDBAB2",
-   "#3B3933"
-  ]
- },
- {
-  "n": 40,
-  "slot": "lens-with-fungus-before-cleaning",
-  "label": "Lens with fungus, before cleaning",
-  "ratio": [
-   16,
-   9
-  ],
-  "set": "before-after",
-  "tint": [
-   "#8E8B7E",
-   "#2B2A25"
-  ],
-  "wide": true
- },
- {
-  "n": 41,
-  "slot": "same-lens-after-cleaning",
-  "label": "Same lens after cleaning",
-  "ratio": [
-   16,
-   9
-  ],
-  "set": "before-after",
-  "tint": [
-   "#C3C8CB",
-   "#30363A"
-  ],
-  "wide": true
- },
- {
-  "n": 42,
-  "slot": "nadia-at-the-counter-back-to-camera",
-  "label": "Nadia at the counter, back to camera",
-  "ratio": [
-   3,
-   4
-  ],
-  "set": "team",
-  "tint": [
-   "#BFBAB1",
-   "#433E37"
-  ]
- },
- {
-  "n": 43,
-  "slot": "tomasz-at-the-bench-head-down-over-a-shutter",
-  "label": "Tomasz at the bench, head down over a shutter",
-  "ratio": [
-   3,
-   4
-  ],
-  "set": "team",
-  "tint": [
-   "#B3B6B5",
-   "#2E3231"
-  ]
- },
- {
-  "n": 44,
-  "slot": "priya-packing-a-case-hands-and-shoulders",
-  "label": "Priya packing a case, hands and shoulders",
-  "ratio": [
-   3,
-   4
-  ],
-  "set": "team",
-  "tint": [
-   "#B8B3B8",
-   "#332F35"
-  ]
- },
- {
-  "n": 45,
-  "slot": "callum-under-red-safelight-from-behind",
-  "label": "Callum under red safelight, from behind",
-  "ratio": [
-   3,
-   4
-  ],
-  "set": "team",
-  "tint": [
-   "#B68E86",
-   "#3A2522"
-  ]
- },
- {
-  "n": 46,
+  "n": 52,
   "slot": "drawer-of-old-cameras-on-the-counter",
   "label": "Drawer of old cameras on the counter",
   "ratio": [
    4,
    3
   ],
-  "set": "page-photo",
+  "batch": 8,
   "tint": [
    "#9C9A94",
    "#2E2C29"
   ]
  },
  {
-  "n": 47,
+  "n": 53,
+  "slot": "booking-calendar-on-the-counter-screen",
+  "label": "Booking calendar on the counter screen",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 8,
+  "tint": [
+   "#C9CCCB",
+   "#4A4E50"
+  ]
+ },
+ {
+  "n": 54,
+  "slot": "id-check-at-the-counter-hands-only",
+  "label": "ID check at the counter, hands only",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 8,
+  "tint": [
+   "#C2BFB8",
+   "#47433D"
+  ]
+ },
+ {
+  "n": 55,
+  "slot": "nadia-at-the-counter-back-to-camera",
+  "label": "Nadia at the counter, back to camera",
+  "ratio": [
+   3,
+   4
+  ],
+  "batch": 8,
+  "tint": [
+   "#BFBAB1",
+   "#433E37"
+  ]
+ },
+ {
+  "n": 56,
+  "slot": "cinema-kit-laid-out-on-a-grey-blanket",
+  "label": "Cinema kit laid out on a grey blanket",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 9,
+  "tint": [
+   "#AFB4B7",
+   "#262A2E"
+  ]
+ },
+ {
+  "n": 57,
+  "slot": "rental-shelves-labelled-cases",
+  "label": "Rental shelves, labelled cases",
+  "ratio": [
+   3,
+   2
+  ],
+  "batch": 9,
+  "tint": [
+   "#A9AEB1",
+   "#2E3236"
+  ]
+ },
+ {
+  "n": 58,
+  "slot": "kit-check-case-open-on-the-bench",
+  "label": "Kit check, case open on the bench",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 9,
+  "tint": [
+   "#B5B9BB",
+   "#2C3033"
+  ]
+ },
+ {
+  "n": 59,
+  "slot": "returned-cases-stacked-by-the-door",
+  "label": "Returned cases stacked by the door",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 9,
+  "tint": [
+   "#BDBAB2",
+   "#3B3933"
+  ]
+ },
+ {
+  "n": 60,
+  "slot": "priya-packing-a-case-hands-and-shoulders",
+  "label": "Priya packing a case, hands and shoulders",
+  "ratio": [
+   3,
+   4
+  ],
+  "batch": 9,
+  "tint": [
+   "#B8B3B8",
+   "#332F35"
+  ]
+ },
+ {
+  "n": 61,
   "slot": "kit-case-leaving-through-the-door-from-behind",
   "label": "Kit case leaving through the door, from behind",
   "ratio": [
    21,
    9
   ],
-  "set": "page-band",
+  "batch": 9,
   "tint": [
    "#C4C2BC",
    "#4A4743"
@@ -663,14 +857,14 @@
   "wide": true
  },
  {
-  "n": 48,
+  "n": 62,
   "slot": "repair-room-downstairs-bench-lamp-on",
   "label": "Repair room downstairs, bench lamp on",
   "ratio": [
    21,
    9
   ],
-  "set": "page-band",
+  "batch": 10,
   "tint": [
    "#8F8A80",
    "#2A2824"
@@ -678,14 +872,240 @@
   "wide": true
  },
  {
-  "n": 49,
+  "n": 63,
+  "slot": "open-shutter-assembly-under-a-lamp",
+  "label": "Open shutter assembly under a lamp",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 10,
+  "tint": [
+   "#C2BDB3",
+   "#3B362F"
+  ]
+ },
+ {
+  "n": 64,
+  "slot": "repair-bench-loupe-and-screwdrivers",
+  "label": "Repair bench, loupe and screwdrivers",
+  "ratio": [
+   3,
+   2
+  ],
+  "batch": 10,
+  "tint": [
+   "#B4B8B6",
+   "#373B3B"
+  ]
+ },
+ {
+  "n": 65,
+  "slot": "tomasz-at-the-bench-head-down-over-a-shutter",
+  "label": "Tomasz at the bench, head down over a shutter",
+  "ratio": [
+   3,
+   4
+  ],
+  "batch": 10,
+  "tint": [
+   "#B3B6B5",
+   "#2E3231"
+  ]
+ },
+ {
+  "n": 66,
+  "slot": "an-olympus-on-the-counter-for-a-free-assessment",
+  "label": "An Olympus on the counter for a free assessment",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 11,
+  "tint": [
+   "#C4C6C4",
+   "#3A3D3F"
+  ]
+ },
+ {
+  "n": 67,
+  "slot": "the-olympus-with-its-repair-ticket-tied-on",
+  "label": "The Olympus with its repair ticket tied on",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 11,
+  "tint": [
+   "#C4C6C4",
+   "#3A3D3F"
+  ]
+ },
+ {
+  "n": 68,
+  "slot": "the-olympus-opened-on-the-bench-top-plate-off",
+  "label": "The Olympus opened on the bench, top plate off",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 11,
+  "tint": [
+   "#B8B1A6",
+   "#3E3934"
+  ]
+ },
+ {
+  "n": 69,
+  "slot": "a-test-roll-drying-in-the-darkroom",
+  "label": "A test roll drying in the darkroom",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 11,
+  "tint": [
+   "#8F8A80",
+   "#2A2824"
+  ]
+ },
+ {
+  "n": 70,
+  "slot": "the-olympus-handed-back-in-a-paper-bag",
+  "label": "The Olympus handed back in a paper bag",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 11,
+  "tint": [
+   "#C4C6C4",
+   "#3A3D3F"
+  ]
+ },
+ {
+  "n": 71,
+  "slot": "lens-with-fungus-before-cleaning",
+  "label": "Lens with fungus, before cleaning",
+  "ratio": [
+   16,
+   9
+  ],
+  "batch": 12,
+  "tint": [
+   "#8E8B7E",
+   "#2B2A25"
+  ],
+  "wide": true
+ },
+ {
+  "n": 72,
+  "slot": "same-lens-after-cleaning",
+  "label": "Same lens after cleaning",
+  "ratio": [
+   16,
+   9
+  ],
+  "batch": 12,
+  "tint": [
+   "#C3C8CB",
+   "#30363A"
+  ],
+  "wide": true
+ },
+ {
+  "n": 73,
+  "slot": "2014-twenty-cameras-on-a-market-table",
+  "label": "2014, twenty cameras on a market table",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 13,
+  "tint": [
+   "#C7C9C6",
+   "#4F5254"
+  ]
+ },
+ {
+  "n": 74,
+  "slot": "2016-the-empty-shop-with-keys-on-the-counter",
+  "label": "2016, the empty shop with keys on the counter",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 13,
+  "tint": [
+   "#C9CCCB",
+   "#4A4E50"
+  ]
+ },
+ {
+  "n": 75,
+  "slot": "2019-two-cupboards-of-cinema-kit",
+  "label": "2019, two cupboards of cinema kit",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 13,
+  "tint": [
+   "#A9AEB1",
+   "#2E3236"
+  ]
+ },
+ {
+  "n": 76,
+  "slot": "2022-the-new-darkroom-with-the-light-on",
+  "label": "2022, the new darkroom with the light on",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 13,
+  "tint": [
+   "#B8B3A8",
+   "#3A3733"
+  ]
+ },
+ {
+  "n": 77,
+  "slot": "2026-three-repair-benches-after-hours",
+  "label": "2026, three repair benches after hours",
+  "ratio": [
+   4,
+   3
+  ],
+  "batch": 13,
+  "tint": [
+   "#B8B1A6",
+   "#3E3934"
+  ]
+ },
+ {
+  "n": 78,
+  "slot": "callum-under-red-safelight-from-behind",
+  "label": "Callum under red safelight, from behind",
+  "ratio": [
+   3,
+   4
+  ],
+  "batch": 13,
+  "tint": [
+   "#B68E86",
+   "#3A2522"
+  ]
+ },
+ {
+  "n": 79,
   "slot": "side-street-walk-from-the-station-morning",
   "label": "Side street walk from the station, morning",
   "ratio": [
    21,
    9
   ],
-  "set": "page-band",
+  "batch": 14,
   "tint": [
    "#C7C9C6",
    "#4F5254"
@@ -693,14 +1113,14 @@
   "wide": true
  },
  {
-  "n": 50,
+  "n": 80,
   "slot": "share-image",
   "label": "Link preview picture",
   "ratio": [
    1200,
    630
   ],
-  "set": "share",
+  "batch": 14,
   "tint": [
    "#C9CBC7",
    "#4B4E50"
