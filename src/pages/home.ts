@@ -1,4 +1,4 @@
-import { gsap, env, $, $$, ph, arrow, gbp, pointer, clamp, pageReady, place, spot, steps } from '../lib/core';
+import { gsap, env, $, $$, ph, arrow, gbp, pointer, clamp, pageReady, place, spot, steps, PHOTO_V } from '../lib/core';
 import { products, kit, kinds, heroBg, shop } from '../data';
 import type { HeroApi, HeroCard } from '../lib/hero3d';
 import { openProduct } from '../lib/panel';
@@ -14,7 +14,7 @@ let hero: HeroApi | null = null;
 
 // The shop-floor photo behind the hero, with its blur and muted colour baked in (tools/bake-hero-bg.py): a 4.5 KB picture
 // the browser only stretches, instead of a live blur filter re-run on every frame the backdrop drifts with the cursor.
-const heroBackdrop = () => `<div class="ph has-photo" style="--r:auto;--a:${heroBg.tint[0]};--b:${heroBg.tint[1]}" role="img" aria-label="${heroBg.label}"><div class="ph-in"><img src="images/hero-bg-soft.webp" alt="" fetchpriority="high" decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"></div></div>`;
+const heroBackdrop = () => `<div class="ph has-photo" style="--r:auto;--a:${heroBg.tint[0]};--b:${heroBg.tint[1]}" role="img" aria-label="${heroBg.label}"><div class="ph-in"><img src="images/hero-bg-soft.webp${PHOTO_V}" alt="" fetchpriority="high" decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')"></div></div>`;
 
 // The home page is the hero and nothing else: one screen, like the reference.
 export default {

@@ -13,13 +13,6 @@ const cover = (v: boolean) => { setCovered(v); document.body.classList.toggle('p
 let stopMarquee: (() => void) | null = null;
 let current: Product | null = null; let returnFocus: HTMLElement | null = null; let origin: DOMRect | null = null;
 
-// Until an item's own second and third photo exist, its window shows a close crop of its main photo instead: always the item itself,
-// never a general workshop picture (Đạt, 2026-12-30). The two numbers are where the crop looks, in % of the photo.
-const CLOSE: Record<string, [number, number]> = {
-  'pentax-67': [48, 38], 'nikon-fm2': [55, 42], 'rolleiflex-28f': [38, 48], 'fuji-x100v': [55, 42], 'sony-a7iii': [40, 46],
-  'canon-ae1p': [72, 60], 'polaroid-sx70': [40, 42], 'zeiss-planar-50': [54, 50], 'helios-44': [50, 48],
-};
-
 // The soft backdrop behind the window: the camera's own photo, small and blurred, on paper. It used to be a live frosted blur of the
 // page (backdrop-filter), which the browser redid over the whole screen on every frame anything moved in the window (the marquee,
 // the cursor): ~60% of each frame, the window ran at about a third of the page's frame rate. This one is a still image the browser
@@ -35,7 +28,7 @@ const closeSvg = `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 1
 function html(p: Product) {
   const i = products.indexOf(p); const next = products[(i + 1) % products.length];
   // only photos of this very item: the main one and its gallery (a gallery photo joins as soon as its file is in src/photos.json)
-  const own = p.gallery.filter((g) => photoOf(g)); const imgs = [p.img, ...own]; const at = !own.length && photoOf(p.img) && CLOSE[p.id];
+  const own = p.gallery.filter((g) => photoOf(g)); const imgs = [p.img, ...own];
   // people stay out of the tiny pills in the marquee
   const pills = own.filter((g) => !g.people);
   // the marquee: what this camera is and what we did to it, with its own photos as pills between the words
@@ -53,7 +46,6 @@ function html(p: Product) {
     </div>
     <div class="panel__media" data-lenis-prevent>
       ${imgs.map((im) => `<div class="pix" data-drift>${ph(im, { ratio: im.ratio || '4/3' })}</div>`).join('')}
-      ${at ? `<div class="pix pix--close" data-drift style="--at:${at[0]}% ${at[1]}%">${ph(p.img, { ratio: '4/3', eager: true, sizes: '1600px' })}</div>` : ''}
     </div>
     <button class="btn btn--sm panel__next" type="button" data-next="${next.id}">Next: ${next.name} ${arrow}</button>
     <div class="pmq" data-pmq aria-hidden="true"><div class="pmq__in"><div class="pmq__set">${mq.join('')}</div></div></div>

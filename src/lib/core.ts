@@ -82,12 +82,14 @@ export const rich = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</stro
 // Real photos. tools/make-photos.py writes public/images/<slot>-<width>.avif|webp and lists them in src/photos.json.
 // A slot is the image label turned into a file name, for example "Leica M6, chrome, three quarter view" -> leica-m6-chrome-three-quarter-view.
 export const slotOf = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Raise this when photos are replaced under the same names, so nobody keeps seeing the old ones from their browser's store.
+export const PHOTO_V = '?v=2';
 type Photo = { w: number[]; blur: string; avif?: boolean };
 export function photoOf(img: Img) {
   const p = (PHOTOS as Record<string, Photo>)[slotOf(img.label)]; if (!p) return null;
   const base = 'images/' + slotOf(img.label);
-  const set = (ext: string) => p.w.map((w) => `${base}-${w}.${ext} ${w}w`).join(', ');
-  return { blur: p.blur, avif: p.avif === false ? '' : set('avif'), webp: set('webp'), url: (min: number, ext = 'webp') => `${base}-${p.w.find((w) => w >= min) || p.w[p.w.length - 1]}.${ext}`, hasAvif: p.avif !== false };
+  const set = (ext: string) => p.w.map((w) => `${base}-${w}.${ext}${PHOTO_V} ${w}w`).join(', ');
+  return { blur: p.blur, avif: p.avif === false ? '' : set('avif'), webp: set('webp'), url: (min: number, ext = 'webp') => `${base}-${p.w.find((w) => w >= min) || p.w[p.w.length - 1]}.${ext}${PHOTO_V}`, hasAvif: p.avif !== false };
 }
 // The width a photo is drawn at, so the browser picks the right file: the image box, which is 24% larger than its frame.
 // Screens sharper than 1.5x get the 1.5x file (Đạt, 2026-12-12: lighter is fine): photos sit under a halftone and a print border,
@@ -176,17 +178,17 @@ async function warmOtherPages() {
   const c: any = (navigator as any).connection || {}; if (c.saveData || /2g|3g/.test(c.effectiveType || '')) return;
   if (document.querySelector('.hero')) await Promise.race([heroModelSettled, new Promise((r) => setTimeout(r, 10000))]);
   // slots already on this page (loaded or not) are left to the page, so the same photo is never asked for at two widths
-  const slotIn = (u: string) => (u.split(',')[0].trim().split(' ')[0].split('/').pop() || '').replace(/-\d+\.(avif|webp)$/, '');
+  const slotIn = (u: string) => (u.split(',')[0].trim().split(' ')[0].split('/').pop() || '').replace(/-\d+\.(avif|webp)(\?.*)?$/, '');
   const have = new Set($$<HTMLImageElement>('img').map((i) => slotIn(i.getAttribute('srcset') || i.getAttribute(HOLD) || i.currentSrc || '')));
   const phone = innerWidth < 768;
   const list = Object.entries(PHOTOS as Record<string, Photo>).filter(([slot]) => !have.has(slot)).map(([slot, p]) => {
-    const wide = p.w[p.w.length - 1] >= 1920;   // full-screen and banded photos
+    const wide = p.w[0] >= 800;   // full-screen and banded photos
     const css = (wide ? innerWidth : innerWidth * (phone ? .92 : .46)) * 1.24;
     return { slot, p, px: Math.ceil(css * DPR_CAP()) };
   });
   const one = (j: (typeof list)[number]) => new Promise<void>((res) => {
     const pic = document.createElement('picture'); const base = 'images/' + j.slot;
-    const set = (ext: string) => j.p.w.map((w) => `${base}-${w}.${ext} ${w}w`).join(', ');
+    const set = (ext: string) => j.p.w.map((w) => `${base}-${w}.${ext}${PHOTO_V} ${w}w`).join(', ');
     if (j.p.avif !== false) { const s = document.createElement('source'); s.type = 'image/avif'; s.srcset = set('avif'); s.sizes = j.px + 'px'; pic.append(s); }
     const im = document.createElement('img'); im.decoding = 'async'; im.sizes = j.px + 'px'; im.srcset = set('webp'); pic.append(im);
     im.onload = im.onerror = () => res();
