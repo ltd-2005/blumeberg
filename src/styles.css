@@ -243,8 +243,6 @@ body.page-under > :is(main, .ftr, .hdr, .bgtex, .menu) { visibility: hidden; }
 
 /* Pixel reveal used in the panel and elsewhere */
 .pix .ph-in { filter: blur(22px) saturate(.4) contrast(1.4); transform: scale(1.18); }
-/* a close crop of the item's main photo, while its own detail photos are not in yet */
-.pix--close .ph-in img { transform: scale(2.1); transform-origin: var(--at); }
 .pix.is-in .ph-in { filter: none; transform: scale(1); transition: filter .35s steps(5, end), transform .45s var(--settle); }
 
 /* ============ HOME: one screen, hero only ============ */
@@ -580,6 +578,8 @@ body.is-home .ftr { display: none; }
 .grow__w { font-family: var(--f-display); font-size: clamp(52px, 12vw, 220px); font-weight: 720; font-stretch: 130%; letter-spacing: -.055em; line-height: .85; position: relative; z-index: 2; will-change: transform; }
 .grow__pic { position: absolute; z-index: 1; left: 50%; top: 50%; width: 100vw; height: 100vh; margin: -50vh 0 0 -50vw; overflow: hidden; border-radius: 12px; will-change: transform; }
 .grow__pic .ph { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
+/* tall phone screens show a narrow slice of this photo: aim it at the open shop door */
+@media (max-width: 767px) { .grow__pic .ph-in img { object-position: 31% 50%; } }
 .grow__cap { position: absolute; z-index: 3; left: var(--m); bottom: 40px; color: #fff; max-width: 40ch; opacity: 0; }
 .tl { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gut); }
 .tl__year { grid-column: 1 / span 5; position: sticky; top: calc(var(--hdr) + 8vh); align-self: start; font-family: var(--f-display); font-size: clamp(80px, 11vw, 200px); font-weight: 720; font-stretch: 125%; letter-spacing: -.04em; line-height: 1; display: flex; overflow: hidden; height: 1em; font-variant-numeric: tabular-nums; }
@@ -597,7 +597,7 @@ body.is-home .ftr { display: none; }
 .team figure:nth-child(2) { margin-top: 14vh; } .team figure:nth-child(3) { margin-top: 6vh; } .team figure:nth-child(4) { margin-top: 20vh; }
 .team figcaption { margin-top: 12px; display: flex; justify-content: space-between; font-size: 15px; gap: 10px; }
 .team figcaption span { color: var(--graphite); }
-@media (max-width: 860px) { .team figure { grid-column: span 2; } .team figure:nth-child(n) { margin-top: 0; } .team figure:nth-child(even) { margin-top: 8vh; } }
+@media (max-width: 860px) { .team figure { grid-column: span 6; } .team figure:nth-child(n) { margin-top: 0; } .team figure:nth-child(even) { margin-top: 8vh; } }
 .quotes { position: relative; min-height: 340px; }
 .quote { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
 .quote.is-on { position: relative; opacity: 1; visibility: visible; }

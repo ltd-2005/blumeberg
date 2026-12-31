@@ -112,19 +112,19 @@ def main():
 
 One prompt for each of the {TOTAL} pictures the site uses: {TOTAL - 1} on the pages and one link preview picture (photo {one(type='share')}). Every prompt stands alone, so you can paste any single one into an image generator. Each is under 4,000 characters.
 
-No images have been generated from this version of the prompts. This file is written by `tools/build-prompts.py` from `tools/photo-list.json`; change the list, not this file.
+This file is written by `tools/build-prompts.py` from `tools/photo-list.json`; change the list, not this file.
 
-## What to make first
+## State of the photos
 
 | | Photos | How many |
 |---|---|---|
-| **New**: the site has no photo here yet | {run(by('new'))} | {len(by('new'))} |
-| **Replace**: the photo on the site does not fit its place | {run(by('redo'))} | {len(by('redo'))} |
+| **New**: the site has no photo here yet | {run(by('new')) or 'none'} | {len(by('new'))} |
+| **Replace**: the photo on the site works, but something in it is off | {run(by('redo'))} | {len(by('redo'))} |
 | **Fine**: the photo on the site fits; remake only if you want a fresh set | {run(by('keep'))} | {len(by('keep'))} |
 
-So the shortest route is {len(by('new')) + len(by('redo'))} pictures. If you keep a photo that is already on the site, use it as the reference image where a prompt asks for that photo's number.
+If you keep a photo that is already on the site, use it as the reference image where a prompt asks for that photo's number.
 
-Why the {len(by('redo'))} need replacing:
+Why these {len(by('redo'))} are worth replacing:
 """]
     o += [f"- **{p['n']}. {p['label']}**: {p['why']}." for p in PHOTOS if p['status'] == 'redo']
     o.append(f"""

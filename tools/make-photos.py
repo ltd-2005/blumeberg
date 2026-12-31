@@ -78,7 +78,9 @@ def find_slot(name):
 
 
 def widths_for(s, im):
-    return [w for w in (WIDE if s.get('wide') else NORMAL) if w <= im.width] or [im.width]
+    ws = [w for w in (WIDE if s.get('wide') else NORMAL) if w <= im.width] or [im.width]
+    # a full-screen photo that falls between two widths also gets a file at its own full width
+    return ws + [im.width] if s.get('wide') and ws[-1] < im.width < WIDE[-1] else ws
 
 
 def one(job):
@@ -127,6 +129,11 @@ def main():
     with Pool() as pool:
         results = pool.map(one, jobs)
     done = 0
+    for slot, entry, _ in results:         # widths a smaller new photo no longer has must not stay behind from the old one
+        for f in os.listdir(OUT):
+            m = re.match(r'(.+)-(\d+)\.(avif|webp)$', f)
+            if entry and m and m.group(1) == slot and int(m.group(2)) not in entry['w']:
+                os.remove(os.path.join(OUT, f))
     for slot, entry, log in results:
         print(log)
         if entry is not None:

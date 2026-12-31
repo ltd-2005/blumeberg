@@ -2,32 +2,25 @@
 
 One prompt for each of the 80 pictures the site uses: 79 on the pages and one link preview picture (photo 80). Every prompt stands alone, so you can paste any single one into an image generator. Each is under 4,000 characters.
 
-No images have been generated from this version of the prompts. This file is written by `tools/build-prompts.py` from `tools/photo-list.json`; change the list, not this file.
+This file is written by `tools/build-prompts.py` from `tools/photo-list.json`; change the list, not this file.
 
-## What to make first
+## State of the photos
 
 | | Photos | How many |
 |---|---|---|
-| **New**: the site has no photo here yet | 8, 10, 11, 14, 16, 17, 19, 20, 22, 23, 25, 26, 28, 29, 31, 32, 34, 35, 37, 38, 66, 67, 68, 69, 70, 73, 74, 75, 76, 77 | 30 |
-| **Replace**: the photo on the site does not fit its place | 2, 4, 39, 41, 43, 44, 46, 48, 55, 71, 72, 78 | 12 |
-| **Fine**: the photo on the site fits; remake only if you want a fresh set | 1, 3, 5, 6, 7, 9, 12, 13, 15, 18, 21, 24, 27, 30, 33, 36, 40, 42, 45, 47, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 79, 80 | 38 |
+| **New**: the site has no photo here yet | none | 0 |
+| **Replace**: the photo on the site works, but something in it is off | 10, 34, 55, 73, 78 | 5 |
+| **Fine**: the photo on the site fits; remake only if you want a fresh set | 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 74, 75, 76, 77, 79, 80 | 75 |
 
-So the shortest route is 42 pictures. If you keep a photo that is already on the site, use it as the reference image where a prompt asks for that photo's number.
+If you keep a photo that is already on the site, use it as the reference image where a prompt asks for that photo's number.
 
-Why the 12 need replacing:
+Why these 5 are worth replacing:
 
-- **2. The shop front on Redchurch Street at opening time**: taken dead straight-on, so it looks symmetrical; the door is also cut off on phones.
-- **4. M6 top plate, shutter dial**: the numbers on the shutter dial are garbled (200 appears twice).
-- **39. Sony FX3 rigged in a cage**: shows a monitor arm that is not in the kit.
-- **41. Pocket 6K with SSD attached**: no SSD is visible.
-- **43. GFX100S on a tripod head**: shows a long zoom, but the kit has the short 63mm lens.
-- **44. Rental Leica with film rolls**: three colour rolls and a 50mm lens, but the kit is a 35mm lens and two rolls of HP5.
-- **46. Sigma cine primes lined up**: five lenses, but the set has four.
-- **48. Four colour tubes leaning on a wall**: long tubes on mains cables, but the kit is short battery tubes.
-- **55. Nadia at the counter, back to camera**: part of the face shows.
-- **71. Lens with fungus, before cleaning**: the two photos do not line up, so the slider jumps.
-- **72. Same lens after cleaning**: the two photos do not line up, so the slider jumps.
-- **78. Callum under red safelight, from behind**: part of the face shows.
+- **10. Nikon FM2n top plate, shutter dial and advance lever**: some numbers on the dial are wrong (1200, two 60s).
+- **34. Planar 50mm from the side, focus ring**: the lens looks longer than the one in the other two photos.
+- **55. Nadia at the counter, back to camera**: part of the face still shows.
+- **73. 2014, twenty cameras on a market table**: the seller should be Nadia, and there are far more than twenty cameras.
+- **78. Callum under red safelight, from behind**: part of the face still shows.
 
 ## Batches
 
@@ -106,53 +99,53 @@ Every picture must fill its canvas to all four edges: no border, frame, mat, rou
 | No. | File name | Shape | Used on | State |
 |---|---|---|---|---|
 | 1 | `1-shop-floor-at-dusk-counter-and-glass-cabinets` | 16:9 | Home page, full-screen background | On the site, fine |
-| 2 | `2-the-shop-front-on-redchurch-street-at-opening-time` | 16:9 | About page, opening picture that grows from an arch to full screen | Replace |
+| 2 | `2-the-shop-front-on-redchurch-street-at-opening-time` | 16:9 | About page, opening picture that grows from an arch to full screen | On the site, fine |
 | 3 | `3-leica-m6-chrome-three-quarter-view` | 1:1 | Shop tile, first photo in the Leica M6 window, home page cards | On the site, fine |
-| 4 | `4-m6-top-plate-shutter-dial` | 4:3 | Leica M6 window | Replace |
+| 4 | `4-m6-top-plate-shutter-dial` | 4:3 | Leica M6 window | On the site, fine |
 | 5 | `5-m6-in-hand-on-redchurch-street` | 4:5 | Leica M6 window | On the site, fine |
 | 6 | `6-contax-t2-titanium-front` | 1:1 | Shop tile, first photo in the Contax T2 window, home page cards | On the site, fine |
 | 7 | `7-t2-lens-extended` | 4:3 | Contax T2 window | On the site, fine |
-| 8 | `8-contax-t2-from-behind-with-three-test-rolls` | 4:3 | Contax T2 window | New |
+| 8 | `8-contax-t2-from-behind-with-three-test-rolls` | 4:3 | Contax T2 window | On the site, fine |
 | 9 | `9-nikon-fm2n-black-with-50mm` | 1:1 | Shop tile, first photo in the Nikon FM2n window, home page cards | On the site, fine |
-| 10 | `10-nikon-fm2n-top-plate-shutter-dial-and-advance-lever` | 4:3 | Nikon FM2n window | New |
-| 11 | `11-nikon-fm2n-in-hand-winding-on-the-film` | 4:5 | Nikon FM2n window | New |
+| 10 | `10-nikon-fm2n-top-plate-shutter-dial-and-advance-lever` | 4:3 | Nikon FM2n window | Replace |
+| 11 | `11-nikon-fm2n-in-hand-winding-on-the-film` | 4:5 | Nikon FM2n window | On the site, fine |
 | 12 | `12-hasselblad-500c-m-with-waist-level-finder` | 1:1 | Shop tile, first photo in the Hasselblad 500C/M window, home page cards | On the site, fine |
 | 13 | `13-hasselblad-finder-open-from-above` | 1:1 | Hasselblad 500C/M window | On the site, fine |
-| 14 | `14-hasselblad-with-the-film-back-taken-off` | 4:3 | Hasselblad 500C/M window | New |
+| 14 | `14-hasselblad-with-the-film-back-taken-off` | 4:3 | Hasselblad 500C/M window | On the site, fine |
 | 15 | `15-pentax-67-ii-on-a-wooden-bench` | 1:1 | Shop tile, first photo in the Pentax 67 II window, home page cards | On the site, fine |
-| 16 | `16-pentax-67-ii-with-the-lens-off-mirror-visible` | 4:3 | Pentax 67 II window | New |
-| 17 | `17-pentax-67-ii-from-above-prism-and-controls` | 4:3 | Pentax 67 II window | New |
+| 16 | `16-pentax-67-ii-with-the-lens-off-mirror-visible` | 4:3 | Pentax 67 II window | On the site, fine |
+| 17 | `17-pentax-67-ii-from-above-prism-and-controls` | 4:3 | Pentax 67 II window | On the site, fine |
 | 18 | `18-rolleiflex-2-8f-twin-lenses-front` | 1:1 | Shop tile, first photo in the Rolleiflex 2.8F window, home page cards | On the site, fine |
-| 19 | `19-rolleiflex-from-above-focusing-screen-glowing` | 1:1 | Rolleiflex 2.8F window | New |
-| 20 | `20-rolleiflex-side-view-crank-and-new-leatherette` | 4:3 | Rolleiflex 2.8F window | New |
+| 19 | `19-rolleiflex-from-above-focusing-screen-glowing` | 1:1 | Rolleiflex 2.8F window | On the site, fine |
+| 20 | `20-rolleiflex-side-view-crank-and-new-leatherette` | 4:3 | Rolleiflex 2.8F window | On the site, fine |
 | 21 | `21-fujifilm-x100v-silver-on-grey-card` | 1:1 | Shop tile, first photo in the Fujifilm X100V window, home page cards | On the site, fine |
-| 22 | `22-x100v-from-behind-screen-and-dials` | 4:3 | Fujifilm X100V window | New |
-| 23 | `23-x100v-with-its-box-two-batteries-and-lens-hood` | 4:3 | Fujifilm X100V window | New |
+| 22 | `22-x100v-from-behind-screen-and-dials` | 4:3 | Fujifilm X100V window | On the site, fine |
+| 23 | `23-x100v-with-its-box-two-batteries-and-lens-hood` | 4:3 | Fujifilm X100V window | On the site, fine |
 | 24 | `24-sony-a7-iii-body-only-rear-screen-lit` | 1:1 | Shop tile, first photo in the Sony A7 III window, home page cards | On the site, fine |
-| 25 | `25-sony-a7-iii-from-the-front-sensor-showing` | 4:3 | Sony A7 III window | New |
-| 26 | `26-sony-a7-iii-grip-light-wear-close-up` | 4:3 | Sony A7 III window | New |
+| 25 | `25-sony-a7-iii-from-the-front-sensor-showing` | 4:3 | Sony A7 III window | On the site, fine |
+| 26 | `26-sony-a7-iii-grip-light-wear-close-up` | 4:3 | Sony A7 III window | On the site, fine |
 | 27 | `27-canon-ae-1-program-on-a-shelf-of-film` | 1:1 | Shop tile, first photo in the Canon AE-1 Program window, home page cards | On the site, fine |
-| 28 | `28-canon-ae-1-program-with-the-back-open-new-seals` | 4:3 | Canon AE-1 Program window | New |
-| 29 | `29-canon-ae-1-program-from-above-dials-and-50mm-lens` | 4:3 | Canon AE-1 Program window | New |
+| 28 | `28-canon-ae-1-program-with-the-back-open-new-seals` | 4:3 | Canon AE-1 Program window | On the site, fine |
+| 29 | `29-canon-ae-1-program-from-above-dials-and-50mm-lens` | 4:3 | Canon AE-1 Program window | On the site, fine |
 | 30 | `30-polaroid-sx-70-folded-open-side` | 1:1 | Shop tile, first photo in the Polaroid SX-70 window, home page cards | On the site, fine |
-| 31 | `31-polaroid-sx-70-folded-flat` | 4:3 | Polaroid SX-70 window | New |
-| 32 | `32-polaroid-sx-70-lens-and-bellows-close-up` | 4:3 | Polaroid SX-70 window | New |
+| 31 | `31-polaroid-sx-70-folded-flat` | 4:3 | Polaroid SX-70 window | On the site, fine |
+| 32 | `32-polaroid-sx-70-lens-and-bellows-close-up` | 4:3 | Polaroid SX-70 window | On the site, fine |
 | 33 | `33-zeiss-planar-50mm-front-element-catching-light` | 1:1 | Shop tile, first photo in the Zeiss Planar 50mm f/1.4 window, home page cards | On the site, fine |
-| 34 | `34-planar-50mm-from-the-side-focus-ring` | 4:3 | Zeiss Planar 50mm f/1.4 window | New |
-| 35 | `35-planar-50mm-rear-mount-and-clean-glass` | 4:3 | Zeiss Planar 50mm f/1.4 window | New |
+| 34 | `34-planar-50mm-from-the-side-focus-ring` | 4:3 | Zeiss Planar 50mm f/1.4 window | Replace |
+| 35 | `35-planar-50mm-rear-mount-and-clean-glass` | 4:3 | Zeiss Planar 50mm f/1.4 window | On the site, fine |
 | 36 | `36-helios-44-2-aperture-blades-visible` | 1:1 | Shop tile, first photo in the Helios 44-2 window, home page cards | On the site, fine |
-| 37 | `37-helios-44-2-from-the-side-worn-focus-ring` | 4:3 | Helios 44-2 window | New |
-| 38 | `38-helios-44-2-with-its-mount-adapter` | 4:3 | Helios 44-2 window | New |
-| 39 | `39-sony-fx3-rigged-in-a-cage` | 1:1 | Rent tile, home page cards | Replace |
+| 37 | `37-helios-44-2-from-the-side-worn-focus-ring` | 4:3 | Helios 44-2 window | On the site, fine |
+| 38 | `38-helios-44-2-with-its-mount-adapter` | 4:3 | Helios 44-2 window | On the site, fine |
+| 39 | `39-sony-fx3-rigged-in-a-cage` | 1:1 | Rent tile, home page cards | On the site, fine |
 | 40 | `40-canon-c70-on-a-shoulder-rig` | 1:1 | Rent tile, home page cards | On the site, fine |
-| 41 | `41-pocket-6k-with-ssd-attached` | 1:1 | Rent tile, home page cards | Replace |
+| 41 | `41-pocket-6k-with-ssd-attached` | 1:1 | Rent tile, home page cards | On the site, fine |
 | 42 | `42-eos-r5-with-grip` | 1:1 | Rent tile, home page cards | On the site, fine |
-| 43 | `43-gfx100s-on-a-tripod-head` | 1:1 | Rent tile, home page cards | Replace |
-| 44 | `44-rental-leica-with-film-rolls` | 1:1 | Rent tile, home page cards | Replace |
+| 43 | `43-gfx100s-on-a-tripod-head` | 1:1 | Rent tile, home page cards | On the site, fine |
+| 44 | `44-rental-leica-with-film-rolls` | 1:1 | Rent tile, home page cards | On the site, fine |
 | 45 | `45-four-cinema-primes-in-a-foam-case` | 1:1 | Rent tile | On the site, fine |
-| 46 | `46-sigma-cine-primes-lined-up` | 1:1 | Rent tile | Replace |
+| 46 | `46-sigma-cine-primes-lined-up` | 1:1 | Rent tile | On the site, fine |
 | 47 | `47-aputure-600d-with-softbox-open` | 1:1 | Rent tile | On the site, fine |
-| 48 | `48-four-colour-tubes-leaning-on-a-wall` | 1:1 | Rent tile | Replace |
+| 48 | `48-four-colour-tubes-leaning-on-a-wall` | 1:1 | Rent tile | On the site, fine |
 | 49 | `49-glass-cabinet-of-film-bodies` | 4:3 | About page, services panels | On the site, fine |
 | 50 | `50-hands-passing-a-camera-over-the-counter` | 4:3 | About page, services panels | On the site, fine |
 | 51 | `51-trade-in-box-on-the-counter` | 3:2 | About page, inside the opening statement | On the site, fine |
@@ -170,18 +163,18 @@ Every picture must fill its canvas to all four edges: no border, frame, mat, rou
 | 63 | `63-open-shutter-assembly-under-a-lamp` | 4:3 | About page, services panels | On the site, fine |
 | 64 | `64-repair-bench-loupe-and-screwdrivers` | 3:2 | About page, inside the opening statement | On the site, fine |
 | 65 | `65-tomasz-at-the-bench-head-down-over-a-shutter` | 3:4 | About page, team | On the site, fine |
-| 66 | `66-an-olympus-on-the-counter-for-a-free-assessment` | 4:3 | Repairs page, ten working days | New |
-| 67 | `67-the-olympus-with-its-repair-ticket-tied-on` | 4:3 | Repairs page, ten working days | New |
-| 68 | `68-the-olympus-opened-on-the-bench-top-plate-off` | 4:3 | Repairs page, ten working days | New |
-| 69 | `69-a-test-roll-drying-in-the-darkroom` | 4:3 | Repairs page, ten working days | New |
-| 70 | `70-the-olympus-handed-back-in-a-paper-bag` | 4:3 | Repairs page, ten working days | New |
-| 71 | `71-lens-with-fungus-before-cleaning` | 16:9 | Repairs page, before and after slider | Replace |
-| 72 | `72-same-lens-after-cleaning` | 16:9 | Repairs page, before and after slider | Replace |
-| 73 | `73-2014-twenty-cameras-on-a-market-table` | 4:3 | About page, timeline | New |
-| 74 | `74-2016-the-empty-shop-with-keys-on-the-counter` | 4:3 | About page, timeline | New |
-| 75 | `75-2019-two-cupboards-of-cinema-kit` | 4:3 | About page, timeline | New |
-| 76 | `76-2022-the-new-darkroom-with-the-light-on` | 4:3 | About page, timeline | New |
-| 77 | `77-2026-three-repair-benches-after-hours` | 4:3 | About page, timeline | New |
+| 66 | `66-an-olympus-on-the-counter-for-a-free-assessment` | 4:3 | Repairs page, ten working days | On the site, fine |
+| 67 | `67-the-olympus-with-its-repair-ticket-tied-on` | 4:3 | Repairs page, ten working days | On the site, fine |
+| 68 | `68-the-olympus-opened-on-the-bench-top-plate-off` | 4:3 | Repairs page, ten working days | On the site, fine |
+| 69 | `69-a-test-roll-drying-in-the-darkroom` | 4:3 | Repairs page, ten working days | On the site, fine |
+| 70 | `70-the-olympus-handed-back-in-a-paper-bag` | 4:3 | Repairs page, ten working days | On the site, fine |
+| 71 | `71-lens-with-fungus-before-cleaning` | 16:9 | Repairs page, before and after slider | On the site, fine |
+| 72 | `72-same-lens-after-cleaning` | 16:9 | Repairs page, before and after slider | On the site, fine |
+| 73 | `73-2014-twenty-cameras-on-a-market-table` | 4:3 | About page, timeline | Replace |
+| 74 | `74-2016-the-empty-shop-with-keys-on-the-counter` | 4:3 | About page, timeline | On the site, fine |
+| 75 | `75-2019-two-cupboards-of-cinema-kit` | 4:3 | About page, timeline | On the site, fine |
+| 76 | `76-2022-the-new-darkroom-with-the-light-on` | 4:3 | About page, timeline | On the site, fine |
+| 77 | `77-2026-three-repair-benches-after-hours` | 4:3 | About page, timeline | On the site, fine |
 | 78 | `78-callum-under-red-safelight-from-behind` | 3:4 | About page, team | Replace |
 | 79 | `79-side-street-walk-from-the-station-morning` | 21:9 | Contact page, wide photo under the title | On the site, fine |
 | 80 | `80-share-image` | 1.91:1 | Link previews | On the site, fine |
@@ -213,7 +206,7 @@ VARIATIONS: (a) a rainy evening with wet reflections of the street in the window
 
 ### 2. The shop front on Redchurch Street at opening time
 
-File name: `2-the-shop-front-on-redchurch-street-at-opening-time` (add .jpg, .png or .webp). Used on: About page, opening picture that grows from an arch to full screen. Generate at 16:9. State: replace.
+File name: `2-the-shop-front-on-redchurch-street-at-opening-time` (add .jpg, .png or .webp). Used on: About page, opening picture that grows from an arch to full screen. Generate at 16:9. State: on the site, fine.
 
 ```text
 A realistic photograph, 16:9 landscape. The front of a small camera shop on a narrow east London street at opening time, with the door propped open.
@@ -260,7 +253,7 @@ VARIATIONS: (a) the strap attached and trailing out of frame to the right; (b) a
 
 ### 4. M6 top plate, shutter dial
 
-File name: `4-m6-top-plate-shutter-dial` (add .jpg, .png or .webp). Used on: Leica M6 window. Generate at 4:3. State: replace. Attach photo 3 as the reference image.
+File name: `4-m6-top-plate-shutter-dial` (add .jpg, .png or .webp). Used on: Leica M6 window. Generate at 4:3. State: on the site, fine. Attach photo 3 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A close view from above of the top plate of a chrome Leica M6: the shutter speed dial, the film advance lever, the shutter release and the small frame counter window.
@@ -351,7 +344,7 @@ VARIATIONS: (a) seen from above showing the top dials softly; (b) closer, the le
 
 ### 8. Contax T2 from behind, with three test rolls
 
-File name: `8-contax-t2-from-behind-with-three-test-rolls` (add .jpg, .png or .webp). Used on: Contax T2 window. Generate at 4:3. State: new. Attach photo 6 as the reference image.
+File name: `8-contax-t2-from-behind-with-three-test-rolls` (add .jpg, .png or .webp). Used on: Contax T2 window. Generate at 4:3. State: on the site, fine. Attach photo 6 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. The back of a champagne titanium Contax T2 compact camera, standing beside three used rolls of 35mm film.
@@ -396,13 +389,13 @@ VARIATIONS: (a) the film advance lever pulled out as if mid-wind; (b) no caniste
 
 ### 10. Nikon FM2n top plate, shutter dial and advance lever
 
-File name: `10-nikon-fm2n-top-plate-shutter-dial-and-advance-lever` (add .jpg, .png or .webp). Used on: Nikon FM2n window. Generate at 4:3. State: new. Attach photo 9 as the reference image.
+File name: `10-nikon-fm2n-top-plate-shutter-dial-and-advance-lever` (add .jpg, .png or .webp). Used on: Nikon FM2n window. Generate at 4:3. State: replace. Attach photo 9 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A close view of the top plate of a black Nikon FM2n: the shutter speed dial, the film advance lever and the frame counter window.
 IDENTITY: This is a black Nikon FM2n: a small, square-shouldered, fully manual 35mm SLR with a pointed prism, metal dials, a film advance lever and a 50mm lens. It must be recognisable at a glance as that exact item, never another make or model, and nothing else in the frame may compete with it.
 REFERENCE: The very same item as photo 9, attached as the reference image: same colour, lens, wear and parts. Only the viewpoint, setting and what is described here change.
-SCENE: On the grey linoleum counter. Black paint worn to brass along the edges, a little dust by the dial. Dial numbers are tiny and mostly out of focus.
+SCENE: On the grey linoleum counter. Black paint worn to brass along the edges, a little dust by the dial. The dial faces mostly into shadow and its numbers blur out completely.
 PLACE: Blumeberg Camera Works, a narrow independent camera shop in Shoreditch, east London. Pale lime-plastered walls with hairline cracks, scuffed poured concrete floor, a long counter with a dark grey linoleum top and oak front, steel-framed glass cabinets with warm strip lights, black steel shelving, one large window on the left giving cool daylight. Downstairs, the repair room: oak workbench, green cutting mat, green desk lamp, small wooden drawers.
 COMPOSITION: From above and behind at about 45 degrees; the top plate runs from lower left to upper right, the dial right of the centre point.
 CROP SAFETY: Shown large in the view window, keeping about the middle 77% both ways, and as a tiny pill that keeps the middle 51% of the height. Keep the main subject inside the middle half of the frame, a little off the centre point, with plain surroundings outside it.
@@ -419,7 +412,7 @@ VARIATIONS: (a) the lever pulled out as if winding on; (b) wider, with the prism
 
 ### 11. Nikon FM2n in hand, winding on the film
 
-File name: `11-nikon-fm2n-in-hand-winding-on-the-film` (add .jpg, .png or .webp). Used on: Nikon FM2n window. Generate at 4:5. State: new. Attach photo 9 as the reference image.
+File name: `11-nikon-fm2n-in-hand-winding-on-the-film` (add .jpg, .png or .webp). Used on: Nikon FM2n window. Generate at 4:5. State: on the site, fine. Attach photo 9 as the reference image.
 
 ```text
 A realistic photograph, 4:5 portrait. A black Nikon FM2n held in two hands, the right thumb pulling the film advance lever.
@@ -491,7 +484,7 @@ VARIATIONS: (a) the magnifier flipped up over the glass; (b) a hand's shadow fal
 
 ### 14. Hasselblad with the film back taken off
 
-File name: `14-hasselblad-with-the-film-back-taken-off` (add .jpg, .png or .webp). Used on: Hasselblad 500C/M window. Generate at 4:3. State: new. Attach photo 12 as the reference image.
+File name: `14-hasselblad-with-the-film-back-taken-off` (add .jpg, .png or .webp). Used on: Hasselblad 500C/M window. Generate at 4:3. State: on the site, fine. Attach photo 12 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A Hasselblad 500C/M body with its square A12 film back taken off and standing beside it.
@@ -536,7 +529,7 @@ VARIATIONS: (a) lens cap on, cap catching the light; (b) camera tipped back on i
 
 ### 16. Pentax 67 II with the lens off, mirror visible
 
-File name: `16-pentax-67-ii-with-the-lens-off-mirror-visible` (add .jpg, .png or .webp). Used on: Pentax 67 II window. Generate at 4:3. State: new. Attach photo 15 as the reference image.
+File name: `16-pentax-67-ii-with-the-lens-off-mirror-visible` (add .jpg, .png or .webp). Used on: Pentax 67 II window. Generate at 4:3. State: on the site, fine. Attach photo 15 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A Pentax 67 II with its lens taken off, showing the big mirror inside the wide lens mount.
@@ -559,7 +552,7 @@ VARIATIONS: (a) the mirror locked up, showing the shutter curtain; (b) closer on
 
 ### 17. Pentax 67 II from above, prism and controls
 
-File name: `17-pentax-67-ii-from-above-prism-and-controls` (add .jpg, .png or .webp). Used on: Pentax 67 II window. Generate at 4:3. State: new. Attach photo 15 as the reference image.
+File name: `17-pentax-67-ii-from-above-prism-and-controls` (add .jpg, .png or .webp). Used on: Pentax 67 II window. Generate at 4:3. State: on the site, fine. Attach photo 15 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A Pentax 67 II seen from above and behind: the large prism finder, the film advance lever and the controls on the top plate.
@@ -604,7 +597,7 @@ VARIATIONS: (a) focusing hood open; (b) on the bare counter with the neck strap 
 
 ### 19. Rolleiflex from above, focusing screen glowing
 
-File name: `19-rolleiflex-from-above-focusing-screen-glowing` (add .jpg, .png or .webp). Used on: Rolleiflex 2.8F window. Generate at 1:1. State: new. Attach photo 18 as the reference image.
+File name: `19-rolleiflex-from-above-focusing-screen-glowing` (add .jpg, .png or .webp). Used on: Rolleiflex 2.8F window. Generate at 1:1. State: on the site, fine. Attach photo 18 as the reference image.
 
 ```text
 A realistic photograph, 1:1 square. A Rolleiflex 2.8F seen from above with its focusing hood open and the bright ground glass glowing.
@@ -627,7 +620,7 @@ VARIATIONS: (a) the small magnifier flipped up over the screen; (b) lower, with 
 
 ### 20. Rolleiflex side view, crank and new leatherette
 
-File name: `20-rolleiflex-side-view-crank-and-new-leatherette` (add .jpg, .png or .webp). Used on: Rolleiflex 2.8F window. Generate at 4:3. State: new. Attach photo 18 as the reference image.
+File name: `20-rolleiflex-side-view-crank-and-new-leatherette` (add .jpg, .png or .webp). Used on: Rolleiflex 2.8F window. Generate at 4:3. State: on the site, fine. Attach photo 18 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. The side of a Rolleiflex 2.8F, showing the folding film crank and fresh black leatherette.
@@ -676,7 +669,7 @@ VARIATIONS: (a) the hood fitted to the lens; (b) the rear three quarter view wit
 
 ### 22. X100V from behind, screen and dials
 
-File name: `22-x100v-from-behind-screen-and-dials` (add .jpg, .png or .webp). Used on: Fujifilm X100V window. Generate at 4:3. State: new. Attach photo 21 as the reference image.
+File name: `22-x100v-from-behind-screen-and-dials` (add .jpg, .png or .webp). Used on: Fujifilm X100V window. Generate at 4:3. State: on the site, fine. Attach photo 21 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. The back of a silver Fujifilm X100V: the rear screen switched off, the viewfinder eyepiece in the top left corner and the metal dials on top.
@@ -699,7 +692,7 @@ VARIATIONS: (a) the screen tilted out; (b) closer on the top dials.
 
 ### 23. X100V with its box, two batteries and lens hood
 
-File name: `23-x100v-with-its-box-two-batteries-and-lens-hood` (add .jpg, .png or .webp). Used on: Fujifilm X100V window. Generate at 4:3. State: new. Attach photo 21 as the reference image.
+File name: `23-x100v-with-its-box-two-batteries-and-lens-hood` (add .jpg, .png or .webp). Used on: Fujifilm X100V window. Generate at 4:3. State: on the site, fine. Attach photo 21 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A silver Fujifilm X100V set down with everything it is sold with: a plain black box, two small batteries and a round metal lens hood.
@@ -744,7 +737,7 @@ VARIATIONS: (a) screen tilted out on its hinge; (b) seen from the front with the
 
 ### 25. Sony A7 III from the front, sensor showing
 
-File name: `25-sony-a7-iii-from-the-front-sensor-showing` (add .jpg, .png or .webp). Used on: Sony A7 III window. Generate at 4:3. State: new. Attach photo 24 as the reference image.
+File name: `25-sony-a7-iii-from-the-front-sensor-showing` (add .jpg, .png or .webp). Used on: Sony A7 III window. Generate at 4:3. State: on the site, fine. Attach photo 24 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A Sony A7 III body from the front with the lens and cap off, its full-frame sensor showing inside the metal lens mount.
@@ -767,7 +760,7 @@ VARIATIONS: (a) a small air blower beside it; (b) closer on the mount and sensor
 
 ### 26. Sony A7 III grip, light wear close up
 
-File name: `26-sony-a7-iii-grip-light-wear-close-up` (add .jpg, .png or .webp). Used on: Sony A7 III window. Generate at 4:3. State: new. Attach photo 24 as the reference image.
+File name: `26-sony-a7-iii-grip-light-wear-close-up` (add .jpg, .png or .webp). Used on: Sony A7 III window. Generate at 4:3. State: on the site, fine. Attach photo 24 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A close view of the hand grip and shutter button of a Sony A7 III, showing light honest wear.
@@ -812,7 +805,7 @@ VARIATIONS: (a) the camera's back open showing the empty film chamber; (b) fewer
 
 ### 28. Canon AE-1 Program with the back open, new seals
 
-File name: `28-canon-ae-1-program-with-the-back-open-new-seals` (add .jpg, .png or .webp). Used on: Canon AE-1 Program window. Generate at 4:3. State: new. Attach photo 27 as the reference image.
+File name: `28-canon-ae-1-program-with-the-back-open-new-seals` (add .jpg, .png or .webp). Used on: Canon AE-1 Program window. Generate at 4:3. State: on the site, fine. Attach photo 27 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A Canon AE-1 Program with its film door swung open, showing the shutter curtain, the film rails and fresh black light seals.
@@ -835,7 +828,7 @@ VARIATIONS: (a) a roll of film dropped into the chamber; (b) closer on the seal 
 
 ### 29. Canon AE-1 Program from above, dials and 50mm lens
 
-File name: `29-canon-ae-1-program-from-above-dials-and-50mm-lens` (add .jpg, .png or .webp). Used on: Canon AE-1 Program window. Generate at 4:3. State: new. Attach photo 27 as the reference image.
+File name: `29-canon-ae-1-program-from-above-dials-and-50mm-lens` (add .jpg, .png or .webp). Used on: Canon AE-1 Program window. Generate at 4:3. State: on the site, fine. Attach photo 27 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A Canon AE-1 Program seen from above: the silver top plate, the shutter dial and advance lever, and the black 50mm lens with its aperture ring.
@@ -884,7 +877,7 @@ VARIATIONS: (a) the camera half folded; (b) seen slightly from above so the leat
 
 ### 31. Polaroid SX-70 folded flat
 
-File name: `31-polaroid-sx-70-folded-flat` (add .jpg, .png or .webp). Used on: Polaroid SX-70 window. Generate at 4:3. State: new. Attach photo 30 as the reference image.
+File name: `31-polaroid-sx-70-folded-flat` (add .jpg, .png or .webp). Used on: Polaroid SX-70 window. Generate at 4:3. State: on the site, fine. Attach photo 30 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A Polaroid SX-70 folded completely flat: a slim slab of brushed chrome and tan leather, like a cigar case.
@@ -907,7 +900,7 @@ VARIATIONS: (a) just starting to open, the top lifted a finger wide; (b) standin
 
 ### 32. Polaroid SX-70 lens and bellows close up
 
-File name: `32-polaroid-sx-70-lens-and-bellows-close-up` (add .jpg, .png or .webp). Used on: Polaroid SX-70 window. Generate at 4:3. State: new. Attach photo 30 as the reference image.
+File name: `32-polaroid-sx-70-lens-and-bellows-close-up` (add .jpg, .png or .webp). Used on: Polaroid SX-70 window. Generate at 4:3. State: on the site, fine. Attach photo 30 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A close view of an open Polaroid SX-70: the small lens, the focusing wheel and the fresh black bellows behind them.
@@ -952,10 +945,10 @@ VARIATIONS: (a) the lens lying on its side with the aperture ring facing up; (b)
 
 ### 34. Planar 50mm from the side, focus ring
 
-File name: `34-planar-50mm-from-the-side-focus-ring` (add .jpg, .png or .webp). Used on: Zeiss Planar 50mm f/1.4 window. Generate at 4:3. State: new. Attach photo 33 as the reference image.
+File name: `34-planar-50mm-from-the-side-focus-ring` (add .jpg, .png or .webp). Used on: Zeiss Planar 50mm f/1.4 window. Generate at 4:3. State: replace. Attach photo 33 as the reference image.
 
 ```text
-A realistic photograph, 4:3 landscape. A Zeiss Planar 50mm lens lying on its side, showing the ribbed focus ring and the aperture ring.
+A realistic photograph, 4:3 landscape. The same short, compact Zeiss Planar 50mm lens as its main photo, lying on its side, showing the ribbed rubber focus ring and the aperture ring. The barrel is about as long as it is wide; no window, no second ring.
 IDENTITY: This is a Zeiss Planar 50mm for Contax/Yashica: a compact, all-black manual lens with a ribbed rubber focus ring and an aperture ring at the back. It must be recognisable at a glance as that exact item, never another make or model, and nothing else in the frame may compete with it.
 REFERENCE: The very same item as photo 33, attached as the reference image: same colour, lens, wear and parts. Only the viewpoint, setting and what is described here change.
 SCENE: On the green cutting mat. Black barrel with light wear on the ribs, the depth scale tiny and soft. It rests against a folded cloth so it does not roll.
@@ -975,7 +968,7 @@ VARIATIONS: (a) focused close so the barrel is extended; (b) standing on its cap
 
 ### 35. Planar 50mm rear mount and clean glass
 
-File name: `35-planar-50mm-rear-mount-and-clean-glass` (add .jpg, .png or .webp). Used on: Zeiss Planar 50mm f/1.4 window. Generate at 4:3. State: new. Attach photo 33 as the reference image.
+File name: `35-planar-50mm-rear-mount-and-clean-glass` (add .jpg, .png or .webp). Used on: Zeiss Planar 50mm f/1.4 window. Generate at 4:3. State: on the site, fine. Attach photo 33 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. The back of a Zeiss Planar 50mm lens: the bright metal bayonet mount and the clean rear glass.
@@ -1020,7 +1013,7 @@ VARIATIONS: (a) the lens held upright on its rear cap; (b) blades wide open show
 
 ### 37. Helios 44-2 from the side, worn focus ring
 
-File name: `37-helios-44-2-from-the-side-worn-focus-ring` (add .jpg, .png or .webp). Used on: Helios 44-2 window. Generate at 4:3. State: new. Attach photo 36 as the reference image.
+File name: `37-helios-44-2-from-the-side-worn-focus-ring` (add .jpg, .png or .webp). Used on: Helios 44-2 window. Generate at 4:3. State: on the site, fine. Attach photo 36 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A Helios 44-2 58mm lens lying on its side, showing the scalloped focus ring with the paint worn to metal on its ridges.
@@ -1043,7 +1036,7 @@ VARIATIONS: (a) standing on its front, thread upwards; (b) focused close so the 
 
 ### 38. Helios 44-2 with its mount adapter
 
-File name: `38-helios-44-2-with-its-mount-adapter` (add .jpg, .png or .webp). Used on: Helios 44-2 window. Generate at 4:3. State: new. Attach photo 36 as the reference image.
+File name: `38-helios-44-2-with-its-mount-adapter` (add .jpg, .png or .webp). Used on: Helios 44-2 window. Generate at 4:3. State: on the site, fine. Attach photo 36 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A Helios 44-2 58mm lens with a thin metal mount adapter ring lying beside it, ready to be screwed on.
@@ -1070,7 +1063,7 @@ Same shop, same daylight from the left, working kit that is clean but used. Each
 
 ### 39. Sony FX3 rigged in a cage
 
-File name: `39-sony-fx3-rigged-in-a-cage` (add .jpg, .png or .webp). Used on: Rent tile, home page cards. Generate at 1:1. State: replace.
+File name: `39-sony-fx3-rigged-in-a-cage` (add .jpg, .png or .webp). Used on: Rent tile, home page cards. Generate at 1:1. State: on the site, fine.
 
 ```text
 A realistic photograph, 1:1 square. A Sony FX3 compact cinema camera in an aluminium cage with a top handle and a compact lens.
@@ -1114,7 +1107,7 @@ VARIATIONS: (a) standing on a low tripod instead of the bench; (b) hand grips fo
 
 ### 41. Pocket 6K with SSD attached
 
-File name: `41-pocket-6k-with-ssd-attached` (add .jpg, .png or .webp). Used on: Rent tile, home page cards. Generate at 1:1. State: replace.
+File name: `41-pocket-6k-with-ssd-attached` (add .jpg, .png or .webp). Used on: Rent tile, home page cards. Generate at 1:1. State: on the site, fine.
 
 ```text
 A realistic photograph, 1:1 square. A Blackmagic Pocket Cinema Camera 6K Pro with a slim black SSD drive clamped on top and joined to the camera by a short cable.
@@ -1158,7 +1151,7 @@ VARIATIONS: (a) lying on its back with the lens up; (b) lens off and capped besi
 
 ### 43. GFX100S on a tripod head
 
-File name: `43-gfx100s-on-a-tripod-head` (add .jpg, .png or .webp). Used on: Rent tile, home page cards. Generate at 1:1. State: replace.
+File name: `43-gfx100s-on-a-tripod-head` (add .jpg, .png or .webp). Used on: Rent tile, home page cards. Generate at 1:1. State: on the site, fine.
 
 ```text
 A realistic photograph, 1:1 square. A Fujifilm GFX100S medium format digital camera on a tripod head, with a short GF 63mm prime lens.
@@ -1180,7 +1173,7 @@ VARIATIONS: (a) camera in upright orientation on the head; (b) a wider view with
 
 ### 44. Rental Leica with film rolls
 
-File name: `44-rental-leica-with-film-rolls` (add .jpg, .png or .webp). Used on: Rent tile, home page cards. Generate at 1:1. State: replace.
+File name: `44-rental-leica-with-film-rolls` (add .jpg, .png or .webp). Used on: Rent tile, home page cards. Generate at 1:1. State: on the site, fine.
 
 ```text
 A realistic photograph, 1:1 square. A black Leica M6 film camera kept for rental, with a compact 35mm lens, a leather strap and two rolls of black and white 35mm film.
@@ -1227,7 +1220,7 @@ VARIATIONS: (a) all four lenses in the case and one cap resting on the foam; (b)
 
 ### 46. Sigma cine primes lined up
 
-File name: `46-sigma-cine-primes-lined-up` (add .jpg, .png or .webp). Used on: Rent tile. Generate at 1:1. State: replace.
+File name: `46-sigma-cine-primes-lined-up` (add .jpg, .png or .webp). Used on: Rent tile. Generate at 1:1. State: on the site, fine.
 
 ```text
 A realistic photograph, 1:1 square. Four Sigma cine prime lenses of different lengths standing on a counter.
@@ -1269,7 +1262,7 @@ VARIATIONS: (a) softbox off and collapsed halfway; (b) seen from behind with lig
 
 ### 48. Four colour tubes leaning on a wall
 
-File name: `48-four-colour-tubes-leaning-on-a-wall` (add .jpg, .png or .webp). Used on: Rent tile. Generate at 1:1. State: replace.
+File name: `48-four-colour-tubes-leaning-on-a-wall` (add .jpg, .png or .webp). Used on: Rent tile. Generate at 1:1. State: on the site, fine.
 
 ```text
 A realistic photograph, 1:1 square. Four short, two-foot LED tube lights leaning against a plaster wall, switched on.
@@ -1427,7 +1420,7 @@ File name: `55-nadia-at-the-counter-back-to-camera` (add .jpg, .png or .webp). U
 A realistic photograph, 3:4 portrait. A woman standing at the shop counter with her back to the camera, sorting cameras that have just come in.
 SCENE: She has short natural black hair, a dark green work shirt with the sleeves pushed up, and brown skin. Three cameras and an open box are on the counter in front of her; the cabinets glow beyond.
 PLACE: Blumeberg Camera Works, a narrow independent camera shop in Shoreditch, east London. Pale lime-plastered walls with hairline cracks, scuffed poured concrete floor, a long counter with a dark grey linoleum top and oak front, steel-framed glass cabinets with warm strip lights, black steel shelving, one large window on the left giving cool daylight. Downstairs, the repair room: oak workbench, green cutting mat, green desk lamp, small wooden drawers.
-COMPOSITION: She stands left of the centre line with her back square to the camera, head bent forward and away; the counter runs away on a diagonal to the right; the box and cameras are grouped unevenly.
+COMPOSITION: Camera directly behind her, a little to her left. She stands left of the centre line, head bowed and turned to the far side so only hair and the back of her neck show, no ear, cheek or nose; the counter runs away on a diagonal to the right.
 CROP SAFETY: A tall tile that keeps the middle 81% both ways (74% of the height on phones). Keep the back, shoulders and hands inside that area, a little off the centre line.
 LIGHT: Cool window light from the left on her shoulder and sleeve, warm cabinet light beyond.
 COLOUR: From about #BFBAB1 at the top of the frame to about #433E37 at the bottom.
@@ -1666,7 +1659,7 @@ The same Olympus OM-1 goes through all five steps of a repair. Use the first pho
 
 ### 66. An Olympus on the counter for a free assessment
 
-File name: `66-an-olympus-on-the-counter-for-a-free-assessment` (add .jpg, .png or .webp). Used on: Repairs page, ten working days. Generate at 4:3. State: new.
+File name: `66-an-olympus-on-the-counter-for-a-free-assessment` (add .jpg, .png or .webp). Used on: Repairs page, ten working days. Generate at 4:3. State: on the site, fine.
 
 ```text
 A realistic photograph, 4:3 landscape. An Olympus OM-1 being looked at across the shop counter, a technician pointing at the shutter dial while its owner watches.
@@ -1688,7 +1681,7 @@ VARIATIONS: (a) a loupe held to the lens; (b) the technician listening to the sh
 
 ### 67. The Olympus with its repair ticket tied on
 
-File name: `67-the-olympus-with-its-repair-ticket-tied-on` (add .jpg, .png or .webp). Used on: Repairs page, ten working days. Generate at 4:3. State: new. Attach photo 66 as the reference image.
+File name: `67-the-olympus-with-its-repair-ticket-tied-on` (add .jpg, .png or .webp). Used on: Repairs page, ten working days. Generate at 4:3. State: on the site, fine. Attach photo 66 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. An Olympus OM-1 lying on the counter with a blank paper ticket tied to its strap lug, waiting for its owner to say yes.
@@ -1711,7 +1704,7 @@ VARIATIONS: (a) in a shallow tray with a second ticket; (b) the pencil resting o
 
 ### 68. The Olympus opened on the bench, top plate off
 
-File name: `68-the-olympus-opened-on-the-bench-top-plate-off` (add .jpg, .png or .webp). Used on: Repairs page, ten working days. Generate at 4:3. State: new. Attach photo 66 as the reference image.
+File name: `68-the-olympus-opened-on-the-bench-top-plate-off` (add .jpg, .png or .webp). Used on: Repairs page, ten working days. Generate at 4:3. State: on the site, fine. Attach photo 66 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. An Olympus OM-1 on the repair bench with its silver top plate off, small brass gears and springs showing.
@@ -1734,7 +1727,7 @@ VARIATIONS: (a) the camera clamped in front of the shutter tester; (b) closer on
 
 ### 69. A test roll drying in the darkroom
 
-File name: `69-a-test-roll-drying-in-the-darkroom` (add .jpg, .png or .webp). Used on: Repairs page, ten working days. Generate at 4:3. State: new. Attach photo 66 as the reference image.
+File name: `69-a-test-roll-drying-in-the-darkroom` (add .jpg, .png or .webp). Used on: Repairs page, ten working days. Generate at 4:3. State: on the site, fine. Attach photo 66 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A freshly developed strip of 35mm negatives hanging to dry from a clip, the Olympus OM-1 it was shot with standing below.
@@ -1757,7 +1750,7 @@ VARIATIONS: (a) a magnifier lying on a small light panel with the strip on it; (
 
 ### 70. The Olympus handed back in a paper bag
 
-File name: `70-the-olympus-handed-back-in-a-paper-bag` (add .jpg, .png or .webp). Used on: Repairs page, ten working days. Generate at 4:3. State: new. Attach photo 66 as the reference image.
+File name: `70-the-olympus-handed-back-in-a-paper-bag` (add .jpg, .png or .webp). Used on: Repairs page, ten working days. Generate at 4:3. State: on the site, fine. Attach photo 66 as the reference image.
 
 ```text
 A realistic photograph, 4:3 landscape. A customer taking an Olympus OM-1 back at the counter, lifting it from an open brown paper bag.
@@ -1784,7 +1777,7 @@ Two photos that must line up exactly. Make the before photo first and edit it in
 
 ### 71. Lens with fungus, before cleaning
 
-File name: `71-lens-with-fungus-before-cleaning` (add .jpg, .png or .webp). Used on: Repairs page, before and after slider. Generate at 16:9. State: replace.
+File name: `71-lens-with-fungus-before-cleaning` (add .jpg, .png or .webp). Used on: Repairs page, before and after slider. Generate at 16:9. State: on the site, fine.
 
 ```text
 A realistic photograph, 16:9 landscape. The front of a 50mm camera lens with fungus inside the glass: fine white branching threads spreading from the edge and a milky haze over one side.
@@ -1807,7 +1800,7 @@ VARIATIONS: (a) heavier fungus reaching the middle of the glass; (b) haze only, 
 
 ### 72. Same lens after cleaning
 
-File name: `72-same-lens-after-cleaning` (add .jpg, .png or .webp). Used on: Repairs page, before and after slider. Generate at 16:9. State: replace. Attach photo 71 as the reference image.
+File name: `72-same-lens-after-cleaning` (add .jpg, .png or .webp). Used on: Repairs page, before and after slider. Generate at 16:9. State: on the site, fine. Attach photo 71 as the reference image.
 
 ```text
 A realistic photograph, 16:9 landscape. The front of the same 50mm camera lens after cleaning: perfectly clear glass with clean coating reflections and no haze, threads or dust inside.
@@ -1834,11 +1827,11 @@ The timeline on the About page, plus the darkroom portrait. The darkroom in the 
 
 ### 73. 2014, twenty cameras on a market table
 
-File name: `73-2014-twenty-cameras-on-a-market-table` (add .jpg, .png or .webp). Used on: About page, timeline. Generate at 4:3. State: new.
+File name: `73-2014-twenty-cameras-on-a-market-table` (add .jpg, .png or .webp). Used on: About page, timeline. Generate at 4:3. State: replace.
 
 ```text
-A realistic photograph, 4:3 landscape. A folding table of second-hand cameras at a Sunday street market in east London, the seller seen from behind.
-SCENE: About twenty old cameras stand and lie on a dark cloth on one folding table, some in open cases. The seller has short natural black hair and a dark green coat. Wet pavement, brick behind, other stalls far away and out of focus.
+A realistic photograph, 4:3 landscape. A folding table with about twenty second-hand cameras at a Sunday street market in east London, the seller, a Black woman with short natural hair, seen from behind.
+SCENE: About twenty old cameras, spread loosely with cloth showing between them, on one folding table. She has short natural black hair, brown skin and a dark green coat. Wet pavement, brick behind, other stalls far away and out of focus.
 PLACE: A Sunday street market off Brick Lane, east London: brick walls, worn pavement, plain canvas canopies. Nothing written anywhere.
 COMPOSITION: From behind the seller's right side at about 40 degrees; the seller left of the centre line, the table running away on a diagonal to the right.
 CROP SAFETY: Shown at 4:3 beside the year, keeping the middle 77% both ways. Keep the subject inside the middle 60% of the frame, a little off the centre point.
@@ -1855,7 +1848,7 @@ VARIATIONS: (a) rain beading on the cloth edge; (b) closer on the cameras, only 
 
 ### 74. 2016, the empty shop with keys on the counter
 
-File name: `74-2016-the-empty-shop-with-keys-on-the-counter` (add .jpg, .png or .webp). Used on: About page, timeline. Generate at 4:3. State: new.
+File name: `74-2016-the-empty-shop-with-keys-on-the-counter` (add .jpg, .png or .webp). Used on: About page, timeline. Generate at 4:3. State: on the site, fine.
 
 ```text
 A realistic photograph, 4:3 landscape. The narrow shop on the day it was taken over: bare, dusty, one bunch of keys on the counter.
@@ -1876,7 +1869,7 @@ VARIATIONS: (a) paint tins by the wall; (b) looking down the basement stairs wit
 
 ### 75. 2019, two cupboards of cinema kit
 
-File name: `75-2019-two-cupboards-of-cinema-kit` (add .jpg, .png or .webp). Used on: About page, timeline. Generate at 4:3. State: new.
+File name: `75-2019-two-cupboards-of-cinema-kit` (add .jpg, .png or .webp). Used on: About page, timeline. Generate at 4:3. State: on the site, fine.
 
 ```text
 A realistic photograph, 4:3 landscape. Two mismatched old cupboards standing open, packed with the first cinema cameras, lenses and cables for hire.
@@ -1897,7 +1890,7 @@ VARIATIONS: (a) a hire bag half packed on the floor; (b) closer on one shelf.
 
 ### 76. 2022, the new darkroom with the light on
 
-File name: `76-2022-the-new-darkroom-with-the-light-on` (add .jpg, .png or .webp). Used on: About page, timeline. Generate at 4:3. State: new.
+File name: `76-2022-the-new-darkroom-with-the-light-on` (add .jpg, .png or .webp). Used on: About page, timeline. Generate at 4:3. State: on the site, fine.
 
 ```text
 A realistic photograph, 4:3 landscape. The small basement darkroom just finished, white light on: enlarger, sink and three empty trays.
@@ -1918,7 +1911,7 @@ VARIATIONS: (a) the safelight on as well, a red edge on the wall; (b) closer on 
 
 ### 77. 2026, three repair benches after hours
 
-File name: `77-2026-three-repair-benches-after-hours` (add .jpg, .png or .webp). Used on: About page, timeline. Generate at 4:3. State: new.
+File name: `77-2026-three-repair-benches-after-hours` (add .jpg, .png or .webp). Used on: About page, timeline. Generate at 4:3. State: on the site, fine.
 
 ```text
 A realistic photograph, 4:3 landscape. Three repair benches in one basement workshop after hours, two dark and one lamp still on.
@@ -1945,7 +1938,7 @@ File name: `78-callum-under-red-safelight-from-behind` (add .jpg, .png or .webp)
 A realistic photograph, 3:4 portrait. A man working in a darkroom under red safelight, seen from behind, lifting a sheet of photo paper from a tray with tongs.
 SCENE: A small darkroom with three trays in a sink, an enlarger to one side and strips of film hanging on a line. He wears a dark t-shirt and has short hair. The paper is still blank white.
 PLACE: Blumeberg Camera Works, a narrow independent camera shop in Shoreditch, east London. Pale lime-plastered walls with hairline cracks, scuffed poured concrete floor, a long counter with a dark grey linoleum top and oak front, steel-framed glass cabinets with warm strip lights, black steel shelving, one large window on the left giving cool daylight. Downstairs, the repair room: oak workbench, green cutting mat, green desk lamp, small wooden drawers.
-COMPOSITION: He stands right of the centre line with his back fully to the camera, head turned away from us, one arm out over the trays to the left; the hanging film strips cross the upper left; the sink runs away on a diagonal.
+COMPOSITION: Camera directly behind him. He stands right of the centre line, head turned to the far side so only hair and the back of his neck show, no ear, cheek or nose; one arm out over the trays to the left; the sink runs away on a diagonal.
 CROP SAFETY: A tall tile that keeps the middle 81% both ways (74% of the height on phones). Keep the back, shoulders and hands inside that area, a little off the centre line.
 LIGHT: Only red safelight from above and left, so the whole picture is deep red and near-black with soft detail in the shadows. This is the one photo where red is the main colour.
 COLOUR: From about #B68E86 at the top of the frame to about #3A2522 at the bottom.
